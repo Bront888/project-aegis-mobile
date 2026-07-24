@@ -1,2 +1,2 @@
-# project-aegis-frontend
+# project-aegis-mobile
 THE EVERY LIFE WITHIN REACH PROJECT
