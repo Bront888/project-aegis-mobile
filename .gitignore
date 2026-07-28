@@ -27,10 +27,12 @@ migrate_working_dir/
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
+.packages
 .flutter-plugins-dependencies
 .pub-cache/
 .pub/
 /build/
+.flutter-plugins
 /coverage/
 
 # Symbolication related
@@ -41,5 +43,7 @@ app.*.map.json
 
 # Android Studio will place build artifacts here
 /android/app/debug
+andriod/.gradle/
+andriod/local.properties
 /android/app/profile
 /android/app/release
