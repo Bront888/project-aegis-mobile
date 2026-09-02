@@ -8,12 +8,15 @@ set -Eeuo pipefail
 
 FLUTTER_VERSION="stable"
 ANDROID_API="36"
+ANDROID_BUILD_TOOLS="36.0.0"
 JDK_VERSION="21"
+ANDROID_CMDLINE_TOOLS_VERSION="14742923"
 
 DEV_DIR="$HOME/development"
 PROJECT_DIR="$DEV_DIR/projects"
 FLUTTER_DIR="$DEV_DIR/flutter"
 SDK_DIR="$DEV_DIR/android-sdk"
+CMDLINE_TOOLS_DIR="$SDK_DIR/cmdline-tools/latest"
 JDK_DIR="$DEV_DIR/jdk"
 
 log() {
@@ -50,25 +53,61 @@ install_flutter() {
     flutter --version
 }
 
-install_platform_tools() {
+install_android_command_line_tools() {
 
-    log "Installing Android Platform Tools"
+    log "Installing Android SDK Command-Line Tools"
 
     mkdir -p "$SDK_DIR"
 
-    if [ ! -d "$SDK_DIR/platform-tools" ]; then
-        cd "$SDK_DIR"
+    if [ ! -x "$CMDLINE_TOOLS_DIR/bin/sdkmanager" ]; then
 
-        wget https://dl.google.com/android/repository/platform-tools-latest-linux.zip
+        TEMP_DIR=$(mktemp -d)
+        trap 'rm -rf "$TEMP_DIR"' RETURN
 
-        unzip -o platform-tools-latest-linux.zip
+        cd "$TEMP_DIR"
+
+        wget -O command-line-tools.zip \
+        "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS_VERSION}_latest.zip"
+
+        unzip -q command-line-tools.zip
+
+        rm -rf "$CMDLINE_TOOLS_DIR"
+        mkdir -p "$SDK_DIR/cmdline-tools"
+        mv cmdline-tools "$CMDLINE_TOOLS_DIR"
+
+        trap - RETURN
+        rm -rf "$TEMP_DIR"
     else
-        echo "Platform Tools already installed."
+        echo "Android SDK Command-Line Tools already installed."
     fi
 
-    append_if_missing 'export PATH="$HOME/development/android-sdk/platform-tools:$PATH"'
+    export ANDROID_HOME="$SDK_DIR"
+    export ANDROID_SDK_ROOT="$SDK_DIR"
+    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+
+    append_if_missing 'export ANDROID_HOME="$HOME/development/android-sdk"'
+    append_if_missing 'export ANDROID_SDK_ROOT="$ANDROID_HOME"'
+    append_if_missing 'export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"'
 
     reload_shell
+
+    sdkmanager --version
+}
+
+install_android_sdk_packages() {
+
+    log "Installing Android SDK Packages"
+
+    export ANDROID_HOME="$SDK_DIR"
+    export ANDROID_SDK_ROOT="$SDK_DIR"
+    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+
+    yes | sdkmanager --licenses >/dev/null || true
+
+    sdkmanager --sdk_root="$SDK_DIR" \
+        "platform-tools" \
+        "platforms;android-${ANDROID_API}" \
+        "build-tools;${ANDROID_BUILD_TOOLS}"
 
     adb version
 }
@@ -100,6 +139,17 @@ install_jdk() {
     fi
 
     java --version
+}
+
+configure_flutter_android() {
+
+    log "Configuring Flutter Android SDK"
+
+    export ANDROID_HOME="$SDK_DIR"
+    export ANDROID_SDK_ROOT="$SDK_DIR"
+    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+
+    flutter config --android-sdk "$SDK_DIR"
 }
 
 clone_project() {
@@ -138,9 +188,13 @@ main() {
 
     install_flutter
 
-    install_platform_tools
+    install_android_command_line_tools
+
+    install_android_sdk_packages
 
     install_jdk
+
+    configure_flutter_android
 
     clone_project
 
