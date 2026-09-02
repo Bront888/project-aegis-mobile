@@ -27,17 +27,29 @@ log() {
 }
 
 append_if_missing() {
-    grep -qxF "$1" ~/.zshrc || echo "$1" >> ~/.zshrc
+    local line="$1"
+    touch ~/.zshrc
+    grep -qxF "$line" ~/.zshrc || echo "$line" >> ~/.zshrc
 }
 
 configure_android_environment() {
     export ANDROID_HOME="$SDK_DIR"
     export ANDROID_SDK_ROOT="$SDK_DIR"
-    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+
+    case ":$PATH:" in
+        *":$CMDLINE_TOOLS_DIR/bin:"*) ;;
+        *) export PATH="$CMDLINE_TOOLS_DIR/bin:$PATH" ;;
+    esac
+
+    case ":$PATH:" in
+        *":$SDK_DIR/platform-tools:"*) ;;
+        *) export PATH="$SDK_DIR/platform-tools:$PATH" ;;
+    esac
 
     append_if_missing 'export ANDROID_HOME="$HOME/development/android-sdk"'
     append_if_missing 'export ANDROID_SDK_ROOT="$ANDROID_HOME"'
-    append_if_missing 'export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"'
+    append_if_missing 'export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"'
+    append_if_missing 'export PATH="$ANDROID_HOME/platform-tools:$PATH"'
 }
 
 reload_shell() {
@@ -133,7 +145,6 @@ install_jdk() {
 
         append_if_missing "export JAVA_HOME=\"$JDK_DIR/${JDK_FOLDER#./}\""
         append_if_missing 'export PATH="$JAVA_HOME/bin:$PATH"'
-
         reload_shell
 
     else
