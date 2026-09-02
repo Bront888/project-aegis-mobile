@@ -30,8 +30,19 @@ append_if_missing() {
     grep -qxF "$1" ~/.zshrc || echo "$1" >> ~/.zshrc
 }
 
+configure_android_environment() {
+    export ANDROID_HOME="$SDK_DIR"
+    export ANDROID_SDK_ROOT="$SDK_DIR"
+    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+
+    append_if_missing 'export ANDROID_HOME="$HOME/development/android-sdk"'
+    append_if_missing 'export ANDROID_SDK_ROOT="$ANDROID_HOME"'
+    append_if_missing 'export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"'
+}
+
 reload_shell() {
     source ~/.zshrc
+    configure_android_environment
 }
 
 install_flutter() {
@@ -81,14 +92,7 @@ install_android_command_line_tools() {
         echo "Android SDK Command-Line Tools already installed."
     fi
 
-    export ANDROID_HOME="$SDK_DIR"
-    export ANDROID_SDK_ROOT="$SDK_DIR"
-    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
-
-    append_if_missing 'export ANDROID_HOME="$HOME/development/android-sdk"'
-    append_if_missing 'export ANDROID_SDK_ROOT="$ANDROID_HOME"'
-    append_if_missing 'export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$PATH"'
-
+    configure_android_environment
     reload_shell
 
     sdkmanager --version
@@ -98,9 +102,7 @@ install_android_sdk_packages() {
 
     log "Installing Android SDK Packages"
 
-    export ANDROID_HOME="$SDK_DIR"
-    export ANDROID_SDK_ROOT="$SDK_DIR"
-    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+    configure_android_environment
 
     yes | sdkmanager --licenses >/dev/null || true
 
@@ -145,9 +147,7 @@ configure_flutter_android() {
 
     log "Configuring Flutter Android SDK"
 
-    export ANDROID_HOME="$SDK_DIR"
-    export ANDROID_SDK_ROOT="$SDK_DIR"
-    export PATH="$CMDLINE_TOOLS_DIR/bin:$SDK_DIR/platform-tools:$PATH"
+    configure_android_environment
 
     flutter config --android-sdk "$SDK_DIR"
 }
@@ -177,10 +177,15 @@ verify_environment() {
 
     log "Verification"
 
+    configure_android_environment
+
+    echo "ANDROID_HOME=$ANDROID_HOME"
+    echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+    echo "sdkmanager=$(command -v sdkmanager)"
+    echo "adb=$(command -v adb)"
+
     flutter doctor
-
     flutter devices
-
     adb devices
 }
 
