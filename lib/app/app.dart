@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'theme/app_theme.dart';
 
 class AegisApp extends StatelessWidget {
   const AegisApp({super.key});
@@ -6,14 +7,12 @@ class AegisApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Project Aegis',
+      title: 'OSBRONT',
       debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Project Aegis'),
-        ),
-        body: const Center(
-          child: Text('Welcome to Project Aegis'),
+      theme: AppTheme.light(),
+      home: const Scaffold(
+        body: Center(
+          child: Text('OSBRONT'),
         ),
       ),
     );
