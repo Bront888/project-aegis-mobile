@@ -6,4 +6,11 @@ abstract class AuthRepository {
     required String password,
     required String role,
   });
+
+  Future<void> registerPatient({
+    required String fullName,
+    required String email,
+    required String phoneNumber,
+    required String password,
+  });
 }

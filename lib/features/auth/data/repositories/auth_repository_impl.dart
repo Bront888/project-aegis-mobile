@@ -1,6 +1,7 @@
 import '../../../../core/network/api_client.dart';
 import '../models/authenticated_user_model.dart';
 import '../models/login_request_model.dart';
+import '../models/signup_request_model.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
@@ -28,6 +29,26 @@ class AuthRepositoryImpl implements AuthRepository {
 
     return AuthenticatedUserModel.fromJson(
       response.data as Map<String, dynamic>,
+    );
+  }
+
+  @override
+  Future<void> registerPatient({
+    required String fullName,
+    required String email,
+    required String phoneNumber,
+    required String password,
+  }) async {
+    final request = SignupRequestModel(
+      fullName: fullName,
+      email: email,
+      phoneNumber: phoneNumber,
+      password: password,
+    );
+
+    await _apiClient.dio.post(
+      '/users/register',
+      data: request.toJson(),
     );
   }
 }

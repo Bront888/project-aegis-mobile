@@ -6,6 +6,7 @@ import '../../../../core/network/api_client.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import 'signup_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key, required this.role});
@@ -64,14 +65,10 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _submit() async {
-    if (_isLoading || !_formKey.currentState!.validate()) {
-      return;
-    }
+    if (_isLoading || !_formKey.currentState!.validate()) return;
 
     FocusScope.of(context).unfocus();
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
     try {
       final user = await _authRepository.login(
@@ -80,36 +77,23 @@ class _LoginPageState extends State<LoginPage> {
         role: widget.role.name,
       );
 
-      if (!mounted) {
-        return;
-      }
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Welcome, ${user.fullName}.')),
       );
     } on DioException catch (error) {
-      if (!mounted) {
-        return;
-      }
-
-      final message = _apiErrorMessage(error);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
+        SnackBar(content: Text(_apiErrorMessage(error))),
       );
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
-
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Unable to sign in. Please try again.')),
       );
     } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -117,35 +101,27 @@ class _LoginPageState extends State<LoginPage> {
     final statusCode = error.response?.statusCode;
     final data = error.response?.data;
 
-    if (statusCode == 401) {
-      return 'Incorrect email, password, or account role.';
-    }
-
-    if (statusCode == 403) {
-      return 'This account is not currently eligible to sign in.';
-    }
-
+    if (statusCode == 401) return 'Incorrect email, password, or account role.';
+    if (statusCode == 403) return 'This account is not currently eligible to sign in.';
     if (statusCode != null && statusCode >= 500) {
       return 'The service is temporarily unavailable. Please try again.';
     }
-
     if (data is Map<String, dynamic> && data['detail'] is String) {
       return data['detail'] as String;
     }
-
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.sendTimeout) {
       return 'Unable to reach OSBRONT. Check your connection and try again.';
     }
-
     return 'Unable to sign in. Please try again.';
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final foreground = theme.colorScheme.onSurface;
 
     return Scaffold(
       appBar: AppBar(),
@@ -168,17 +144,13 @@ class _LoginPageState extends State<LoginPage> {
                         color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        _roleIcon,
-                        size: 30,
-                        color: AppTheme.osbrontBlue,
-                      ),
+                      child: Icon(_roleIcon, size: 30, color: AppTheme.osbrontBlue),
                     ),
                     const SizedBox(height: 24),
                     Text(
                       'Welcome back',
                       style: theme.textTheme.headlineMedium?.copyWith(
-                        color: AppTheme.deepNavy,
+                        color: foreground,
                         fontWeight: FontWeight.w800,
                       ),
                       textAlign: TextAlign.center,
@@ -187,7 +159,7 @@ class _LoginPageState extends State<LoginPage> {
                     Text(
                       'Sign in to your $_roleLabel account.',
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: AppTheme.deepNavy.withValues(alpha: 0.72),
+                        color: foreground.withValues(alpha: 0.72),
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -201,12 +173,8 @@ class _LoginPageState extends State<LoginPage> {
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter your email address';
-                        }
-                        if (!value.contains('@')) {
-                          return 'Enter a valid email address';
-                        }
+                        if (value == null || value.trim().isEmpty) return 'Enter your email address';
+                        if (!value.contains('@')) return 'Enter a valid email address';
                         return null;
                       },
                     ),
@@ -220,24 +188,12 @@ class _LoginPageState extends State<LoginPage> {
                         labelText: 'Password',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
-                          onPressed: _isLoading
-                              ? null
-                              : () {
-                                  setState(() {
-                                    _obscurePassword = !_obscurePassword;
-                                  });
-                                },
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
+                          onPressed: _isLoading ? null : () => setState(() => _obscurePassword = !_obscurePassword),
+                          icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
                         ),
                       ),
                       validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Enter your password';
-                        }
+                        if (value == null || value.isEmpty) return 'Enter your password';
                         return null;
                       },
                     ),
@@ -245,18 +201,38 @@ class _LoginPageState extends State<LoginPage> {
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,
                       child: _isLoading
-                          ? const SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
+                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Sign in'),
                     ),
+                    if (widget.role == UserRole.patient) ...[
+                      const SizedBox(height: 20),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            'New to OSBRONT?',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: foreground.withValues(alpha: 0.68),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _isLoading
+                                ? null
+                                : () {
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute<void>(builder: (_) => const SignupPage()),
+                                    );
+                                  },
+                            child: const Text('Create account'),
+                          ),
+                        ],
+                      ),
+                    ],
                     const SizedBox(height: 28),
                     Text(
                       'Every Life Within Reach.',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppTheme.deepNavy.withValues(alpha: 0.55),
+                        color: foreground.withValues(alpha: 0.55),
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.2,
                       ),
