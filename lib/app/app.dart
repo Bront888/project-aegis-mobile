@@ -7,14 +7,29 @@ class AegisApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'OSBRONT',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      home: const Scaffold(
+  title: 'OSBRONT',
+  debugShowCheckedModeBanner: false,
+  theme: AppTheme.light(),
+  home: FutureBuilder<bool>(
+    future: ApiClient().checkHealth(),
+    builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) {
+        return const Scaffold(
+          body: Center(
+            child: CircularProgressIndicator(),
+          ),
+        );
+      }
+
+      return Scaffold(
         body: Center(
-          child: Text('OSBRONT'),
+          child: Text(
+            snapshot.data == true
+                ? 'API CONNECTED'
+                : 'API CONNECTION FAILED',
+          ),
         ),
-      ),
-    );
-  }
-}
+      );
+    },
+  ),
+);

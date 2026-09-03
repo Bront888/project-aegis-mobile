@@ -1,13 +1,33 @@
+import '../../../../core/network/api_client.dart';
+import '../models/authenticated_user_model.dart';
+import '../models/login_request_model.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
 class AuthRepositoryImpl implements AuthRepository {
+  AuthRepositoryImpl(this._apiClient);
+
+  final ApiClient _apiClient;
+
   @override
   Future<AuthenticatedUser> login({
     required String email,
     required String password,
     required String role,
-  }) {
-    throw UnimplementedError();
+  }) async {
+    final request = LoginRequestModel(
+      email: email,
+      password: password,
+      role: role,
+    );
+
+    final response = await _apiClient.dio.post(
+      '/users/login',
+      data: request.toJson(),
+    );
+
+    return AuthenticatedUserModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 }
