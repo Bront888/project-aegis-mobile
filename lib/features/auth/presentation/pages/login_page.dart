@@ -38,6 +38,19 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  IconData get _roleIcon {
+    switch (widget.role) {
+      case UserRole.patient:
+        return Icons.person_outline;
+      case UserRole.pharmacist:
+        return Icons.local_pharmacy_outlined;
+      case UserRole.courier:
+        return Icons.delivery_dining_outlined;
+      case UserRole.admin:
+        return Icons.admin_panel_settings_outlined;
+    }
+  }
+
   void _submit() {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -57,7 +70,7 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 16, 28, 40),
+            padding: const EdgeInsets.fromLTRB(28, 12, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -65,25 +78,38 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      'OSBRONT',
-                      style: theme.textTheme.headlineMedium?.copyWith(
+                    Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _roleIcon,
+                        size: 30,
                         color: AppTheme.osbrontBlue,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 2.4,
                       ),
-                      textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 24),
                     Text(
-                      'Sign in as $_roleLabel',
-                      style: theme.textTheme.titleMedium?.copyWith(
+                      'Welcome back',
+                      style: theme.textTheme.headlineMedium?.copyWith(
                         color: AppTheme.deepNavy,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w800,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 42),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Sign in to your $_roleLabel account.',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: AppTheme.deepNavy.withValues(alpha: 0.72),
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 40),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -102,7 +128,7 @@ class _LoginPageState extends State<LoginPage> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 18),
+                    const SizedBox(height: 16),
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
@@ -134,10 +160,17 @@ class _LoginPageState extends State<LoginPage> {
                     const SizedBox(height: 28),
                     FilledButton(
                       onPressed: _submit,
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Text('Sign in'),
+                      child: const Text('Sign in'),
+                    ),
+                    const SizedBox(height: 28),
+                    Text(
+                      'Every Life Within Reach.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: AppTheme.deepNavy.withValues(alpha: 0.55),
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.2,
                       ),
+                      textAlign: TextAlign.center,
                     ),
                   ],
                 ),
