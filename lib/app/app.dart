@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../features/auth/domain/entities/authenticated_user.dart';
+import '../features/auth/presentation/pages/login_page.dart';
 import 'theme/app_theme.dart';
 
 class AegisApp extends StatelessWidget {
@@ -10,10 +13,106 @@ class AegisApp extends StatelessWidget {
       title: 'OSBRONT',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      home: const Scaffold(
-        body: Center(
-          child: Text('OSBRONT'),
+      home: const LoginRolePage(),
+    );
+  }
+}
+
+class LoginRolePage extends StatelessWidget {
+  const LoginRolePage({super.key});
+
+  void _openLogin(BuildContext context, UserRole role) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LoginPage(role: role),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'OSBRONT',
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Every life within reach.',
+                    style: theme.textTheme.bodyLarge,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 48),
+                  Text(
+                    'Sign in as',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 24),
+                  _RoleButton(
+                    label: 'Patient',
+                    icon: Icons.person_outline,
+                    onPressed: () => _openLogin(context, UserRole.patient),
+                  ),
+                  const SizedBox(height: 14),
+                  _RoleButton(
+                    label: 'Pharmacist',
+                    icon: Icons.local_pharmacy_outlined,
+                    onPressed: () =>
+                        _openLogin(context, UserRole.pharmacist),
+                  ),
+                  const SizedBox(height: 14),
+                  _RoleButton(
+                    label: 'Courier',
+                    icon: Icons.delivery_dining_outlined,
+                    onPressed: () => _openLogin(context, UserRole.courier),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _RoleButton extends StatelessWidget {
+  const _RoleButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 56,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon),
+        label: Text(label),
       ),
     );
   }
