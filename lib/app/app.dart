@@ -13,6 +13,8 @@ class AegisApp extends StatelessWidget {
       title: 'OSBRONT',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
+      themeMode: ThemeMode.system,
       home: const LoginRolePage(),
     );
   }
@@ -32,6 +34,7 @@ class LoginRolePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Scaffold(
       body: SafeArea(
@@ -56,7 +59,7 @@ class LoginRolePage extends StatelessWidget {
                   Text(
                     'Every Life Within Reach.',
                     style: theme.textTheme.bodyLarge?.copyWith(
-                      color: AppTheme.deepNavy,
+                      color: isDark ? AppTheme.pureWhite : AppTheme.deepNavy,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.2,
                     ),
@@ -66,7 +69,7 @@ class LoginRolePage extends StatelessWidget {
                   Text(
                     'Sign in as',
                     style: theme.textTheme.titleLarge?.copyWith(
-                      color: AppTheme.deepNavy,
+                      color: isDark ? AppTheme.pureWhite : AppTheme.deepNavy,
                       fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
@@ -81,8 +84,7 @@ class LoginRolePage extends StatelessWidget {
                   _RoleButton(
                     label: 'Pharmacist',
                     icon: Icons.local_pharmacy_outlined,
-                    onPressed: () =>
-                        _openLogin(context, UserRole.pharmacist),
+                    onPressed: () => _openLogin(context, UserRole.pharmacist),
                   ),
                   const SizedBox(height: 14),
                   _RoleButton(
@@ -117,8 +119,15 @@ class _RoleButton extends StatelessWidget {
       height: 60,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon, color: AppTheme.osbrontBlue),
-        label: Text(label),
+        icon: const Icon(Icons.arrow_forward, color: AppTheme.osbrontBlue),
+        label: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: AppTheme.osbrontBlue),
+            const SizedBox(width: 12),
+            Text(label),
+          ],
+        ),
       ),
     );
   }
