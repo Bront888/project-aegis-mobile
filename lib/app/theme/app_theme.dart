@@ -13,69 +13,79 @@ class AppTheme {
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFDC2626);
 
-  static ThemeData light() {
-    const scheme = ColorScheme.light(
-      primary: osbrontBlue,
-      onPrimary: pureWhite,
-      secondary: reachCyan,
-      onSecondary: deepNavy,
-      surface: pureWhite,
-      onSurface: deepNavy,
-      error: error,
-      onError: pureWhite,
+  static TextTheme _textTheme(Brightness brightness) {
+    final base = GoogleFonts.manropeTextTheme();
+    final foreground = brightness == Brightness.dark ? pureWhite : deepNavy;
+    return base.copyWith(
+      displayLarge: base.displayLarge?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      displayMedium: base.displayMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      displaySmall: base.displaySmall?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      headlineLarge: base.headlineLarge?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      headlineMedium: base.headlineMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      headlineSmall: base.headlineSmall?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+      titleLarge: base.titleLarge?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+      titleMedium: base.titleMedium?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      titleSmall: base.titleSmall?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      bodyLarge: base.bodyLarge?.copyWith(color: foreground, fontWeight: FontWeight.w400),
+      bodyMedium: base.bodyMedium?.copyWith(color: foreground, fontWeight: FontWeight.w400),
+      bodySmall: base.bodySmall?.copyWith(color: foreground, fontWeight: FontWeight.w400),
+      labelLarge: base.labelLarge?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      labelMedium: base.labelMedium?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      labelSmall: base.labelSmall?.copyWith(color: foreground, fontWeight: FontWeight.w500),
     );
+  }
 
-    final textTheme = GoogleFonts.manropeTextTheme(
-      const TextTheme(
-        displayLarge: TextStyle(fontWeight: FontWeight.w800),
-        displayMedium: TextStyle(fontWeight: FontWeight.w800),
-        displaySmall: TextStyle(fontWeight: FontWeight.w800),
-        headlineLarge: TextStyle(fontWeight: FontWeight.w800),
-        headlineMedium: TextStyle(fontWeight: FontWeight.w800),
-        headlineSmall: TextStyle(fontWeight: FontWeight.w700),
-        titleLarge: TextStyle(fontWeight: FontWeight.w700),
-        titleMedium: TextStyle(fontWeight: FontWeight.w600),
-        titleSmall: TextStyle(fontWeight: FontWeight.w600),
-        bodyLarge: TextStyle(fontWeight: FontWeight.w400),
-        bodyMedium: TextStyle(fontWeight: FontWeight.w400),
-        bodySmall: TextStyle(fontWeight: FontWeight.w400),
-        labelLarge: TextStyle(fontWeight: FontWeight.w600),
-        labelMedium: TextStyle(fontWeight: FontWeight.w600),
-        labelSmall: TextStyle(fontWeight: FontWeight.w500),
-      ),
-    ).apply(
-      bodyColor: deepNavy,
-      displayColor: deepNavy,
-    );
+  static ThemeData light() {
+    return _build(Brightness.light);
+  }
+
+  static ThemeData dark() {
+    return _build(Brightness.dark);
+  }
+
+  static ThemeData _build(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final surface = isDark ? const Color(0xFF0D234B) : pureWhite;
+    final background = isDark ? deepNavy : softCloud;
+    final foreground = isDark ? pureWhite : deepNavy;
+    final border = isDark ? const Color(0xFF23416F) : const Color(0xFFDCE3EC);
 
     return ThemeData(
       useMaterial3: true,
-      colorScheme: scheme,
-      scaffoldBackgroundColor: softCloud,
-      textTheme: textTheme,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: pureWhite,
-        foregroundColor: deepNavy,
+      brightness: brightness,
+      colorScheme: ColorScheme(
+        brightness: brightness,
+        primary: osbrontBlue,
+        onPrimary: pureWhite,
+        secondary: reachCyan,
+        onSecondary: deepNavy,
+        error: error,
+        onError: pureWhite,
+        surface: surface,
+        onSurface: foreground,
+      ),
+      scaffoldBackgroundColor: background,
+      textTheme: _textTheme(brightness),
+      appBarTheme: AppBarTheme(
+        backgroundColor: surface,
+        foregroundColor: foreground,
         elevation: 0,
         centerTitle: true,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: pureWhite,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 18,
-          vertical: 17,
-        ),
-        labelStyle: const TextStyle(color: deepNavy),
+        fillColor: surface,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        labelStyle: TextStyle(color: foreground),
         prefixIconColor: osbrontBlue,
-        suffixIconColor: deepNavy,
+        suffixIconColor: foreground,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFFE1E7EF)),
+          borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
@@ -96,49 +106,32 @@ class AppTheme {
           foregroundColor: pureWhite,
           minimumSize: const Size.fromHeight(56),
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: GoogleFonts.manrope(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: GoogleFonts.manrope(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          foregroundColor: deepNavy,
-          backgroundColor: pureWhite,
+          foregroundColor: foreground,
+          backgroundColor: surface,
           minimumSize: const Size.fromHeight(60),
           elevation: 0,
-          side: const BorderSide(color: Color(0xFFDCE3EC)),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: GoogleFonts.manrope(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+          side: BorderSide(color: border),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          textStyle: GoogleFonts.manrope(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
       cardTheme: CardThemeData(
-        color: pureWhite,
+        color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: deepNavy,
-        contentTextStyle: GoogleFonts.manrope(
-          color: pureWhite,
-          fontWeight: FontWeight.w500,
-        ),
+        backgroundColor: isDark ? const Color(0xFF102A55) : deepNavy,
+        contentTextStyle: GoogleFonts.manrope(color: pureWhite, fontWeight: FontWeight.w500),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
     );
   }
