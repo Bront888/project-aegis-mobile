@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/theme/app_theme.dart';
 import '../../domain/entities/authenticated_user.dart';
 
 class LoginPage extends StatefulWidget {
@@ -52,10 +53,11 @@ class _LoginPageState extends State<LoginPage> {
     final theme = Theme.of(context);
 
     return Scaffold(
+      appBar: AppBar(),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+            padding: const EdgeInsets.fromLTRB(28, 16, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -66,18 +68,22 @@ class _LoginPageState extends State<LoginPage> {
                     Text(
                       'OSBRONT',
                       style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
+                        color: AppTheme.osbrontBlue,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2.4,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Text(
                       'Sign in as $_roleLabel',
-                      style: theme.textTheme.titleMedium,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: AppTheme.deepNavy,
+                        fontWeight: FontWeight.w600,
+                      ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 42),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
