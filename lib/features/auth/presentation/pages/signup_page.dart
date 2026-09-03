@@ -106,7 +106,12 @@ class _SignupPageState extends State<SignupPage> {
     final foreground = theme.colorScheme.onSurface;
 
     return Scaffold(
-      appBar: AppBar(),
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+      ),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
