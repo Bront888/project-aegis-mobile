@@ -22,6 +22,20 @@ class AegisApp extends StatelessWidget {
             );
           }
 
+          if (snapshot.hasError) {
+            return Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(
+                    'API ERROR\n\n${snapshot.error}',
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+            );
+          }
+
           return Scaffold(
             body: Center(
               child: Text(
