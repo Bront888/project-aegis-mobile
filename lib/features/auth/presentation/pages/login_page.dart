@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../app/theme/app_theme.dart';
+import '../../../../app/theme/app_theme.dart';
 import '../../domain/entities/authenticated_user.dart';
 
 class LoginPage extends StatefulWidget {
