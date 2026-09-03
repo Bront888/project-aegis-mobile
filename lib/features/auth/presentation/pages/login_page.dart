@@ -176,7 +176,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Welcome back',
+                      'Welcome',
                       style: theme.textTheme.headlineMedium?.copyWith(
                         color: AppTheme.deepNavy,
                         fontWeight: FontWeight.w800,
