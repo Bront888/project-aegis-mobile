@@ -12,6 +12,7 @@ dependencies:
 
   cupertino_icons: ^1.0.8
   dio: ^5.9.0
+  flutter_secure_storage: ^11.0.0
   google_fonts: ^8.2.1
 
 dev_dependencies:
