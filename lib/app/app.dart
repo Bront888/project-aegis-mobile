@@ -37,7 +37,7 @@ class LoginRolePage extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 40),
+            padding: const EdgeInsets.fromLTRB(28, 48, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
@@ -46,22 +46,28 @@ class LoginRolePage extends StatelessWidget {
                   Text(
                     'OSBRONT',
                     style: theme.textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.2,
+                      color: AppTheme.osbrontBlue,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2.4,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Text(
-                    'Every life within reach.',
-                    style: theme.textTheme.bodyLarge,
+                    'Every Life Within Reach.',
+                    style: theme.textTheme.bodyLarge?.copyWith(
+                      color: AppTheme.deepNavy,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.2,
+                    ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 56),
                   Text(
                     'Sign in as',
                     style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      color: AppTheme.deepNavy,
+                      fontWeight: FontWeight.w700,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -108,10 +114,10 @@ class _RoleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 56,
+      height: 60,
       child: OutlinedButton.icon(
         onPressed: onPressed,
-        icon: Icon(icon),
+        icon: Icon(icon, color: AppTheme.osbrontBlue),
         label: Text(label),
       ),
     );
