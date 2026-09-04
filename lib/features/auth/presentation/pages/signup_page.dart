@@ -88,7 +88,9 @@ class _SignupPageState extends State<SignupPage> {
       } else {
         final data = <String, dynamic>{};
         for (final key in _fields) {
-          if (key == 'confirm_password') continue;
+          if (key == 'confirm_password') {
+            continue;
+          }
           final value = _controller(key).text.trim();
           if (key == 'pharmacy_id') {
             data[key] = int.tryParse(value);
@@ -179,18 +181,26 @@ class _SignupPageState extends State<SignupPage> {
     return TextFormField(
       controller: controller,
       obscureText: isPassword && obscure,
-      keyboardType: key.contains('phone') ? TextInputType.phone :
-          key.contains('email') ? TextInputType.emailAddress : TextInputType.text,
+      keyboardType: key.contains('phone')
+          ? TextInputType.phone
+          : key.contains('email')
+              ? TextInputType.emailAddress
+              : TextInputType.text,
       textInputAction: TextInputAction.next,
       decoration: InputDecoration(
         labelText: _label(key),
         prefixIcon: Icon(_icon(key)),
         suffixIcon: isPassword
             ? IconButton(
-                onPressed: _isLoading ? null : () => setState(() {
-                  if (key == 'password') _obscurePassword = !_obscurePassword;
-                  else _obscureConfirmPassword = !_obscureConfirmPassword;
-                }),
+                onPressed: _isLoading
+                    ? null
+                    : () => setState(() {
+                          if (key == 'password') {
+                            _obscurePassword = !_obscurePassword;
+                          } else {
+                            _obscureConfirmPassword = !_obscureConfirmPassword;
+                          }
+                        }),
                 icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined),
               )
             : null,
@@ -252,8 +262,11 @@ class _SignupPageState extends State<SignupPage> {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        widget.role == UserRole.pharmacist ? Icons.local_pharmacy_outlined :
-                            widget.role == UserRole.courier ? Icons.delivery_dining_outlined : Icons.person_add_outlined,
+                        widget.role == UserRole.pharmacist
+                            ? Icons.local_pharmacy_outlined
+                            : widget.role == UserRole.courier
+                                ? Icons.delivery_dining_outlined
+                                : Icons.person_add_outlined,
                         size: 30,
                         color: AppTheme.osbrontBlue,
                       ),
