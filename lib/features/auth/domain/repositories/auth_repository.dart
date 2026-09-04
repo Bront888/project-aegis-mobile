@@ -7,6 +7,8 @@ abstract class AuthRepository {
     required String role,
   });
 
+  Future<void> logout();
+
   Future<void> registerPatient({
     required String fullName,
     required String email,
