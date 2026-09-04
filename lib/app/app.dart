@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/storage/secure_storage.dart';
 import '../features/auth/domain/entities/authenticated_user.dart';
 import '../features/auth/presentation/pages/login_page.dart';
+import 'router/app.router.dart';
 import 'theme/app_theme.dart';
 
 class AegisApp extends StatelessWidget {
@@ -71,7 +72,7 @@ class _AuthGateState extends State<AuthGate> {
       return const LoginRolePage();
     }
 
-    return _AuthenticatedPlaceholder(
+    return AppRouter.authenticatedHome(
       user: _user!,
       onLogout: _logout,
     );
@@ -88,56 +89,6 @@ class _SessionLoadingPage extends StatelessWidget {
         child: CircularProgressIndicator(
           color: AppTheme.osbrontBlue,
           semanticsLabel: 'Restoring session',
-        ),
-      ),
-    );
-  }
-}
-
-class _AuthenticatedPlaceholder extends StatelessWidget {
-  const _AuthenticatedPlaceholder({required this.user, required this.onLogout});
-
-  final AuthenticatedUser user;
-  final VoidCallback onLogout;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('OSBRONT'),
-        actions: [
-          IconButton(
-            onPressed: onLogout,
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout_outlined),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Welcome back, ${user.fullName}',
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: AppTheme.deepNavy,
-                    fontWeight: FontWeight.w700,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  user.role.name,
-                  style: theme.textTheme.bodyLarge,
-                ),
-              ],
-            ),
-          ),
         ),
       ),
     );
