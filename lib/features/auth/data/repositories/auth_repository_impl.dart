@@ -47,6 +47,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> logout() async {
+    await _secureStorage.clearSession();
+  }
+
+  @override
   Future<void> registerPatient({
     required String fullName,
     required String email,
