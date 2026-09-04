@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../core/storage/secure_storage.dart';
 import '../features/auth/domain/entities/authenticated_user.dart';
 import '../features/auth/presentation/pages/login_page.dart';
-import '../features/auth/presentation/pages/signup_page.dart';
 import 'theme/app_theme.dart';
 
 class AegisApp extends StatelessWidget {
@@ -16,7 +16,108 @@ class AegisApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const LoginRolePage(),
+      home: const AuthGate(),
+    );
+  }
+}
+
+class AuthGate extends StatefulWidget {
+  const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  final SecureStorage _secureStorage = SecureStorage();
+
+  AuthenticatedUser? _user;
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreSession();
+  }
+
+  Future<void> _restoreSession() async {
+    final user = await _secureStorage.readSession();
+
+    if (!mounted) return;
+
+    setState(() {
+      _user = user;
+      _isLoading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_isLoading) {
+      return const _SessionLoadingPage();
+    }
+
+    if (_user == null) {
+      return const LoginRolePage();
+    }
+
+    return _AuthenticatedPlaceholder(user: _user!);
+  }
+}
+
+class _SessionLoadingPage extends StatelessWidget {
+  const _SessionLoadingPage();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: Center(
+        child: CircularProgressIndicator(
+          color: AppTheme.osbrontBlue,
+          semanticsLabel: 'Restoring session',
+        ),
+      ),
+    );
+  }
+}
+
+class _AuthenticatedPlaceholder extends StatelessWidget {
+  const _AuthenticatedPlaceholder({required this.user});
+
+  final AuthenticatedUser user;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(28),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Welcome back, ${user.fullName}',
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: AppTheme.deepNavy,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  user.role.name,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
