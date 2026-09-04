@@ -1,5 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../../features/auth/domain/entities/authenticated_user.dart';
+
 class SecureStorage {
   SecureStorage({FlutterSecureStorage? storage})
       : _storage = storage ?? const FlutterSecureStorage();
@@ -32,6 +34,60 @@ class SecureStorage {
       _storage.write(key: _phoneNumberKey, value: phoneNumber),
       _storage.write(key: _roleKey, value: role),
     ]);
+  }
+
+  Future<AuthenticatedUser?> readSession() async {
+    final values = await Future.wait([
+      _storage.read(key: _accessTokenKey),
+      _storage.read(key: _tokenTypeKey),
+      _storage.read(key: _userIdKey),
+      _storage.read(key: _fullNameKey),
+      _storage.read(key: _emailKey),
+      _storage.read(key: _phoneNumberKey),
+      _storage.read(key: _roleKey),
+    ]);
+
+    final accessToken = values[0];
+    final tokenType = values[1];
+    final userId = values[2];
+    final fullName = values[3];
+    final email = values[4];
+    final phoneNumber = values[5];
+    final role = values[6];
+
+    if ([
+      accessToken,
+      tokenType,
+      userId,
+      fullName,
+      email,
+      phoneNumber,
+      role,
+    ].any((value) => value == null || value.isEmpty)) {
+      return null;
+    }
+
+    final parsedUserId = int.tryParse(userId!);
+    if (parsedUserId == null) {
+      await clearSession();
+      return null;
+    }
+
+    final parsedRole = UserRole.values.where((item) => item.name == role).firstOrNull;
+    if (parsedRole == null) {
+      await clearSession();
+      return null;
+    }
+
+    return AuthenticatedUser(
+      id: parsedUserId,
+      fullName: fullName!,
+      email: email!,
+      phoneNumber: phoneNumber!,
+      role: parsedRole,
+      accessToken: accessToken!,
+      tokenType: tokenType!,
+    );
   }
 
   Future<void> clearSession() async {
