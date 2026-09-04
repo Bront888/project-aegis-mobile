@@ -65,4 +65,18 @@ class AuthRepositoryImpl implements AuthRepository {
       data: request.toJson(),
     );
   }
+
+  @override
+  Future<void> registerPharmacist({
+    required Map<String, dynamic> data,
+  }) async {
+    await _apiClient.dio.post('/users/register/pharmacist', data: data);
+  }
+
+  @override
+  Future<void> registerCourier({
+    required Map<String, dynamic> data,
+  }) async {
+    await _apiClient.dio.post('/users/register/courier', data: data);
+  }
 }
