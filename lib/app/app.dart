@@ -51,6 +51,16 @@ class _AuthGateState extends State<AuthGate> {
     });
   }
 
+  Future<void> _logout() async {
+    await _secureStorage.clearSession();
+
+    if (!mounted) return;
+
+    setState(() {
+      _user = null;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
@@ -61,7 +71,10 @@ class _AuthGateState extends State<AuthGate> {
       return const LoginRolePage();
     }
 
-    return _AuthenticatedPlaceholder(user: _user!);
+    return _AuthenticatedPlaceholder(
+      user: _user!,
+      onLogout: _logout,
+    );
   }
 }
 
@@ -82,15 +95,26 @@ class _SessionLoadingPage extends StatelessWidget {
 }
 
 class _AuthenticatedPlaceholder extends StatelessWidget {
-  const _AuthenticatedPlaceholder({required this.user});
+  const _AuthenticatedPlaceholder({required this.user, required this.onLogout});
 
   final AuthenticatedUser user;
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('OSBRONT'),
+        actions: [
+          IconButton(
+            onPressed: onLogout,
+            tooltip: 'Sign out',
+            icon: const Icon(Icons.logout_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: Padding(
