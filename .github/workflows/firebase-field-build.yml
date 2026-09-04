@@ -1,9 +1,6 @@
 name: Aegis Firebase Field Build
 
 on:
-  push:
-    branches:
-      - ci/firebase-field-testing
   workflow_dispatch:
 
 permissions:

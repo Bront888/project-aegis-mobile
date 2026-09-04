@@ -210,7 +210,7 @@ class _LoginPageState extends State<LoginPage> {
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Sign in'),
                     ),
-                    if (widget.role == UserRole.patient) ...[
+                    if (widget.role != UserRole.admin) ...[
                       const SizedBox(height: 20),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -226,10 +226,16 @@ class _LoginPageState extends State<LoginPage> {
                                 ? null
                                 : () {
                                     Navigator.of(context).push(
-                                      MaterialPageRoute<void>(builder: (_) => const SignupPage()),
+                                      MaterialPageRoute<void>(
+                                        builder: (_) => SignupPage(role: widget.role),
+                                      ),
                                     );
                                   },
-                            child: const Text('Create account'),
+                            child: Text(
+                              widget.role == UserRole.patient
+                                  ? 'Create account'
+                                  : 'Apply as $_roleLabel',
+                            ),
                           ),
                         ],
                       ),

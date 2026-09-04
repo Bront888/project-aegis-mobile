@@ -47,6 +47,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<void> logout() async {
+    await _secureStorage.clearSession();
+  }
+
+  @override
   Future<void> registerPatient({
     required String fullName,
     required String email,
@@ -64,5 +69,19 @@ class AuthRepositoryImpl implements AuthRepository {
       '/users/register',
       data: request.toJson(),
     );
+  }
+
+  @override
+  Future<void> registerPharmacist({
+    required Map<String, dynamic> data,
+  }) async {
+    await _apiClient.dio.post('/users/register/pharmacist', data: data);
+  }
+
+  @override
+  Future<void> registerCourier({
+    required Map<String, dynamic> data,
+  }) async {
+    await _apiClient.dio.post('/users/register/courier', data: data);
   }
 }
