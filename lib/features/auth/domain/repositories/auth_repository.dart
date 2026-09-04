@@ -13,4 +13,12 @@ abstract class AuthRepository {
     required String phoneNumber,
     required String password,
   });
+
+  Future<void> registerPharmacist({
+    required Map<String, dynamic> data,
+  });
+
+  Future<void> registerCourier({
+    required Map<String, dynamic> data,
+  });
 }
