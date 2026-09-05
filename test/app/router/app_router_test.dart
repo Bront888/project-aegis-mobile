@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/app/router/app.router.dart';
+import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
+
+void main() {
+  const baseUser = AuthenticatedUser(
+    id: 1,
+    fullName: 'Test User',
+    email: 'test@example.com',
+    phoneNumber: '08000000000',
+    role: UserRole.patient,
+    accessToken: 'token',
+    tokenType: 'bearer',
+  );
+
+  Future<void> pumpRoleHome(WidgetTester tester, UserRole role) async {
+    final user = AuthenticatedUser(
+      id: baseUser.id,
+      fullName: baseUser.fullName,
+      email: baseUser.email,
+      phoneNumber: baseUser.phoneNumber,
+      role: role,
+      accessToken: baseUser.accessToken,
+      tokenType: baseUser.tokenType,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AppRouter.authenticatedHome(
+          user: user,
+          onLogout: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+  }
+
+  testWidgets('routes patient to patient destination', (tester) async {
+    await pumpRoleHome(tester, UserRole.patient);
+
+    expect(find.text('Patient Home'), findsOneWidget);
+    expect(find.text('/patient'), findsOneWidget);
+  });
+
+  testWidgets('routes pharmacist to pharmacist destination', (tester) async {
+    await pumpRoleHome(tester, UserRole.pharmacist);
+
+    expect(find.text('Pharmacist Home'), findsOneWidget);
+    expect(find.text('/pharmacist'), findsOneWidget);
+  });
+
+  testWidgets('routes courier to courier destination', (tester) async {
+    await pumpRoleHome(tester, UserRole.courier);
+
+    expect(find.text('Courier Home'), findsOneWidget);
+    expect(find.text('/courier'), findsOneWidget);
+  });
+
+  testWidgets('routes admin to admin console', (tester) async {
+    await pumpRoleHome(tester, UserRole.admin);
+
+    expect(find.text('Admin Console'), findsOneWidget);
+    expect(find.text('/admin'), findsOneWidget);
+  });
+}
