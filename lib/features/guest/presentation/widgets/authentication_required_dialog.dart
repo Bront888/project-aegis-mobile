@@ -1,24 +1,39 @@
 import 'package:flutter/material.dart';
 
 import '../../../auth/domain/entities/authenticated_user.dart';
-import '../../../auth/presentation/pages/login_role_page.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 import '../../../auth/presentation/pages/signup_page.dart';
 
 /// Explains why authentication is required before an account-bound action.
 class AuthenticationRequiredDialog extends StatelessWidget {
-  const AuthenticationRequiredDialog({super.key});
+  const AuthenticationRequiredDialog({
+    super.key,
+    required this.onAuthenticated,
+  });
 
-  static Future<void> show(BuildContext context) {
+  final VoidCallback onAuthenticated;
+
+  static Future<void> show(
+    BuildContext context, {
+    required VoidCallback onAuthenticated,
+  }) {
     return showDialog<void>(
       context: context,
-      builder: (_) => const AuthenticationRequiredDialog(),
+      builder: (_) => AuthenticationRequiredDialog(
+        onAuthenticated: onAuthenticated,
+      ),
     );
   }
 
   void _openSignIn(BuildContext context) {
     Navigator.of(context).pop();
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const LoginRolePage()),
+      MaterialPageRoute<void>(
+        builder: (_) => LoginPage(
+          role: UserRole.patient,
+          onAuthenticated: onAuthenticated,
+        ),
+      ),
     );
   }
 
