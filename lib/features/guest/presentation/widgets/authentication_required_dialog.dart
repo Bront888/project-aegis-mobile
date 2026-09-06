@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../auth/presentation/pages/login_role_page.dart';
-import '../../auth/presentation/pages/signup_page.dart';
-import '../../auth/domain/user_role.dart';
+import '../../../auth/domain/user_role.dart';
+import '../../../auth/presentation/pages/login_role_page.dart';
+import '../../../auth/presentation/pages/signup_page.dart';
 
 /// Explains why authentication is required before an account-bound action.
 class AuthenticationRequiredDialog extends StatelessWidget {
