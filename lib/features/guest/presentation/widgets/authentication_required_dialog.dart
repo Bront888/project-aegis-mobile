@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../auth/domain/user_role.dart';
+import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../../auth/presentation/pages/login_role_page.dart';
 import '../../../auth/presentation/pages/signup_page.dart';
 
