@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../auth/presentation/pages/login_page.dart';
 
 class GuestHomePage extends StatelessWidget {
   const GuestHomePage({super.key});
+
+  void _openSignIn(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const LoginRolePage()),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +22,7 @@ class GuestHomePage extends StatelessWidget {
         title: const Text('OSBRONT'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(),
+            onPressed: () => _openSignIn(context),
             child: const Text('Sign in'),
           ),
         ],
@@ -29,7 +36,7 @@ class GuestHomePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.health_and_safety_outlined,
                     size: 56,
                     color: AppTheme.osbrontBlue,
@@ -53,19 +60,19 @@ class GuestHomePage extends StatelessWidget {
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 32),
-                  _GuestFeature(
+                  const _GuestFeature(
                     icon: Icons.search_outlined,
                     title: 'Search medicines',
                     description: 'Explore publicly available medicine information.',
                   ),
                   const SizedBox(height: 12),
-                  _GuestFeature(
+                  const _GuestFeature(
                     icon: Icons.local_pharmacy_outlined,
                     title: 'Explore pharmacies',
                     description: 'Discover pharmacies available through OSBRONT.',
                   ),
                   const SizedBox(height: 12),
-                  _GuestFeature(
+                  const _GuestFeature(
                     icon: Icons.info_outline,
                     title: 'Learn about OSBRONT',
                     description: 'Understand how OSBRONT connects healthcare within reach.',
