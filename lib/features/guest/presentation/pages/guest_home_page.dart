@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/app.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../auth/presentation/pages/login_role_page.dart';
 import '../widgets/authentication_required_dialog.dart';
@@ -14,7 +15,15 @@ class GuestHomePage extends StatelessWidget {
   }
 
   void _startOrder(BuildContext context) {
-    AuthenticationRequiredDialog.show(context);
+    AuthenticationRequiredDialog.show(
+      context,
+      onAuthenticated: () {
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute<void>(builder: (_) => const AuthGate()),
+          (route) => false,
+        );
+      },
+    );
   }
 
   @override
