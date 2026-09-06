@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../auth/presentation/pages/login_role_page.dart';
+import '../widgets/authentication_required_dialog.dart';
 
 class GuestHomePage extends StatelessWidget {
   const GuestHomePage({super.key});
@@ -10,6 +11,10 @@ class GuestHomePage extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const LoginRolePage()),
     );
+  }
+
+  void _startOrder(BuildContext context) {
+    AuthenticationRequiredDialog.show(context);
   }
 
   @override
@@ -77,7 +82,13 @@ class GuestHomePage extends StatelessWidget {
                     title: 'Learn about OSBRONT',
                     description: 'Understand how OSBRONT connects healthcare within reach.',
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 28),
+                  FilledButton.icon(
+                    onPressed: () => _startOrder(context),
+                    icon: const Icon(Icons.shopping_bag_outlined),
+                    label: const Text('Order medicines'),
+                  ),
+                  const SizedBox(height: 20),
                   Text(
                     'When you are ready to order, we\'ll ask you to create an account so we can keep your order and delivery details connected.',
                     style: theme.textTheme.bodySmall?.copyWith(
