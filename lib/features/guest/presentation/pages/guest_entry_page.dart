@@ -63,13 +63,17 @@ class GuestEntryPage extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 64),
-                  Icon(
-                    Icons.health_and_safety_outlined,
-                    size: 44,
-                    color: AppTheme.osbrontBlue,
+                  const SizedBox(height: 52),
+                  Center(
+                    child: Image.asset(
+                      'assets/branding/osbront_main_logo.png',
+                      width: 96,
+                      height: 84,
+                      fit: BoxFit.contain,
+                      semanticLabel: 'OSBRONT logo',
+                    ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 28),
                   Text(
                     'Your healthcare, within reach.',
                     style: theme.textTheme.headlineSmall?.copyWith(
@@ -81,7 +85,7 @@ class GuestEntryPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Find medicines, explore pharmacies, and get started with OSBRONT. You can create an account when you\'re ready to place an order.',
+                    'Find medicines, explore pharmacies, and get started with OSBRONT. Create an account to make an order.',
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                       height: 1.55,
