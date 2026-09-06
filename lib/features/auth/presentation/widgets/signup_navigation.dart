@@ -36,14 +36,35 @@ class SignupNavigation extends StatelessWidget {
           flex: 2,
           child: FilledButton.icon(
             onPressed: isLoading ? null : onNext,
-            icon: isLoading
-                ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : Icon(nextIcon),
-            label: Text(nextLabel),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: ScaleTransition(scale: animation, child: child),
+              ),
+              child: isLoading
+                  ? const SizedBox(
+                      key: ValueKey('loading'),
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Icon(
+                      nextIcon,
+                      key: ValueKey(nextIcon),
+                    ),
+            ),
+            label: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 160),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: child,
+              ),
+              child: Text(
+                nextLabel,
+                key: ValueKey(nextLabel),
+              ),
+            ),
           ),
         ),
       ],
