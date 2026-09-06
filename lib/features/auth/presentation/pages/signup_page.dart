@@ -2,18 +2,20 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../domain/entities/authenticated_user.dart';
+import '../../data/repositories/auth_repository_impl.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
-import '../../data/repositories/auth_repository_impl.dart';
-import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'courier_signup_page.dart';
 import 'pharmacist_signup_page.dart';
+import 'login_page.dart';
 
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key, this.role = UserRole.patient});
+  const SignupPage({super.key, this.role = UserRole.patient, this.onRegistered});
 
   final UserRole role;
+  final VoidCallback? onRegistered;
 
   @override
   State<SignupPage> createState() => _SignupPageState();
@@ -110,6 +112,7 @@ class _SignupPageState extends State<SignupPage> {
         SnackBar(content: Text('$_roleLabel account created. You can sign in now.')),
       );
       Navigator.of(context).pop();
+      widget.onRegistered?.call();
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
