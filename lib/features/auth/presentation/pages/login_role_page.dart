@@ -23,13 +23,13 @@ class LoginRolePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 48, 28, 40),
+            padding: const EdgeInsets.fromLTRB(28, 40, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
@@ -44,38 +44,48 @@ class LoginRolePage extends StatelessWidget {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   Text(
                     'Every Life Within Reach.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: isDark ? AppTheme.pureWhite : AppTheme.deepNavy,
-                      fontWeight: FontWeight.w500,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
                       letterSpacing: 0.2,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 56),
+                  const SizedBox(height: 64),
                   Text(
                     'Sign in as',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: isDark ? AppTheme.pureWhite : AppTheme.deepNavy,
-                      fontWeight: FontWeight.w700,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Choose the account type you use with OSBRONT.',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 28),
                   _RoleButton(
                     label: 'Patient',
                     icon: Icons.person_outline,
                     onPressed: () => _openLogin(context, UserRole.patient),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   _RoleButton(
                     label: 'Pharmacist',
                     icon: Icons.local_pharmacy_outlined,
                     onPressed: () => _openLogin(context, UserRole.pharmacist),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   _RoleButton(
                     label: 'Courier',
                     icon: Icons.delivery_dining_outlined,
@@ -104,17 +114,29 @@ class _RoleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return SizedBox(
-      height: 60,
-      child: OutlinedButton.icon(
+      height: 58,
+      child: OutlinedButton(
         onPressed: onPressed,
-        icon: const Icon(Icons.arrow_forward, color: AppTheme.osbrontBlue),
-        label: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          side: BorderSide(color: colorScheme.outline),
+        ),
+        child: Row(
           children: [
             Icon(icon, color: AppTheme.osbrontBlue),
-            const SizedBox(width: 12),
-            Text(label),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            const Icon(Icons.arrow_forward, color: AppTheme.osbrontBlue),
           ],
         ),
       ),
