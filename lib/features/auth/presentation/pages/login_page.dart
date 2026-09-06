@@ -10,9 +10,10 @@ import '../../domain/repositories/auth_repository.dart';
 import 'signup_page.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, required this.role});
+  const LoginPage({super.key, required this.role, this.onAuthenticated});
 
   final UserRole role;
+  final VoidCallback? onAuthenticated;
 
   @override
   State<LoginPage> createState() => _LoginPageState();
@@ -83,6 +84,8 @@ class _LoginPageState extends State<LoginPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Welcome, ${user.fullName}.')),
       );
+
+      widget.onAuthenticated?.call();
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
