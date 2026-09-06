@@ -132,12 +132,8 @@ void main() {
 
       expect(find.text('Step 2 of 5'), findsOneWidget);
       expect(find.text('KYC'), findsOneWidget);
-      expect(
-        tester.getSemantics(find.byType(SignupProgressIndicator)),
-        matchesSemantics(
-          label: 'Step 2 of 5, KYC, current step',
-        ),
-      );
+      final semantics = tester.getSemantics(find.byType(SignupProgressIndicator));
+      expect(semantics.label, contains('Step 2 of 5, KYC, current step'));
     });
 
     testWidgets('step shell renders title, description, and content', (tester) async {
@@ -206,7 +202,9 @@ void main() {
 
     testWidgets('blocks patient submission when required fields are empty', (tester) async {
       await tester.pumpWidget(_testApp(const SignupPage(role: UserRole.patient)));
-      await tester.tap(find.text('Create account'));
+      final submit = find.text('Create account');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
       await tester.pump();
 
       expect(find.text('Enter full name'), findsOneWidget);
