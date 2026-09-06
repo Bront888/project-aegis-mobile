@@ -8,6 +8,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../widgets/signup_navigation.dart';
 import '../widgets/signup_progress_indicator.dart';
 import '../widgets/signup_step.dart';
+import '../widgets/signup_trust_note.dart';
 
 class PharmacistSignupPage extends StatefulWidget {
   const PharmacistSignupPage({super.key});
@@ -284,6 +285,9 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
               _field('license_number'),
               _field('license_expiry_date', hint: 'YYYY-MM-DD'),
               _field('professional_position'),
+              const SignupTrustNote(
+                text: 'Your PCN and license details help us confirm that you are authorized to practise and review medicines on OSBRONT.',
+              ),
               _field('password', password: true),
               _field('confirm_password', confirmPassword: true),
             ],
@@ -315,7 +319,9 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
               _field('government_id_type', hint: 'e.g. NIN, International Passport'),
               _field('government_id_number'),
               _field('government_id_document'),
-              _info('Your identity information is collected for verification and is not used as a public profile detail.'),
+              const SignupTrustNote(
+                text: 'We use these details to verify your identity and protect patients, pharmacies, and the OSBRONT network.',
+              ),
             ],
           ),
         ),
@@ -332,6 +338,9 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
               _field('emergency_contact_name'),
               _field('emergency_contact_relationship'),
               _field('emergency_contact_phone', keyboardType: TextInputType.phone),
+              const SignupTrustNote(
+                text: 'These references support verification of your professional status and help us keep the OSBRONT network trustworthy.',
+              ),
               _info('Document references are used for the current registration API. Secure file upload will be introduced separately.'),
             ],
           ),
