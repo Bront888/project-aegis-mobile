@@ -242,7 +242,7 @@ class _SignupPageState extends State<SignupPage> {
       return const CourierSignupPage();
     }
     final theme = Theme.of(context);
-    final foreground = theme.colorScheme.onSurface;
+    final colorScheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -253,7 +253,7 @@ class _SignupPageState extends State<SignupPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 12, 28, 40),
+            padding: const EdgeInsets.fromLTRB(28, 8, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -261,34 +261,59 @@ class _SignupPageState extends State<SignupPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
-                        shape: BoxShape.circle,
+                    Align(
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.person_add_outlined, size: 27, color: AppTheme.osbrontBlue),
                       ),
-                      child: const Icon(Icons.person_add_outlined, size: 30, color: AppTheme.osbrontBlue),
                     ),
-                    const SizedBox(height: 24),
-                    Text('Create your account', style: theme.textTheme.headlineMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-                    const SizedBox(height: 8),
-                    Text('Create your OSBRONT $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: foreground.withValues(alpha: 0.72)), textAlign: TextAlign.center),
-                    const SizedBox(height: 32),
-                    for (var i = 0; i < _fields.length; i++) ...[
-                      _field(_fields[i], theme, foreground),
-                      if (i < _fields.length - 1) const SizedBox(height: 16),
-                    ],
+                    const SizedBox(height: 20),
+                    Text(
+                      'Create your account',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      'Create your OSBRONT $_roleLabel account.',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        height: 1.45,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 28),
+                    for (var i = 0; i < _fields.length; i++) ...[
+                      _field(_fields[i], theme, colorScheme.onSurface),
+                      if (i < _fields.length - 1) const SizedBox(height: 14),
+                    ],
+                    const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,
                       child: _isLoading
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Create account'),
                     ),
-                    const SizedBox(height: 28),
-                    Text('Every Life Within Reach.', style: theme.textTheme.bodySmall?.copyWith(color: foreground.withValues(alpha: 0.55), fontWeight: FontWeight.w500, letterSpacing: 0.2), textAlign: TextAlign.center),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Every Life Within Reach.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.2,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),
