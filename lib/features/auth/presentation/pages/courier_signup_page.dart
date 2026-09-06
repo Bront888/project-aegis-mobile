@@ -383,7 +383,6 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
