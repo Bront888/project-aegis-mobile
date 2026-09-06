@@ -9,7 +9,6 @@ import '../../../../core/storage/secure_storage.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'courier_signup_page.dart';
 import 'pharmacist_signup_page.dart';
-import 'login_page.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.role = UserRole.patient, this.onRegistered});
