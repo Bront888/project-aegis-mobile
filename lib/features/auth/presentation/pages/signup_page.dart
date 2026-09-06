@@ -7,6 +7,7 @@ import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import 'courier_signup_page.dart';
 import 'pharmacist_signup_page.dart';
 
 class SignupPage extends StatefulWidget {
@@ -89,9 +90,7 @@ class _SignupPageState extends State<SignupPage> {
       } else {
         final data = <String, dynamic>{};
         for (final key in _fields) {
-          if (key == 'confirm_password') {
-            continue;
-          }
+          if (key == 'confirm_password') continue;
           final value = _controller(key).text.trim();
           if (key == 'pharmacy_id') {
             data[key] = int.tryParse(value);
@@ -237,6 +236,9 @@ class _SignupPageState extends State<SignupPage> {
     if (widget.role == UserRole.pharmacist) {
       return const PharmacistSignupPage();
     }
+    if (widget.role == UserRole.courier) {
+      return const CourierSignupPage();
+    }
     final theme = Theme.of(context);
     final foreground = theme.colorScheme.onSurface;
     return Scaffold(
@@ -265,27 +267,13 @@ class _SignupPageState extends State<SignupPage> {
                         color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(
-                        widget.role == UserRole.courier
-                            ? Icons.delivery_dining_outlined
-                            : Icons.person_add_outlined,
-                        size: 30,
-                        color: AppTheme.osbrontBlue,
-                      ),
+                      child: const Icon(Icons.person_add_outlined, size: 30, color: AppTheme.osbrontBlue),
                     ),
                     const SizedBox(height: 24),
                     Text('Create your account', style: theme.textTheme.headlineMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
                     const SizedBox(height: 8),
                     Text('Create your OSBRONT $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: foreground.withValues(alpha: 0.72)), textAlign: TextAlign.center),
                     const SizedBox(height: 32),
-                    if (widget.role == UserRole.courier)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
-                        child: Text(
-                          'Professional verification details are required. Document fields currently accept a document reference; secure file upload can be added in the next onboarding pass.',
-                          style: theme.textTheme.bodySmall?.copyWith(color: foreground.withValues(alpha: 0.65)),
-                        ),
-                      ),
                     for (var i = 0; i < _fields.length; i++) ...[
                       _field(_fields[i], theme, foreground),
                       if (i < _fields.length - 1) const SizedBox(height: 16),
