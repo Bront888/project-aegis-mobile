@@ -7,6 +7,7 @@ import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import 'pharmacist_signup_page.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.role = UserRole.patient});
@@ -233,6 +234,9 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.role == UserRole.pharmacist) {
+      return const PharmacistSignupPage();
+    }
     final theme = Theme.of(context);
     final foreground = theme.colorScheme.onSurface;
     return Scaffold(
@@ -262,11 +266,9 @@ class _SignupPageState extends State<SignupPage> {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        widget.role == UserRole.pharmacist
-                            ? Icons.local_pharmacy_outlined
-                            : widget.role == UserRole.courier
-                                ? Icons.delivery_dining_outlined
-                                : Icons.person_add_outlined,
+                        widget.role == UserRole.courier
+                            ? Icons.delivery_dining_outlined
+                            : Icons.person_add_outlined,
                         size: 30,
                         color: AppTheme.osbrontBlue,
                       ),
@@ -276,7 +278,7 @@ class _SignupPageState extends State<SignupPage> {
                     const SizedBox(height: 8),
                     Text('Create your OSBRONT $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: foreground.withValues(alpha: 0.72)), textAlign: TextAlign.center),
                     const SizedBox(height: 32),
-                    if (!_isPatient)
+                    if (widget.role == UserRole.courier)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 20),
                         child: Text(
