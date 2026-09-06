@@ -1,0 +1,494 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+
+import '../../../../core/network/api_client.dart';
+import '../../../../core/storage/secure_storage.dart';
+import '../../data/repositories/auth_repository_impl.dart';
+import '../../domain/repositories/auth_repository.dart';
+import '../widgets/signup_navigation.dart';
+import '../widgets/signup_progress_indicator.dart';
+import '../widgets/signup_step.dart';
+
+class PharmacistSignupPage extends StatefulWidget {
+  const PharmacistSignupPage({super.key});
+
+  @override
+  State<PharmacistSignupPage> createState() => _PharmacistSignupPageState();
+}
+
+class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
+  static const _stepTitles = [
+    'Personal Details',
+    'Professional Details',
+    'Pharmacy Details',
+    'National Identity / KYC',
+    'Supporting Documents',
+    'Review & Submit',
+  ];
+
+  final _controllers = <String, TextEditingController>{};
+  final _stepKeys = List.generate(5, (_) => GlobalKey<FormState>());
+  late final AuthRepository _authRepository;
+  int _currentStep = 0;
+  bool _isLoading = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
+
+  TextEditingController _controller(String key) =>
+      _controllers.putIfAbsent(key, TextEditingController.new);
+
+  @override
+  void initState() {
+    super.initState();
+    _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage());
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _controllers.values) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
+
+  bool _hasValue(String key) => _controller(key).text.trim().isNotEmpty;
+
+  Future<void> _next() async {
+    if (_isLoading) return;
+    if (_currentStep < 5) {
+      final form = _stepKeys[_currentStep].currentState;
+      if (form == null || !form.validate()) return;
+      FocusScope.of(context).unfocus();
+      setState(() => _currentStep++);
+      return;
+    }
+    await _submit();
+  }
+
+  void _back() {
+    if (_isLoading) return;
+    if (_currentStep == 0) {
+      Navigator.of(context).pop();
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => _currentStep--);
+  }
+
+  Future<void> _submit() async {
+    setState(() => _isLoading = true);
+    FocusScope.of(context).unfocus();
+
+    final data = <String, dynamic>{};
+    for (final key in _controllers.keys) {
+      final value = _controller(key).text.trim();
+      if (key == 'pharmacy_id') {
+        data[key] = int.tryParse(value);
+      } else if (key != 'confirm_password') {
+        data[key] = value.isEmpty ? null : value;
+      }
+    }
+
+    try {
+      await _authRepository.registerPharmacist(data: data);
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => AlertDialog(
+          title: const Text('Application submitted'),
+          content: const Text(
+            'Your pharmacist account has been created and submitted for verification. You can sign in once the account is ready.',
+          ),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Continue'),
+            ),
+          ],
+        ),
+      );
+      if (mounted) Navigator.of(context).pop();
+    } on DioException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_apiErrorMessage(error))),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Unable to submit the application. Please try again.')),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  String _apiErrorMessage(DioException error) {
+    final statusCode = error.response?.statusCode;
+    final data = error.response?.data;
+    if (statusCode == 404) return 'The selected pharmacy was not found.';
+    if (statusCode == 409) return 'These account or professional credentials are already registered.';
+    if (statusCode != null && statusCode >= 500) {
+      return 'The service is temporarily unavailable. Please try again.';
+    }
+    if (data is Map<String, dynamic> && data['detail'] is String) {
+      return data['detail'] as String;
+    }
+    if (error.type == DioExceptionType.connectionError ||
+        error.type == DioExceptionType.connectionTimeout ||
+        error.type == DioExceptionType.receiveTimeout ||
+        error.type == DioExceptionType.sendTimeout) {
+      return 'Unable to reach OSBRONT. Check your connection and try again.';
+    }
+    return 'Unable to submit the application. Please try again.';
+  }
+
+  Widget _field(
+    String key, {
+    String? label,
+    String? hint,
+    bool required = true,
+    TextInputType keyboardType = TextInputType.text,
+    bool password = false,
+    bool confirmPassword = false,
+    int maxLines = 1,
+  }) {
+    final controller = _controller(key);
+    final obscure = password
+        ? _obscurePassword
+        : confirmPassword
+            ? _obscureConfirmPassword
+            : false;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: TextFormField(
+        controller: controller,
+        obscureText: obscure,
+        keyboardType: keyboardType,
+        textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
+        maxLines: maxLines,
+        decoration: InputDecoration(
+          labelText: label ?? _label(key),
+          hintText: hint,
+          prefixIcon: Icon(_icon(key)),
+          suffixIcon: password || confirmPassword
+              ? IconButton(
+                  tooltip: obscure ? 'Show password' : 'Hide password',
+                  onPressed: _isLoading
+                      ? null
+                      : () => setState(() {
+                            if (password) {
+                              _obscurePassword = !_obscurePassword;
+                            } else {
+                              _obscureConfirmPassword = !_obscureConfirmPassword;
+                            }
+                          }),
+                  icon: Icon(
+                    obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  ),
+                )
+              : null,
+        ),
+        validator: (value) {
+          final text = value?.trim() ?? '';
+          if (required && text.isEmpty) return 'Enter ${_label(key).toLowerCase()}';
+          if (key == 'email' && text.isNotEmpty && !text.contains('@')) {
+            return 'Enter a valid email address';
+          }
+          if (key == 'password' && text.length < 8) return 'Use at least 8 characters';
+          if (key == 'confirm_password' && text != _controller('password').text) {
+            return 'Passwords do not match';
+          }
+          if (key == 'pharmacy_id' && int.tryParse(text) == null) {
+            return 'Enter a valid pharmacy ID';
+          }
+          if ((key == 'date_of_birth' || key == 'license_expiry_date') &&
+              text.isNotEmpty &&
+              !RegExp(r'^\d{4}-\d{2}-\d{2}\$').hasMatch(text)) {
+            return 'Use YYYY-MM-DD';
+          }
+          return null;
+        },
+      ),
+    );
+  }
+
+  String _label(String key) => switch (key) {
+        'full_name' => 'Full name',
+        'email' => 'Email address',
+        'phone_number' => 'Phone number',
+        'password' => 'Password',
+        'confirm_password' => 'Confirm password',
+        'date_of_birth' => 'Date of birth',
+        'residential_address' => 'Residential address',
+        'profile_picture' => 'Profile picture reference',
+        'pcn_number' => 'PCN number',
+        'license_number' => 'License number',
+        'license_expiry_date' => 'License expiry date',
+        'professional_position' => 'Professional position',
+        'pharmacy_id' => 'Pharmacy ID',
+        'government_id_type' => 'Government ID type',
+        'government_id_number' => 'Government ID number',
+        'government_id_document' => 'Government ID document reference',
+        'professional_document' => 'Professional document reference',
+        'emergency_contact_name' => 'Emergency contact name',
+        'emergency_contact_relationship' => 'Emergency contact relationship',
+        'emergency_contact_phone' => 'Emergency contact phone',
+        _ => key,
+      };
+
+  IconData _icon(String key) => switch (key) {
+        'full_name' => Icons.person_outline,
+        'email' => Icons.email_outlined,
+        'phone_number' || 'emergency_contact_phone' => Icons.phone_outlined,
+        'password' || 'confirm_password' => Icons.lock_outline,
+        'date_of_birth' => Icons.calendar_today_outlined,
+        'residential_address' => Icons.home_outlined,
+        'pcn_number' || 'license_number' || 'license_expiry_date' => Icons.badge_outlined,
+        'pharmacy_id' => Icons.local_pharmacy_outlined,
+        'government_id_type' || 'government_id_number' || 'government_id_document' => Icons.verified_user_outlined,
+        'professional_document' => Icons.description_outlined,
+        'professional_position' => Icons.work_outline,
+        'emergency_contact_name' || 'emergency_contact_relationship' => Icons.contact_emergency_outlined,
+        'profile_picture' => Icons.account_circle_outlined,
+        _ => Icons.description_outlined,
+      };
+
+  Widget _personalStep() => Form(
+        key: _stepKeys[0],
+        child: SignupStep(
+          title: 'Personal Details',
+          description: 'Tell us who you are and how OSBRONT can reach you.',
+          child: Column(
+            children: [
+              _field('full_name'),
+              _field('email', keyboardType: TextInputType.emailAddress),
+              _field('phone_number', keyboardType: TextInputType.phone),
+              _field('date_of_birth', hint: 'YYYY-MM-DD'),
+              _field('residential_address', maxLines: 3),
+              _field('profile_picture', required: false),
+            ],
+          ),
+        ),
+      );
+
+  Widget _professionalStep() => Form(
+        key: _stepKeys[1],
+        child: SignupStep(
+          title: 'Professional Details',
+          description: 'Provide the credentials used to verify your professional status.',
+          child: Column(
+            children: [
+              _field('pcn_number'),
+              _field('license_number'),
+              _field('license_expiry_date', hint: 'YYYY-MM-DD'),
+              _field('professional_position'),
+              _field('password', password: true),
+              _field('confirm_password', confirmPassword: true),
+            ],
+          ),
+        ),
+      );
+
+  Widget _pharmacyStep() => Form(
+        key: _stepKeys[2],
+        child: SignupStep(
+          title: 'Pharmacy Details',
+          description: 'Link your professional account to the pharmacy you work with.',
+          child: Column(
+            children: [
+              _field('pharmacy_id', keyboardType: TextInputType.number),
+              _info('We use your pharmacy association to route professional activity correctly.'),
+            ],
+          ),
+        ),
+      );
+
+  Widget _kycStep() => Form(
+        key: _stepKeys[3],
+        child: SignupStep(
+          title: 'National Identity / KYC',
+          description: 'These details support identity verification and account safety.',
+          child: Column(
+            children: [
+              _field('government_id_type', hint: 'e.g. NIN, International Passport'),
+              _field('government_id_number'),
+              _field('government_id_document'),
+              _info('Your identity information is collected for verification and is not used as a public profile detail.'),
+            ],
+          ),
+        ),
+      );
+
+  Widget _documentsStep() => Form(
+        key: _stepKeys[4],
+        child: SignupStep(
+          title: 'Supporting Documents',
+          description: 'Provide the references for documents required to complete your application.',
+          child: Column(
+            children: [
+              _field('professional_document'),
+              _field('emergency_contact_name'),
+              _field('emergency_contact_relationship'),
+              _field('emergency_contact_phone', keyboardType: TextInputType.phone),
+              _info('Document references are used for the current registration API. Secure file upload will be introduced separately.'),
+            ],
+          ),
+        ),
+      );
+
+  Widget _reviewStep() => SignupStep(
+        title: 'Review & Submit',
+        description: 'Check your information before submitting your pharmacist application.',
+        child: Column(
+          children: [
+            _reviewSection('Personal Details', [
+              _reviewRow('Full name', 'full_name'),
+              _reviewRow('Email', 'email'),
+              _reviewRow('Phone', 'phone_number'),
+              _reviewRow('Date of birth', 'date_of_birth'),
+              _reviewRow('Residential address', 'residential_address'),
+            ]),
+            _reviewSection('Professional Details', [
+              _reviewRow('PCN number', 'pcn_number'),
+              _reviewRow('License number', 'license_number'),
+              _reviewRow('License expiry', 'license_expiry_date'),
+              _reviewRow('Position', 'professional_position'),
+            ]),
+            _reviewSection('Pharmacy & KYC', [
+              _reviewRow('Pharmacy ID', 'pharmacy_id'),
+              _reviewRow('Government ID type', 'government_id_type'),
+              _reviewRow('Government ID number', 'government_id_number'),
+            ]),
+            _reviewSection('Supporting Documents', [
+              _reviewRow('Professional document', 'professional_document'),
+              _reviewRow('Emergency contact', 'emergency_contact_name'),
+              _reviewRow('Relationship', 'emergency_contact_relationship'),
+              _reviewRow('Emergency phone', 'emergency_contact_phone'),
+            ]),
+          ],
+        ),
+      );
+
+  Widget _reviewSection(String title, List<Widget> rows) => Container(
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 10),
+            ...rows,
+          ],
+        ),
+      );
+
+  Widget _reviewRow(String label, String key) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+            const SizedBox(width: 12),
+            Expanded(
+              flex: 2,
+              child: Text(
+                _hasValue(key) ? _controller(key).text.trim() : 'Not provided',
+                textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+
+  Widget _info(String text) => Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.info_outline, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
+          ],
+        ),
+      );
+
+  Widget _stepContent() => switch (_currentStep) {
+        0 => _personalStep(),
+        1 => _professionalStep(),
+        2 => _pharmacyStep(),
+        3 => _kycStep(),
+        4 => _documentsStep(),
+        _ => _reviewStep(),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final isReview = _currentStep == 5;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Pharmacist Application'),
+        leading: IconButton(
+          tooltip: 'Back',
+          onPressed: _isLoading ? null : _back,
+          icon: const Icon(Icons.arrow_back),
+        ),
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+                  child: SignupProgressIndicator(
+                    currentStep: _currentStep,
+                    totalSteps: _stepTitles.length,
+                    currentTitle: _stepTitles[_currentStep],
+                  ),
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      switchInCurve: Curves.easeOut,
+                      switchOutCurve: Curves.easeIn,
+                      child: KeyedSubtree(
+                        key: ValueKey(_currentStep),
+                        child: _stepContent(),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 20),
+                  child: SignupNavigation(
+                    onBack: _currentStep == 0 ? null : _back,
+                    onNext: _next,
+                    nextLabel: isReview ? 'Submit Application' : 'Next',
+                    nextIcon: isReview ? Icons.check : Icons.arrow_forward,
+                    isLoading: _isLoading,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
