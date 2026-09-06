@@ -8,6 +8,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../widgets/signup_navigation.dart';
 import '../widgets/signup_progress_indicator.dart';
 import '../widgets/signup_step.dart';
+import '../widgets/signup_trust_note.dart';
 
 class CourierSignupPage extends StatefulWidget {
   const CourierSignupPage({super.key});
@@ -242,7 +243,9 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('government_id_type', hint: 'e.g. NIN, International Passport'),
               _field('government_id_number'),
               _field('government_id_document'),
-              _info('We need your identity details to verify who is responsible for medicine deliveries and to protect patients, pharmacies, and couriers.'),
+              const SignupTrustNote(
+                text: 'We use these details to verify your identity and protect patients, pharmacies, and couriers.',
+              ),
             ],
           ),
         ),
@@ -261,6 +264,9 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('driver_license_expiry_date', hint: 'YYYY-MM-DD'),
               _field('driver_license_document'),
               _field('delivery_coverage_area', maxLines: 2),
+              const SignupTrustNote(
+                text: 'These details help us verify that deliveries are handled by an appropriately licensed courier using an approved vehicle.',
+              ),
             ],
           ),
         ),
@@ -277,7 +283,12 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('emergency_contact_name'),
               _field('emergency_contact_relationship'),
               _field('emergency_contact_phone', keyboardType: TextInputType.phone),
-              _info('The current registration API accepts document references. Secure file upload will be introduced separately.'),
+              const SignupTrustNote(
+                text: 'These references help complete your courier verification and support a safe delivery network.',
+              ),
+              const SignupTrustNote(
+                text: 'The current registration API accepts document references. Secure file upload will be introduced separately.',
+              ),
             ],
           ),
         ),
@@ -350,24 +361,6 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),
             ),
-          ],
-        ),
-      );
-
-  Widget _info(String text) => Container(
-        width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Icon(Icons.info_outline, size: 20),
-            const SizedBox(width: 10),
-            Expanded(child: Text(text, style: Theme.of(context).textTheme.bodySmall)),
           ],
         ),
       );
