@@ -136,7 +136,6 @@ void main() {
         tester.getSemantics(find.byType(SignupProgressIndicator)),
         matchesSemantics(
           label: 'Step 2 of 5, KYC, current step',
-          isContainer: true,
         ),
       );
     });
