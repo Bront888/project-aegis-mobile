@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../core/storage/secure_storage.dart';
 import '../features/auth/domain/entities/authenticated_user.dart';
-import '../features/auth/presentation/pages/login_page.dart';
 import '../features/guest/presentation/pages/guest_entry_page.dart';
+import '../features/auth/presentation/pages/login_role_page.dart';
 import 'router/app.router.dart';
 import 'theme/app_theme.dart';
 
@@ -90,113 +90,6 @@ class _SessionLoadingPage extends StatelessWidget {
         child: CircularProgressIndicator(
           color: AppTheme.osbrontBlue,
           semanticsLabel: 'Restoring session',
-        ),
-      ),
-    );
-  }
-}
-
-class LoginRolePage extends StatelessWidget {
-  const LoginRolePage({super.key});
-
-  void _openLogin(BuildContext context, UserRole role) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => LoginPage(role: role)),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 48, 28, 40),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'OSBRONT',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: AppTheme.osbrontBlue,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2.4,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'Every Life Within Reach.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: isDark ? AppTheme.pureWhite : AppTheme.deepNavy,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.2,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 56),
-                  Text(
-                    'Sign in as',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      color: isDark ? AppTheme.pureWhite : AppTheme.deepNavy,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  _RoleButton(
-                    label: 'Patient',
-                    icon: Icons.person_outline,
-                    onPressed: () => _openLogin(context, UserRole.patient),
-                  ),
-                  const SizedBox(height: 14),
-                  _RoleButton(
-                    label: 'Pharmacist',
-                    icon: Icons.local_pharmacy_outlined,
-                    onPressed: () => _openLogin(context, UserRole.pharmacist),
-                  ),
-                  const SizedBox(height: 14),
-                  _RoleButton(
-                    label: 'Courier',
-                    icon: Icons.delivery_dining_outlined,
-                    onPressed: () => _openLogin(context, UserRole.courier),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _RoleButton extends StatelessWidget {
-  const _RoleButton({required this.label, required this.icon, required this.onPressed});
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 60,
-      child: OutlinedButton.icon(
-        onPressed: onPressed,
-        icon: const Icon(Icons.arrow_forward, color: AppTheme.osbrontBlue),
-        label: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: AppTheme.osbrontBlue),
-            const SizedBox(width: 12),
-            Text(label),
-          ],
         ),
       ),
     );
