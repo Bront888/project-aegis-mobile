@@ -5,11 +5,18 @@ import '../../domain/entities/authenticated_user.dart';
 import 'login_page.dart';
 
 class LoginRolePage extends StatelessWidget {
-  const LoginRolePage({super.key});
+  const LoginRolePage({super.key, this.onAuthenticated});
+
+  final VoidCallback? onAuthenticated;
 
   void _openLogin(BuildContext context, UserRole role) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => LoginPage(role: role)),
+      MaterialPageRoute<void>(
+        builder: (_) => LoginPage(
+          role: role,
+          onAuthenticated: onAuthenticated,
+        ),
+      ),
     );
   }
 
