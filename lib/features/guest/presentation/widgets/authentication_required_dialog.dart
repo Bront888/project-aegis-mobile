@@ -41,7 +41,19 @@ class AuthenticationRequiredDialog extends StatelessWidget {
     Navigator.of(context).pop();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SignupPage(role: UserRole.patient),
+        builder: (_) => SignupPage(
+          role: UserRole.patient,
+          onRegistered: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => LoginPage(
+                  role: UserRole.patient,
+                  onAuthenticated: onAuthenticated,
+                ),
+              ),
+            );
+          },
+        ),
       ),
     );
   }
