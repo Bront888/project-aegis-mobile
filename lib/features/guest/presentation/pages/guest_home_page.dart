@@ -44,16 +44,27 @@ class GuestHomePage extends StatelessWidget {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 32, 28, 40),
+            padding: const EdgeInsets.fromLTRB(28, 36, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 520),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(
-                    Icons.health_and_safety_outlined,
-                    size: 56,
-                    color: AppTheme.osbrontBlue,
+                  Align(
+                    child: Container(
+                      width: 64,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.health_and_safety_outlined,
+                        size: 34,
+                        color: AppTheme.osbrontBlue,
+                      ),
+                    ),
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -61,6 +72,7 @@ class GuestHomePage extends StatelessWidget {
                     style: theme.textTheme.headlineMedium?.copyWith(
                       fontWeight: FontWeight.w800,
                       color: colorScheme.onSurface,
+                      letterSpacing: -0.4,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -69,23 +81,23 @@ class GuestHomePage extends StatelessWidget {
                     'You are browsing as a guest. Public medicine and pharmacy discovery will be available here without requiring an account.',
                     style: theme.textTheme.bodyLarge?.copyWith(
                       color: colorScheme.onSurfaceVariant,
-                      height: 1.5,
+                      height: 1.55,
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 36),
                   const _GuestFeature(
                     icon: Icons.search_outlined,
                     title: 'Search medicines',
                     description: 'Explore publicly available medicine information.',
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   const _GuestFeature(
                     icon: Icons.local_pharmacy_outlined,
                     title: 'Explore pharmacies',
                     description: 'Discover pharmacies available through OSBRONT.',
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   const _GuestFeature(
                     icon: Icons.info_outline,
                     title: 'Learn about OSBRONT',
@@ -97,12 +109,12 @@ class GuestHomePage extends StatelessWidget {
                     icon: const Icon(Icons.shopping_bag_outlined),
                     label: const Text('Order medicines'),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 18),
                   Text(
                     'When you are ready to order, we\'ll ask you to create an account so we can keep your order and delivery details connected.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
-                      height: 1.45,
+                      height: 1.5,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -133,10 +145,11 @@ class _GuestFeature extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(12),
+        color: colorScheme.surface,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: colorScheme.outlineVariant),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
