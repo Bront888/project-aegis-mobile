@@ -125,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final foreground = theme.colorScheme.onSurface;
+    final colorScheme = theme.colorScheme;
 
     return Scaffold(
       appBar: AppBar(
@@ -137,7 +137,7 @@ class _LoginPageState extends State<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 12, 28, 40),
+            padding: const EdgeInsets.fromLTRB(28, 8, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -145,34 +145,38 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
-                        shape: BoxShape.circle,
+                    Align(
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(_roleIcon, size: 27, color: AppTheme.osbrontBlue),
                       ),
-                      child: Icon(_roleIcon, size: 30, color: AppTheme.osbrontBlue),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 20),
                     Text(
                       'Welcome',
                       style: theme.textTheme.headlineMedium?.copyWith(
-                        color: foreground,
+                        color: colorScheme.onSurface,
                         fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 7),
                     Text(
                       'Sign in to your $_roleLabel account.',
                       style: theme.textTheme.bodyLarge?.copyWith(
-                        color: foreground.withValues(alpha: 0.72),
+                        color: colorScheme.onSurfaceVariant,
+                        height: 1.45,
                       ),
                       textAlign: TextAlign.center,
                     ),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 32),
                     TextFormField(
                       controller: _emailController,
                       keyboardType: TextInputType.emailAddress,
@@ -187,7 +191,7 @@ class _LoginPageState extends State<LoginPage> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
                     TextFormField(
                       controller: _passwordController,
                       obscureText: _obscurePassword,
@@ -206,7 +210,7 @@ class _LoginPageState extends State<LoginPage> {
                         return null;
                       },
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,
                       child: _isLoading
@@ -214,14 +218,14 @@ class _LoginPageState extends State<LoginPage> {
                           : const Text('Sign in'),
                     ),
                     if (widget.role != UserRole.admin) ...[
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 18),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             'New to OSBRONT?',
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: foreground.withValues(alpha: 0.68),
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                           TextButton(
@@ -243,11 +247,11 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                       ),
                     ],
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 24),
                     Text(
                       'Every Life Within Reach.',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: foreground.withValues(alpha: 0.55),
+                        color: colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.2,
                       ),
