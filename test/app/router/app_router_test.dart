@@ -84,4 +84,39 @@ void main() {
       }
     }
   });
+
+  test('denies protected routes without an authenticated user', () {
+    for (final role in UserRole.values) {
+      final route = AppRouter.authorizedRoute(role);
+
+      expect(
+        AppRouter.canAccessAuthenticated(user: null, route: route),
+        isFalse,
+      );
+    }
+  });
+
+  test('allows only the authenticated user role route', () {
+    for (final role in UserRole.values) {
+      final user = AuthenticatedUser(
+        id: baseUser.id,
+        fullName: baseUser.fullName,
+        email: baseUser.email,
+        phoneNumber: baseUser.phoneNumber,
+        role: role,
+        accessToken: baseUser.accessToken,
+        tokenType: baseUser.tokenType,
+      );
+
+      for (final targetRole in UserRole.values) {
+        final route = AppRouter.authorizedRoute(targetRole);
+        final expected = role == targetRole;
+
+        expect(
+          AppRouter.canAccessAuthenticated(user: user, route: route),
+          expected,
+        );
+      }
+    }
+  });
 }
