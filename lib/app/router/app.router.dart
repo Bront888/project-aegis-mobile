@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/domain/entities/authenticated_user.dart';
+import '../../features/patient/presentation/pages/patient_home_page.dart';
 import 'role_destination.dart';
 import 'role_home_page.dart';
 import 'role_route_guard.dart';
@@ -15,11 +16,9 @@ class AppRouter {
     final route = RoleDestination.forRole(user.role);
 
     return switch (user.role) {
-      UserRole.patient => RoleHomePage(
+      UserRole.patient => PatientHomePage(
           user: user,
           onLogout: onLogout,
-          title: 'Patient Home',
-          route: route,
         ),
       UserRole.pharmacist => RoleHomePage(
           user: user,
