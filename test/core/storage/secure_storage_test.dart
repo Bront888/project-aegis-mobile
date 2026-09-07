@@ -8,15 +8,28 @@ class _FakeFlutterSecureStorage extends FlutterSecureStorage {
   final Map<String, String> _values = {};
 
   @override
-  Future<String?> read({required String key, Map<String, String>? options}) async {
+  Future<String?> read({
+    AndroidOptions? aOptions,
+    AppleOptions? iOptions,
+    required String key,
+    LinuxOptions? lOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+    WebOptions? webOptions,
+  }) async {
     return _values[key];
   }
 
   @override
   Future<void> write({
+    AndroidOptions? aOptions,
+    AppleOptions? iOptions,
     required String key,
+    LinuxOptions? lOptions,
+    AppleOptions? mOptions,
     required String? value,
-    Map<String, String>? options,
+    WindowsOptions? wOptions,
+    WebOptions? webOptions,
   }) async {
     if (value == null) {
       _values.remove(key);
@@ -27,7 +40,14 @@ class _FakeFlutterSecureStorage extends FlutterSecureStorage {
   }
 
   @override
-  Future<void> deleteAll({Map<String, String>? options}) async {
+  Future<void> deleteAll({
+    AndroidOptions? aOptions,
+    AppleOptions? iOptions,
+    LinuxOptions? lOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+    WebOptions? webOptions,
+  }) async {
     _values.clear();
   }
 }
