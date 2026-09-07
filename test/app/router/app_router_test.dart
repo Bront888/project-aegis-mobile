@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
+import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
 
 void main() {
   const baseUser = AuthenticatedUser(
@@ -39,8 +40,9 @@ void main() {
   testWidgets('routes patient to patient destination', (tester) async {
     await pumpRoleHome(tester, UserRole.patient);
 
-    expect(find.text('Patient Home'), findsOneWidget);
-    expect(find.text('/patient'), findsOneWidget);
+    expect(find.byType(PatientHomePage), findsOneWidget);
+    expect(find.text('OSBRONT'), findsOneWidget);
+    expect(find.text('Good to see you, Test.'), findsOneWidget);
   });
 
   testWidgets('routes pharmacist to pharmacist destination', (tester) async {
