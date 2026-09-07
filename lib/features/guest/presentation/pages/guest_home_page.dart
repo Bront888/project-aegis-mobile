@@ -19,7 +19,7 @@ class GuestHomePage extends StatelessWidget {
       context,
       onAuthenticated: () {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute<void>(builder: (_) => const AuthGate()),
+          MaterialPageRoute<void>(builder: (_) => AuthGate()),
           (route) => false,
         );
       },
