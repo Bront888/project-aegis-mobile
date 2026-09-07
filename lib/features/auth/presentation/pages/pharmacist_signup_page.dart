@@ -206,7 +206,7 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
           }
           if ((key == 'date_of_birth' || key == 'license_expiry_date') &&
               text.isNotEmpty &&
-              !RegExp(r'^\d{4}-\d{2}-\d{2}\$').hasMatch(text)) {
+              !RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(text)) {
             return 'Use YYYY-MM-DD';
           }
           return null;
