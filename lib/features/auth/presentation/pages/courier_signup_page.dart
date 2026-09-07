@@ -126,8 +126,25 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
     if (statusCode != null && statusCode >= 500) {
       return 'The service is temporarily unavailable. Please try again.';
     }
-    if (responseData is Map<String, dynamic> && responseData['detail'] is String) {
-      return responseData['detail'] as String;
+    if (responseData is Map<String, dynamic>) {
+      final detail = responseData['detail'];
+      if (detail is String && detail.isNotEmpty) return detail;
+      if (detail is List) {
+        final messages = detail.map((item) {
+          if (item is Map<String, dynamic>) {
+            final location = item['loc'];
+            final message = item['msg'];
+            if (message is String) {
+              if (location is List && location.isNotEmpty) {
+                return '${location.last}: $message';
+              }
+              return message;
+            }
+          }
+          return item.toString();
+        }).join('; ');
+        if (messages.isNotEmpty) return messages;
+      }
     }
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
