@@ -11,6 +11,17 @@ class RoleRouteGuard {
     return RoleDestination.forRole(role) == route;
   }
 
+  static bool canAccessAuthenticated({
+    required AuthenticatedUser? user,
+    required String route,
+  }) {
+    if (user == null) {
+      return false;
+    }
+
+    return canAccess(role: user.role, route: route);
+  }
+
   static String authorizedRoute(UserRole role) {
     return RoleDestination.forRole(role);
   }
