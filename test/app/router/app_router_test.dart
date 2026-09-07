@@ -63,4 +63,25 @@ void main() {
     expect(find.text('Admin Console'), findsOneWidget);
     expect(find.text('/admin'), findsOneWidget);
   });
+
+  test('allows a role to access only its authorized route', () {
+    for (final role in UserRole.values) {
+      final authorizedRoute = AppRouter.authorizedRoute(role);
+
+      expect(
+        AppRouter.canAccessRoute(role: role, route: authorizedRoute),
+        isTrue,
+      );
+
+      for (final otherRole in UserRole.values) {
+        if (otherRole == role) continue;
+
+        final otherRoute = AppRouter.authorizedRoute(otherRole);
+        expect(
+          AppRouter.canAccessRoute(role: role, route: otherRoute),
+          isFalse,
+        );
+      }
+    }
+  });
 }
