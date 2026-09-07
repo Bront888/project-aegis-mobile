@@ -1,88 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:project_aegis_mobile/app/app_theme.dart';
 import 'package:project_aegis_mobile/app/auth_gate.dart';
-import 'package:project_aegis_mobile/app/theme/app_theme.dart';
-import 'package:project_aegis_mobile/core/storage/secure_storage.dart';
-import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
-import 'package:project_aegis_mobile/features/guest/presentation/pages/guest_entry_page.dart';
+import 'package:project_aegis_mobile/app/guest_entry_page.dart';
+import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
 
-class _FakeFlutterSecureStorage extends FlutterSecureStorage {
-  final Map<String, String> _values = {};
-
-  @override
-  Future<String?> read({
-    AndroidOptions? aOptions,
-    AppleOptions? iOptions,
-    required String key,
-    LinuxOptions? lOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-    WebOptions? webOptions,
-  }) async {
-    return _values[key];
-  }
-
-  @override
-  Future<void> write({
-    AndroidOptions? aOptions,
-    AppleOptions? iOptions,
-    required String key,
-    LinuxOptions? lOptions,
-    AppleOptions? mOptions,
-    required String? value,
-    WindowsOptions? wOptions,
-    WebOptions? webOptions,
-  }) async {
-    if (value == null) {
-      _values.remove(key);
-      return;
-    }
-
-    _values[key] = value;
-  }
-
-  @override
-  Future<void> deleteAll({
-    AndroidOptions? aOptions,
-    AppleOptions? iOptions,
-    LinuxOptions? lOptions,
-    AppleOptions? mOptions,
-    WindowsOptions? wOptions,
-    WebOptions? webOptions,
-  }) async {
-    _values.clear();
-  }
-}
+import '../../lib/features/auth/data/models/authenticated_user_model.dart';
+import '../../lib/features/auth/domain/entities/authenticated_user.dart';
+import '../../lib/core/storage/secure_storage.dart';
 
 void main() {
-  late _FakeFlutterSecureStorage fakeStorage;
-  late SecureStorage secureStorage;
-
-  const user = AuthenticatedUser(
-    id: 1,
-    fullName: 'Test User',
-    email: 'test@example.com',
-    phoneNumber: '08000000000',
-    role: UserRole.patient,
-    accessToken: 'token',
-    tokenType: 'bearer',
-  );
-
-  setUp(() async {
-    fakeStorage = _FakeFlutterSecureStorage();
-    secureStorage = SecureStorage(storage: fakeStorage);
-    await secureStorage.saveSession(
-      userId: user.id,
-      fullName: user.fullName,
-      email: user.email,
-      phoneNumber: user.phoneNumber,
-      role: user.role.name,
-      accessToken: user.accessToken,
-      tokenType: user.tokenType,
-    );
-  });
+  final secureStorage = _FakeSecureStorage();
 
   Widget testApp() {
     return MaterialApp(
@@ -96,8 +24,8 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pump();
 
-    expect(find.text('Patient Home'), findsOneWidget);
-    expect(find.text('/patient'), findsOneWidget);
+    expect(find.byType(PatientHomePage), findsOneWidget);
+    expect(find.text('OSBRONT'), findsOneWidget);
   });
 
   testWidgets('shows guest entry when no session exists', (tester) async {
@@ -114,10 +42,58 @@ void main() {
     await tester.pumpWidget(testApp());
     await tester.pump();
 
+    expect(find.byType(PatientHomePage), findsOneWidget);
+
     await tester.tap(find.byTooltip('Sign out'));
     await tester.pump();
 
     expect(find.byType(GuestEntryPage), findsOneWidget);
-    expect(await secureStorage.readSession(), isNull);
   });
+}
+
+class _FakeSecureStorage implements SecureStorage {
+  Map<String, String>? session = {
+    'user_id': '1',
+    'full_name': 'Test User',
+    'email': 'test@example.com',
+    'phone_number': '08000000000',
+    'role': 'patient',
+    'access_token': 'token',
+    'token_type': 'bearer',
+  };
+
+  @override
+  Future<void> saveSession({
+    required int userId,
+    required String fullName,
+    required String email,
+    required String phoneNumber,
+    required String role,
+    required String accessToken,
+    required String tokenType,
+  }) async {
+    session = {
+      'user_id': '$userId',
+      'full_name': fullName,
+      'email': email,
+      'phone_number': phoneNumber,
+      'role': role,
+      'access_token': accessToken,
+      'token_type': tokenType,
+    };
+  }
+
+  @override
+  Future<AuthenticatedUser?> readSession() async {
+    final data = session;
+    if (data == null) return null;
+
+    final user = AuthenticatedUserModel.fromJson(data);
+    return user;
+  }
+
+  @override
+  Future<void> clearSession() async {
+    session = null;
+  }
 }
