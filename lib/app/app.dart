@@ -14,7 +14,7 @@ class AegisApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      home: const AuthGate(),
+      home: AuthGate(),
     );
   }
 }
