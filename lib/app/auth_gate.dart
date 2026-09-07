@@ -7,15 +7,16 @@ import 'router/app.router.dart';
 import 'theme/app_theme.dart';
 
 class AuthGate extends StatefulWidget {
-  const AuthGate({super.key});
+  AuthGate({super.key, SecureStorage? secureStorage})
+      : secureStorage = secureStorage ?? SecureStorage();
+
+  final SecureStorage secureStorage;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
 }
 
 class _AuthGateState extends State<AuthGate> {
-  final SecureStorage _secureStorage = SecureStorage();
-
   AuthenticatedUser? _user;
   bool _isLoading = true;
 
@@ -26,7 +27,7 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Future<void> _restoreSession() async {
-    final user = await _secureStorage.readSession();
+    final user = await widget.secureStorage.readSession();
 
     if (!mounted) return;
 
@@ -37,7 +38,7 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Future<void> _logout() async {
-    await _secureStorage.clearSession();
+    await widget.secureStorage.clearSession();
 
     if (!mounted) return;
 
