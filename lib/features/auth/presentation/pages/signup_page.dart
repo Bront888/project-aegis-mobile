@@ -2,16 +2,19 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../domain/entities/authenticated_user.dart';
+import '../../data/repositories/auth_repository_impl.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
-import '../../data/repositories/auth_repository_impl.dart';
-import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import 'courier_signup_page.dart';
+import 'pharmacist_signup_page.dart';
 
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key, this.role = UserRole.patient});
+  const SignupPage({super.key, this.role = UserRole.patient, this.onRegistered});
 
   final UserRole role;
+  final VoidCallback? onRegistered;
 
   @override
   State<SignupPage> createState() => _SignupPageState();
@@ -88,9 +91,7 @@ class _SignupPageState extends State<SignupPage> {
       } else {
         final data = <String, dynamic>{};
         for (final key in _fields) {
-          if (key == 'confirm_password') {
-            continue;
-          }
+          if (key == 'confirm_password') continue;
           final value = _controller(key).text.trim();
           if (key == 'pharmacy_id') {
             data[key] = int.tryParse(value);
@@ -110,6 +111,7 @@ class _SignupPageState extends State<SignupPage> {
         SnackBar(content: Text('$_roleLabel account created. You can sign in now.')),
       );
       Navigator.of(context).pop();
+      widget.onRegistered?.call();
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -233,8 +235,14 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget.role == UserRole.pharmacist) {
+      return const PharmacistSignupPage();
+    }
+    if (widget.role == UserRole.courier) {
+      return const CourierSignupPage();
+    }
     final theme = Theme.of(context);
-    final foreground = theme.colorScheme.onSurface;
+    final colorScheme = theme.colorScheme;
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -245,7 +253,7 @@ class _SignupPageState extends State<SignupPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 12, 28, 40),
+            padding: const EdgeInsets.fromLTRB(28, 8, 28, 40),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Form(
@@ -253,50 +261,59 @@ class _SignupPageState extends State<SignupPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        widget.role == UserRole.pharmacist
-                            ? Icons.local_pharmacy_outlined
-                            : widget.role == UserRole.courier
-                                ? Icons.delivery_dining_outlined
-                                : Icons.person_add_outlined,
-                        size: 30,
-                        color: AppTheme.osbrontBlue,
+                    Align(
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(Icons.person_add_outlined, size: 27, color: AppTheme.osbrontBlue),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                    Text('Create your account', style: theme.textTheme.headlineMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-                    const SizedBox(height: 8),
-                    Text('Create your OSBRONT $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: foreground.withValues(alpha: 0.72)), textAlign: TextAlign.center),
-                    const SizedBox(height: 32),
-                    if (!_isPatient)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 20),
-                        child: Text(
-                          'Professional verification details are required. Document fields currently accept a document reference; secure file upload can be added in the next onboarding pass.',
-                          style: theme.textTheme.bodySmall?.copyWith(color: foreground.withValues(alpha: 0.65)),
-                        ),
+                    const SizedBox(height: 20),
+                    Text(
+                      'Create your account',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.4,
                       ),
-                    for (var i = 0; i < _fields.length; i++) ...[
-                      _field(_fields[i], theme, foreground),
-                      if (i < _fields.length - 1) const SizedBox(height: 16),
-                    ],
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 7),
+                    Text(
+                      'Create your OSBRONT $_roleLabel account.',
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        height: 1.45,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 28),
+                    for (var i = 0; i < _fields.length; i++) ...[
+                      _field(_fields[i], theme, colorScheme.onSurface),
+                      if (i < _fields.length - 1) const SizedBox(height: 14),
+                    ],
+                    const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,
                       child: _isLoading
                           ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
                           : const Text('Create account'),
                     ),
-                    const SizedBox(height: 28),
-                    Text('Every Life Within Reach.', style: theme.textTheme.bodySmall?.copyWith(color: foreground.withValues(alpha: 0.55), fontWeight: FontWeight.w500, letterSpacing: 0.2), textAlign: TextAlign.center),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Every Life Within Reach.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: 0.2,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ],
                 ),
               ),

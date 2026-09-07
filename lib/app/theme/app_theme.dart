@@ -35,20 +35,16 @@ class AppTheme {
     );
   }
 
-  static ThemeData light() {
-    return _build(Brightness.light);
-  }
+  static ThemeData light() => _build(Brightness.light);
 
-  static ThemeData dark() {
-    return _build(Brightness.dark);
-  }
+  static ThemeData dark() => _build(Brightness.dark);
 
   static ThemeData _build(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     final surface = isDark ? const Color(0xFF0D234B) : pureWhite;
     final background = isDark ? deepNavy : softCloud;
     final foreground = isDark ? pureWhite : deepNavy;
-    final border = isDark ? const Color(0xFF23416F) : const Color(0xFFDCE3EC);
+    final border = isDark ? const Color(0xFF23416F) : const Color(0xFFD7E0EA);
 
     return ThemeData(
       useMaterial3: true,
@@ -63,6 +59,10 @@ class AppTheme {
         onError: pureWhite,
         surface: surface,
         onSurface: foreground,
+        surfaceContainerHighest: isDark ? const Color(0xFF17345F) : const Color(0xFFEAF0F6),
+        onSurfaceVariant: isDark ? const Color(0xFFB9C7D9) : const Color(0xFF53657A),
+        outline: border,
+        outlineVariant: border,
       ),
       scaffoldBackgroundColor: background,
       textTheme: _textTheme(brightness),
@@ -71,32 +71,40 @@ class AppTheme {
         foregroundColor: foreground,
         elevation: 0,
         centerTitle: true,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        titleTextStyle: GoogleFonts.manrope(
+          color: foreground,
+          fontSize: 18,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.1,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
         labelStyle: TextStyle(color: foreground),
         prefixIconColor: osbrontBlue,
         suffixIconColor: foreground,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: border),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: border),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: osbrontBlue, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: error),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: error, width: 1.5),
         ),
       ),
@@ -104,34 +112,43 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: osbrontBlue,
           foregroundColor: pureWhite,
-          minimumSize: const Size.fromHeight(56),
+          minimumSize: const Size.fromHeight(54),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: GoogleFonts.manrope(fontSize: 16, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: foreground,
           backgroundColor: surface,
-          minimumSize: const Size.fromHeight(60),
+          minimumSize: const Size.fromHeight(54),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           elevation: 0,
           side: BorderSide(color: border),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: GoogleFonts.manrope(fontSize: 16, fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: osbrontBlue,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       cardTheme: CardThemeData(
         color: surface,
         elevation: 0,
         margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? const Color(0xFF102A55) : deepNavy,
         contentTextStyle: GoogleFonts.manrope(color: pureWhite, fontWeight: FontWeight.w500),
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
     );
   }
