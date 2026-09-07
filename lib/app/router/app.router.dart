@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/auth/domain/entities/authenticated_user.dart';
 import 'role_destination.dart';
 import 'role_home_page.dart';
+import 'role_route_guard.dart';
 
 class AppRouter {
   const AppRouter._();
@@ -39,5 +40,16 @@ class AppRouter {
           route: route,
         ),
     };
+  }
+
+  static String authorizedRoute(UserRole role) {
+    return RoleRouteGuard.authorizedRoute(role);
+  }
+
+  static bool canAccessRoute({
+    required UserRole role,
+    required String route,
+  }) {
+    return RoleRouteGuard.canAccess(role: role, route: route);
   }
 }
