@@ -31,6 +31,8 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
   late final AuthRepository _authRepository;
   int _currentStep = 0;
   bool _isLoading = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
 
   TextEditingController _controller(String key) =>
       _controllers.putIfAbsent(key, TextEditingController.new);
@@ -81,7 +83,9 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
     final data = <String, dynamic>{};
     for (final entry in _controllers.entries) {
       final value = entry.value.text.trim();
-      data[entry.key] = value.isEmpty ? null : value;
+      if (entry.key != 'confirm_password') {
+        data[entry.key] = value.isEmpty ? null : value;
+      }
     }
 
     try {
@@ -161,12 +165,21 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
     String? hint,
     bool required = true,
     TextInputType keyboardType = TextInputType.text,
+    bool password = false,
+    bool confirmPassword = false,
     int maxLines = 1,
   }) {
+    final controller = _controller(key);
+    final obscure = password
+        ? _obscurePassword
+        : confirmPassword
+            ? _obscureConfirmPassword
+            : false;
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
-        controller: _controller(key),
+        controller: controller,
+        obscureText: obscure,
         keyboardType: keyboardType,
         textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
         maxLines: maxLines,
@@ -174,12 +187,33 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
           labelText: label ?? _label(key),
           hintText: hint,
           prefixIcon: Icon(_icon(key)),
+          suffixIcon: password || confirmPassword
+              ? IconButton(
+                  tooltip: obscure ? 'Show password' : 'Hide password',
+                  onPressed: _isLoading
+                      ? null
+                      : () => setState(() {
+                            if (password) {
+                              _obscurePassword = !_obscurePassword;
+                            } else {
+                              _obscureConfirmPassword = !_obscureConfirmPassword;
+                            }
+                          }),
+                  icon: Icon(
+                    obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+                  ),
+                )
+              : null,
         ),
         validator: (value) {
           final text = value?.trim() ?? '';
           if (required && text.isEmpty) return 'Enter ${_label(key).toLowerCase()}';
           if (key == 'email' && text.isNotEmpty && !text.contains('@')) {
             return 'Enter a valid email address';
+          }
+          if (key == 'password' && text.length < 8) return 'Use at least 8 characters';
+          if (key == 'confirm_password' && text != _controller('password').text) {
+            return 'Passwords do not match';
           }
           if ((key == 'date_of_birth' || key == 'driver_license_expiry_date') &&
               text.isNotEmpty &&
@@ -196,6 +230,8 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
         'full_name' => 'Full name',
         'email' => 'Email address',
         'phone_number' => 'Phone number',
+        'password' => 'Password',
+        'confirm_password' => 'Confirm password',
         'date_of_birth' => 'Date of birth',
         'residential_address' => 'Residential address',
         'profile_picture' => 'Profile picture reference',
@@ -219,6 +255,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
         'full_name' => Icons.person_outline,
         'email' => Icons.email_outlined,
         'phone_number' || 'emergency_contact_phone' => Icons.phone_outlined,
+        'password' || 'confirm_password' => Icons.lock_outline,
         'date_of_birth' => Icons.calendar_today_outlined,
         'residential_address' => Icons.home_outlined,
         'government_id_type' || 'government_id_number' || 'government_id_document' => Icons.verified_user_outlined,
@@ -245,6 +282,8 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('date_of_birth', hint: 'YYYY-MM-DD'),
               _field('residential_address', maxLines: 3),
               _field('profile_picture', required: false),
+              _field('password', password: true),
+              _field('confirm_password', confirmPassword: true),
             ],
           ),
         ),
