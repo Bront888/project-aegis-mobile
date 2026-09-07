@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:project_aegis_mobile/app/app_theme.dart';
 import 'package:project_aegis_mobile/app/auth_gate.dart';
-import 'package:project_aegis_mobile/app/guest_entry_page.dart';
+import 'package:project_aegis_mobile/app/theme/app_theme.dart';
+import 'package:project_aegis_mobile/core/storage/secure_storage.dart';
+import 'package:project_aegis_mobile/features/auth/data/models/authenticated_user_model.dart';
+import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
+import 'package:project_aegis_mobile/features/guest/presentation/pages/guest_entry_page.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
-
-import '../../lib/features/auth/data/models/authenticated_user_model.dart';
-import '../../lib/features/auth/domain/entities/authenticated_user.dart';
-import '../../lib/core/storage/secure_storage.dart';
 
 void main() {
   final secureStorage = _FakeSecureStorage();
