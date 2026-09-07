@@ -44,6 +44,16 @@ class GuestEntryPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const SizedBox(height: 52),
+                  Center(
+                    child: Image.asset(
+                      'assets/branding/osbront_main_logo.png',
+                      width: 96,
+                      height: 84,
+                      fit: BoxFit.contain,
+                      semanticLabel: 'OSBRONT logo',
+                    ),
+                  ),
                   Text(
                     'OSBRONT',
                     style: theme.textTheme.headlineMedium?.copyWith(
@@ -62,16 +72,6 @@ class GuestEntryPage extends StatelessWidget {
                       letterSpacing: 0.2,
                     ),
                     textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 52),
-                  Center(
-                    child: Image.asset(
-                      'assets/branding/osbront_main_logo.png',
-                      width: 96,
-                      height: 84,
-                      fit: BoxFit.contain,
-                      semanticLabel: 'OSBRONT logo',
-                    ),
                   ),
                   const SizedBox(height: 28),
                   Text(
