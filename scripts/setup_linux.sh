@@ -53,7 +53,9 @@ configure_android_environment() {
 }
 
 reload_shell() {
+    set +u
     source ~/.zshrc
+    set -u
     configure_android_environment
 }
 
