@@ -77,18 +77,22 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
   }
 
   Future<void> _submit() async {
-    setState(() => _isLoading = true);
+    if (_isLoading) return;
     FocusScope.of(context).unfocus();
+    setState(() => _isLoading = true);
 
     final data = <String, dynamic>{};
-    for (final key in _controllers.keys) {
-      final value = _controller(key).text.trim();
-      if (key == 'pharmacy_id') {
-        data[key] = int.tryParse(value);
-      } else if (key != 'confirm_password') {
-        data[key] = value.isEmpty ? null : value;
+    for (final entry in _controllers.entries) {
+      final value = entry.value.text.trim();
+      if (entry.key == 'pharmacy_id') {
+        data[entry.key] = int.tryParse(value);
+      } else if (entry.key != 'confirm_password') {
+        data[entry.key] = value.isEmpty ? null : value;
       }
     }
+
+    // Keep the account password explicit in the registration payload.
+    data['password'] = _controller('password').text;
 
     try {
       await _authRepository.registerPharmacist(data: data);
@@ -133,8 +137,25 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
     if (statusCode != null && statusCode >= 500) {
       return 'The service is temporarily unavailable. Please try again.';
     }
-    if (data is Map<String, dynamic> && data['detail'] is String) {
-      return data['detail'] as String;
+    if (data is Map<String, dynamic>) {
+      final detail = data['detail'];
+      if (detail is String && detail.isNotEmpty) return detail;
+      if (detail is List) {
+        final messages = detail.map((item) {
+          if (item is Map<String, dynamic>) {
+            final location = item['loc'];
+            final message = item['msg'];
+            if (message is String) {
+              if (location is List && location.isNotEmpty) {
+                return '${location.last}: $message';
+              }
+              return message;
+            }
+          }
+          return item.toString();
+        }).join('; ');
+        if (messages.isNotEmpty) return messages;
+      }
     }
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
