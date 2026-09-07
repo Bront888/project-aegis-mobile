@@ -26,7 +26,10 @@ class SignupNavigation extends StatelessWidget {
             child: OutlinedButton.icon(
               onPressed: isLoading ? null : onBack,
               icon: const Icon(Icons.arrow_back),
-              label: const Text('Back'),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text('Back'),
+              ),
             ),
           )
         else
