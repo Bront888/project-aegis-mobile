@@ -52,4 +52,11 @@ class AppRouter {
   }) {
     return RoleRouteGuard.canAccess(role: role, route: route);
   }
+
+  static bool canAccessAuthenticated({
+    required AuthenticatedUser? user,
+    required String route,
+  }) {
+    return RoleRouteGuard.canAccessAuthenticated(user: user, route: route);
+  }
 }
