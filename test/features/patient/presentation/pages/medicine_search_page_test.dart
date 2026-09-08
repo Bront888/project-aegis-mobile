@@ -21,7 +21,11 @@ void main() {
 
   testWidgets('opens pharmacy selection with the entered medicine name', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: MedicineSearchPage()),
+      MaterialApp(
+        home: MedicineSearchPage(
+          pharmacyRepository: _FakePharmacyRepository(),
+        ),
+      ),
     );
 
     await tester.enterText(find.byType(TextField), 'Paracetamol');
@@ -30,6 +34,7 @@ void main() {
 
     expect(find.byType(PatientPharmacySelectionPage), findsOneWidget);
     expect(find.text('Choose a pharmacy'), findsOneWidget);
+    expect(find.text('HealthPlus Pharmacy'), findsOneWidget);
   });
 
   testWidgets('requires a medicine name before continuing', (tester) async {
@@ -43,4 +48,11 @@ void main() {
     expect(find.byType(PatientPharmacySelectionPage), findsNothing);
     expect(find.text('Enter a medicine name first.'), findsOneWidget);
   });
+}
+
+class _FakePharmacyRepository implements PatientPharmacyRepository {
+  @override
+  Future<List<Pharmacy>> getPharmacies() async => const [
+        Pharmacy(id: 1, name: 'HealthPlus Pharmacy', city: 'Lagos'),
+      ];
 }
