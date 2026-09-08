@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_orders_repository_impl.dart';
 import '../../domain/entities/patient_order.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
+import 'patient_order_detail_page.dart';
 
 class PatientOrdersPage extends StatefulWidget {
   const PatientOrdersPage({super.key, this.repository});
@@ -63,6 +64,17 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
     }
   }
 
+  void _openOrder(PatientOrder order) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PatientOrderDetailPage(
+          orderId: order.id,
+          repository: _repository,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -108,48 +120,57 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
                   final statusColor = _statusColor(context, order.status);
 
                   return Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor:
-                                theme.colorScheme.primaryContainer,
-                            child: Icon(
-                              Icons.medication_outlined,
-                              color: theme.colorScheme.primary,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => _openOrder(order),
+                      child: Padding(
+                        padding: const EdgeInsets.all(18),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor:
+                                  theme.colorScheme.primaryContainer,
+                              child: Icon(
+                                Icons.medication_outlined,
+                                color: theme.colorScheme.primary,
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  order.medicineName,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w800,
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    order.medicineName,
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  'Quantity: ${order.quantity} • Order #${order.id}',
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    'Quantity: ${order.quantity} • Order #${order.id}',
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  _statusLabel(order.status),
-                                  style: theme.textTheme.labelLarge?.copyWith(
-                                    color: statusColor,
-                                    fontWeight: FontWeight.w700,
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    _statusLabel(order.status),
+                                    style: theme.textTheme.labelLarge?.copyWith(
+                                      color: statusColor,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 8),
+                            Icon(
+                              Icons.chevron_right,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   );
