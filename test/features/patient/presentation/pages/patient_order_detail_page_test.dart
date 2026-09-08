@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
-import 'package:project-aegis_mobile/features/patient/presentation/pages/patient_order_detail_page.dart';
+import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_order_detail_page.dart';
 
 void main() {
   testWidgets('renders order details from the repository', (tester) async {
