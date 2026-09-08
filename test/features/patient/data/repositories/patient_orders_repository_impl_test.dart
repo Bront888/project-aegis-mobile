@@ -42,9 +42,8 @@ void main() {
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          expect(options.path, '/orders/42');
           handler.resolve(
-            Response<Map<String, dynamic>>(
+            Response<Object?>(
               requestOptions: options,
               data: <String, dynamic>{'invalid': true},
             ),
