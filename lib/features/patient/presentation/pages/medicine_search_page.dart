@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../domain/repositories/patient_pharmacy_repository.dart';
 import 'patient_pharmacy_selection_page.dart';
 
 class MedicineSearchPage extends StatefulWidget {
-  const MedicineSearchPage({super.key});
+  const MedicineSearchPage({super.key, this.pharmacyRepository});
+
+  final PatientPharmacyRepository? pharmacyRepository;
 
   @override
   State<MedicineSearchPage> createState() => _MedicineSearchPageState();
@@ -31,6 +34,7 @@ class _MedicineSearchPageState extends State<MedicineSearchPage> {
       MaterialPageRoute<void>(
         builder: (_) => PatientPharmacySelectionPage(
           medicineName: medicineName,
+          repository: widget.pharmacyRepository,
         ),
       ),
     );
