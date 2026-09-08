@@ -18,10 +18,22 @@ void main() {
   });
 
   test('repository rejects an invalid orders response', () async {
-    final repository = PatientOrdersRepositoryImpl(
-      ApiClient(
-        client: _FakeDio(),
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: <String, dynamic>{'invalid': true},
+            ),
+          );
+        },
       ),
+    );
+
+    final repository = PatientOrdersRepositoryImpl(
+      ApiClient(client: dio),
     );
 
     expect(
@@ -29,21 +41,4 @@ void main() {
       throwsA(isA<FormatException>()),
     );
   });
-}
-
-class _FakeDio extends Dio {
-  @override
-  Future<Response<T>> get<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    return Response<T>(
-      requestOptions: RequestOptions(path: path),
-      data: <String, dynamic>{'invalid': true} as T,
-    );
-  }
 }
