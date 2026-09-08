@@ -11,6 +11,10 @@ import 'package:project_aegis_mobile/features/patient/presentation/pages/patient
 void main() {
   final secureStorage = _FakeSecureStorage();
 
+  setUp(() {
+    secureStorage.session = _authenticatedSession();
+  });
+
   Widget testApp() {
     return MaterialApp(
       theme: AppTheme.light(),
@@ -50,9 +54,9 @@ void main() {
   });
 }
 
-class _FakeSecureStorage implements SecureStorage {
-  Map<String, String>? session = {
-    'user_id': '1',
+Map<String, dynamic> _authenticatedSession() {
+  return {
+    'id': 1,
     'full_name': 'Test User',
     'email': 'test@example.com',
     'phone_number': '08000000000',
@@ -60,6 +64,10 @@ class _FakeSecureStorage implements SecureStorage {
     'access_token': 'token',
     'token_type': 'bearer',
   };
+}
+
+class _FakeSecureStorage implements SecureStorage {
+  Map<String, dynamic>? session = _authenticatedSession();
 
   @override
   Future<void> saveSession({
@@ -72,7 +80,7 @@ class _FakeSecureStorage implements SecureStorage {
     required String tokenType,
   }) async {
     session = {
-      'user_id': '$userId',
+      'id': userId,
       'full_name': fullName,
       'email': email,
       'phone_number': phoneNumber,
@@ -87,8 +95,7 @@ class _FakeSecureStorage implements SecureStorage {
     final data = session;
     if (data == null) return null;
 
-    final user = AuthenticatedUserModel.fromJson(data);
-    return user;
+    return AuthenticatedUserModel.fromJson(data);
   }
 
   @override
