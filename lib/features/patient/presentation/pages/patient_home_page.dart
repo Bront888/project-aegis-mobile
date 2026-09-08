@@ -4,6 +4,7 @@ import '../../../auth/domain/entities/authenticated_user.dart';
 import 'medicine_search_page.dart';
 import 'patient_care_page.dart';
 import 'patient_orders_page.dart';
+import 'patient_profile_page.dart';
 
 class PatientHomePage extends StatelessWidget {
   const PatientHomePage({required this.user, required this.onLogout, super.key});
@@ -17,6 +18,17 @@ class PatientHomePage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('OSBRONT'),
         actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PatientProfilePage(user: user),
+                ),
+              );
+            },
+            tooltip: 'My profile',
+            icon: const Icon(Icons.person_outline),
+          ),
           IconButton(
             onPressed: onLogout,
             tooltip: 'Sign out',
