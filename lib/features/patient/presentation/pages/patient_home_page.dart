@@ -91,14 +91,6 @@ class PatientHomePage extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Search for medicine, manage your orders, and stay connected to your care.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: const Color(0xFFD7E4F5),
-                        height: 1.5,
-                      ),
-                    ),
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
