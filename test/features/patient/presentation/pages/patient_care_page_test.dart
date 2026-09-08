@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../../lib/features/patient/presentation/pages/patient_care_page.dart';
+import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_care_page.dart';
 
 void main() {
   testWidgets('renders patient care foundation', (tester) async {
