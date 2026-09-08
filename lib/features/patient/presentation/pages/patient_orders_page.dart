@@ -3,22 +3,25 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_orders_repository_impl.dart';
 import '../../domain/entities/patient_order.dart';
+import '../../domain/repositories/patient_orders_repository.dart';
 
 class PatientOrdersPage extends StatefulWidget {
-  const PatientOrdersPage({super.key});
+  const PatientOrdersPage({super.key, this.repository});
+
+  final PatientOrdersRepository? repository;
 
   @override
   State<PatientOrdersPage> createState() => _PatientOrdersPageState();
 }
 
 class _PatientOrdersPageState extends State<PatientOrdersPage> {
-  late final PatientOrdersRepositoryImpl _repository;
+  late final PatientOrdersRepository _repository;
   late Future<List<PatientOrder>> _ordersFuture;
 
   @override
   void initState() {
     super.initState();
-    _repository = PatientOrdersRepositoryImpl(ApiClient());
+    _repository = widget.repository ?? PatientOrdersRepositoryImpl(ApiClient());
     _ordersFuture = _repository.getMyOrders();
   }
 
@@ -89,7 +92,8 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
               return _OrdersMessage(
                 icon: Icons.receipt_long_outlined,
                 title: 'No orders yet',
-                message: 'Your medicine orders and their status will appear here.',
+                message:
+                    'Your medicine orders and their status will appear here.',
               );
             }
 
@@ -109,7 +113,8 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
                       child: Row(
                         children: [
                           CircleAvatar(
-                            backgroundColor: theme.colorScheme.primaryContainer,
+                            backgroundColor:
+                                theme.colorScheme.primaryContainer,
                             child: Icon(
                               Icons.medication_outlined,
                               color: theme.colorScheme.primary,
