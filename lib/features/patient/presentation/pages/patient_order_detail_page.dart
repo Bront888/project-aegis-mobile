@@ -27,21 +27,12 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
   void initState() {
     super.initState();
     _repository = widget.repository ?? PatientOrdersRepositoryImpl(ApiClient());
-    _orderFuture = _loadOrder();
-  }
-
-  Future<PatientOrder> _loadOrder() async {
-    final orders = await _repository.getMyOrders();
-    try {
-      return orders.firstWhere((order) => order.id == widget.orderId);
-    } on StateError {
-      throw StateError('Order not found');
-    }
+    _orderFuture = _repository.getOrder(widget.orderId);
   }
 
   void _retry() {
     setState(() {
-      _orderFuture = _loadOrder();
+      _orderFuture = _repository.getOrder(widget.orderId);
     });
   }
 
