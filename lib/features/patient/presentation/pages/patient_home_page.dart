@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../auth/domain/entities/authenticated_user.dart';
+import 'medicine_search_page.dart';
 
 class PatientHomePage extends StatelessWidget {
   const PatientHomePage({required this.user, required this.onLogout, super.key});
@@ -39,10 +40,17 @@ class PatientHomePage extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 32),
-              const _PatientActionCard(
+              _PatientActionCard(
                 icon: Icons.medication_outlined,
                 title: 'Find medicine',
                 subtitle: 'Search for medicines and start an order.',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MedicineSearchPage(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               const _PatientActionCard(
@@ -69,41 +77,55 @@ class _PatientActionCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerColor),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 28),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Semantics(
+      button: onTap != null,
+      label: title,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Ink(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Theme.of(context).dividerColor),
+            ),
+            child: Row(
               children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                Icon(icon, size: 28),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(subtitle),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Text(subtitle),
+                if (onTap != null) const Icon(Icons.arrow_forward_ios, size: 16),
               ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
