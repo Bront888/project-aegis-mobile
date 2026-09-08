@@ -23,7 +23,7 @@ void main() {
     );
 
     expect(find.text('My profile'), findsOneWidget);
-    expect(find.text('Ada Lovelace'), findsOneWidget);
+    expect(find.text('Ada Lovelace'), findsNWidgets(2));
     expect(find.text('Patient account'), findsOneWidget);
     expect(find.text('ada@example.com'), findsOneWidget);
     expect(find.text('+2348012345678'), findsOneWidget);
