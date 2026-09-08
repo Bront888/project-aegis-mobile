@@ -43,9 +43,9 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           handler.resolve(
-            Response<Object?>(
+            Response<List<dynamic>>(
               requestOptions: options,
-              data: <String, dynamic>{'invalid': true},
+              data: <dynamic>[],
             ),
           );
         },
