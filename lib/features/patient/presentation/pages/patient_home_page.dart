@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../auth/domain/entities/authenticated_user.dart';
 import 'medicine_search_page.dart';
+import 'patient_orders_page.dart';
 
 class PatientHomePage extends StatelessWidget {
   const PatientHomePage({required this.user, required this.onLogout, super.key});
@@ -53,10 +54,17 @@ class PatientHomePage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 16),
-              const _PatientActionCard(
+              _PatientActionCard(
                 icon: Icons.receipt_long_outlined,
                 title: 'My orders',
                 subtitle: 'View your orders and their current status.',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PatientOrdersPage(),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               const _PatientActionCard(
