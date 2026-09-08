@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/pharmacy.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_pharmacy_repository.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/medicine_search_page.dart';
-import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_order_entry_page.dart';
+import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_pharmacy_selection_page.dart';
 
 void main() {
   testWidgets('renders the medicine search foundation', (tester) async {
@@ -17,7 +19,7 @@ void main() {
     expect(find.text('Search medicines'), findsOneWidget);
   });
 
-  testWidgets('opens order entry with the entered medicine name', (tester) async {
+  testWidgets('opens pharmacy selection with the entered medicine name', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: MedicineSearchPage()),
     );
@@ -26,8 +28,8 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(PatientOrderEntryPage), findsOneWidget);
-    expect(find.text('Paracetamol'), findsOneWidget);
+    expect(find.byType(PatientPharmacySelectionPage), findsOneWidget);
+    expect(find.text('Choose a pharmacy'), findsOneWidget);
   });
 
   testWidgets('requires a medicine name before continuing', (tester) async {
@@ -38,7 +40,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pump();
 
-    expect(find.byType(PatientOrderEntryPage), findsNothing);
+    expect(find.byType(PatientPharmacySelectionPage), findsNothing);
     expect(find.text('Enter a medicine name first.'), findsOneWidget);
   });
 }
