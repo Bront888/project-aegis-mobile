@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_client.dart';
+import '../../data/repositories/patient_order_repository_impl.dart';
+
 class PatientOrderEntryPage extends StatefulWidget {
   const PatientOrderEntryPage({required this.medicineName, super.key});
 
@@ -13,6 +16,14 @@ class _PatientOrderEntryPageState extends State<PatientOrderEntryPage> {
   final _formKey = GlobalKey<FormState>();
   final _quantityController = TextEditingController(text: '1');
   final _pharmacyIdController = TextEditingController();
+  late final PatientOrderRepositoryImpl _orderRepository;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _orderRepository = PatientOrderRepositoryImpl(ApiClient());
+  }
 
   @override
   void dispose() {
@@ -21,14 +32,33 @@ class _PatientOrderEntryPageState extends State<PatientOrderEntryPage> {
     super.dispose();
   }
 
-  void _submit() {
-    if (!_formKey.currentState!.validate()) return;
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate() || _isSubmitting) return;
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Order submission will be connected to the API next.'),
-      ),
-    );
+    setState(() => _isSubmitting = true);
+
+    try {
+      final order = await _orderRepository.createOrder(
+        medicineName: widget.medicineName.trim(),
+        quantity: int.parse(_quantityController.text.trim()),
+        pharmacyId: int.parse(_pharmacyIdController.text.trim()),
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Order #${order.id} has been placed.')),
+      );
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('We could not place the order. Please try again.'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isSubmitting = false);
+    }
   }
 
   @override
@@ -128,8 +158,14 @@ class _PatientOrderEntryPageState extends State<PatientOrderEntryPage> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton(
-                    onPressed: _submit,
-                    child: const Text('Continue'),
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: _isSubmitting
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Text('Place order'),
                   ),
                 ),
               ],
