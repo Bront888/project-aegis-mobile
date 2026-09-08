@@ -5,8 +5,28 @@ import 'package:project_aegis_mobile/features/patient/data/repositories/patient_
 
 void main() {
   test('retrieves a single order from the detail endpoint', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.path, '/orders/42');
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: <String, dynamic>{
+                'id': 42,
+                'medicine_name': 'Paracetamol',
+                'quantity': 2,
+                'status': 'processing',
+              },
+            ),
+          );
+        },
+      ),
+    );
+
     final repository = PatientOrdersRepositoryImpl(
-      ApiClient(client: _FakeDio()),
+      ApiClient(client: dio),
     );
 
     final order = await repository.getOrder(42);
@@ -18,41 +38,25 @@ void main() {
   });
 
   test('rejects an invalid single-order response', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.path, '/orders/42');
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: <String, dynamic>{'invalid': true},
+            ),
+          );
+        },
+      ),
+    );
+
     final repository = PatientOrdersRepositoryImpl(
-      ApiClient(client: _FakeDio(invalidDetailResponse: true)),
+      ApiClient(client: dio),
     );
 
     expect(repository.getOrder(42), throwsA(isA<FormatException>()));
   });
-}
-
-class _FakeDio extends Dio {
-  _FakeDio({this.invalidDetailResponse = false});
-
-  final bool invalidDetailResponse;
-
-  @override
-  Future<Response<T>> get<T>(
-    String path, {
-    Object? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    expect(path, '/orders/42');
-
-    return Response<T>(
-      requestOptions: RequestOptions(path: path),
-      data: (invalidDetailResponse
-              ? <String, dynamic>{'invalid': true}
-              : <String, dynamic>{
-                  'id': 42,
-                  'medicine_name': 'Paracetamol',
-                  'quantity': 2,
-                  'status': 'processing',
-                })
-          as T,
-    );
-  }
 }
