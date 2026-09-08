@@ -58,4 +58,10 @@ class _FakeOrdersRepository implements PatientOrdersRepository {
 
   @override
   Future<List<PatientOrder>> getMyOrders() => ordersFuture;
+
+  @override
+  Future<PatientOrder> getOrder(int orderId) async {
+    final orders = await ordersFuture;
+    return orders.firstWhere((order) => order.id == orderId);
+  }
 }
