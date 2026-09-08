@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'patient_order_entry_page.dart';
+import 'patient_pharmacy_selection_page.dart';
 
 class MedicineSearchPage extends StatefulWidget {
   const MedicineSearchPage({super.key});
@@ -18,7 +18,7 @@ class _MedicineSearchPageState extends State<MedicineSearchPage> {
     super.dispose();
   }
 
-  void _continueToOrder() {
+  void _continueToPharmacySelection() {
     final medicineName = _searchController.text.trim();
     if (medicineName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -29,7 +29,9 @@ class _MedicineSearchPageState extends State<MedicineSearchPage> {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PatientOrderEntryPage(medicineName: medicineName),
+        builder: (_) => PatientPharmacySelectionPage(
+          medicineName: medicineName,
+        ),
       ),
     );
   }
@@ -55,7 +57,7 @@ class _MedicineSearchPageState extends State<MedicineSearchPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Search for a medicine to continue with your order.',
+                'Tell us what you need, then choose an available pharmacy.',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -64,7 +66,7 @@ class _MedicineSearchPageState extends State<MedicineSearchPage> {
               TextField(
                 controller: _searchController,
                 textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _continueToOrder(),
+                onSubmitted: (_) => _continueToPharmacySelection(),
                 decoration: const InputDecoration(
                   hintText: 'Search medicines',
                   prefixIcon: Icon(Icons.search_outlined),
@@ -74,7 +76,7 @@ class _MedicineSearchPageState extends State<MedicineSearchPage> {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton.icon(
-                  onPressed: _continueToOrder,
+                  onPressed: _continueToPharmacySelection,
                   icon: const Icon(Icons.arrow_forward),
                   label: const Text('Continue'),
                 ),
