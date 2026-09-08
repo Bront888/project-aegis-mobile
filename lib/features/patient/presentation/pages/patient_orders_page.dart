@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_orders_repository_impl.dart';
 import '../../domain/entities/patient_order.dart';
-import '../../../../core/network/api_client.dart';
 
 class PatientOrdersPage extends StatefulWidget {
   const PatientOrdersPage({super.key});
@@ -98,7 +98,7 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
                 itemCount: orders.length,
-                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
                   final order = orders[index];
                   final statusColor = _statusColor(context, order.status);
