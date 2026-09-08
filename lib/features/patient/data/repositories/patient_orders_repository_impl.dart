@@ -23,4 +23,16 @@ class PatientOrdersRepositoryImpl implements PatientOrdersRepository {
             ))
         .toList(growable: false);
   }
+
+  @override
+  Future<PatientOrder> getOrder(int orderId) async {
+    final response = await _apiClient.dio.get('/orders/$orderId');
+    final data = response.data;
+
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Invalid order response');
+    }
+
+    return PatientOrderModel.fromJson(data);
+  }
 }
