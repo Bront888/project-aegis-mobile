@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../auth/domain/entities/authenticated_user.dart';
 import 'medicine_search_page.dart';
+import 'patient_care_page.dart';
 import 'patient_orders_page.dart';
 
 class PatientHomePage extends StatelessWidget {
@@ -67,10 +68,17 @@ class PatientHomePage extends StatelessWidget {
                 },
               ),
               const SizedBox(height: 16),
-              const _PatientActionCard(
+              _PatientActionCard(
                 icon: Icons.health_and_safety_outlined,
                 title: 'Care & follow-up',
                 subtitle: 'Keep track of your healthcare journey.',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PatientCarePage(),
+                    ),
+                  );
+                },
               ),
             ],
           ),
