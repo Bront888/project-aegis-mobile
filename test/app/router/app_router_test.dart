@@ -42,28 +42,31 @@ void main() {
 
     expect(find.byType(PatientHomePage), findsOneWidget);
     expect(find.text('OSBRONT'), findsOneWidget);
-    expect(find.text('Good to see you, Test.'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
   });
 
   testWidgets('routes pharmacist to pharmacist destination', (tester) async {
     await pumpRoleHome(tester, UserRole.pharmacist);
 
-    expect(find.text('Pharmacist Home'), findsOneWidget);
-    expect(find.text('/pharmacist'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(find.text('Pharmacist'), findsOneWidget);
+    expect(find.text('Manage orders'), findsOneWidget);
   });
 
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
 
-    expect(find.text('Courier Home'), findsOneWidget);
-    expect(find.text('/courier'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(find.text('Courier'), findsOneWidget);
+    expect(find.text('My deliveries'), findsOneWidget);
   });
 
   testWidgets('routes admin to admin console', (tester) async {
     await pumpRoleHome(tester, UserRole.admin);
 
-    expect(find.text('Admin Console'), findsOneWidget);
-    expect(find.text('/admin'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(find.text('Admin'), findsOneWidget);
+    expect(find.text('Manage users'), findsOneWidget);
   });
 
   test('allows a role to access only its authorized route', () {
