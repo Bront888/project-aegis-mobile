@@ -95,7 +95,7 @@ class _FakeSecureStorage implements SecureStorage {
       'full_name': fullName,
       'email': email,
       'phone_number': phoneNumber,
-      if (profilePicture != null) 'profile_picture': profilePicture,
+      'profile_picture': ?profilePicture,
       'role': role,
       'access_token': accessToken,
       'token_type': tokenType,
