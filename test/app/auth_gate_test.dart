@@ -47,7 +47,12 @@ void main() {
 
     expect(find.byType(PatientHomePage), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Sign out'));
+    await tester.tap(find.text('View profile'));
+    await tester.pump();
+
+    expect(find.text('Profile'), findsOneWidget);
+
+    await tester.tap(find.text('Log out'));
     await tester.pump();
 
     expect(find.byType(GuestEntryPage), findsOneWidget);
