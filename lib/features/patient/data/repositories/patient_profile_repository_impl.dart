@@ -24,11 +24,10 @@ class PatientProfileRepositoryImpl implements PatientProfileRepository {
     String? profilePicture,
   }) async {
     final data = <String, dynamic>{
-      if (fullName != null) 'full_name': fullName,
-      if (phoneNumber != null) 'phone_number': phoneNumber,
-      if (residentialAddress != null)
-        'residential_address': residentialAddress,
-      if (profilePicture != null) 'profile_picture': profilePicture,
+      'full_name': ?fullName,
+      'phone_number': ?phoneNumber,
+      'residential_address': ?residentialAddress,
+      'profile_picture': ?profilePicture,
     };
     final response = await _apiClient.dio.patch('/users/me', data: data);
     return PatientProfileModel.fromJson(
