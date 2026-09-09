@@ -22,13 +22,18 @@ void main() {
       ),
     );
 
-    expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Profile'), findsNWidgets(2));
     expect(find.text('Ada Lovelace'), findsOneWidget);
     expect(find.text('Patient'), findsOneWidget);
     expect(find.text('Orders'), findsOneWidget);
     expect(find.text('Reminders'), findsOneWidget);
     expect(find.text('My orders'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Log out'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Log out'), findsOneWidget);
   });
 
@@ -44,6 +49,11 @@ void main() {
       ),
     );
 
+    await tester.scrollUntilVisible(
+      find.text('Log out'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('Log out'));
 
     expect(loggedOut, isTrue);
