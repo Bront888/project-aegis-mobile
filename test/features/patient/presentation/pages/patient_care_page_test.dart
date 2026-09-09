@@ -28,7 +28,7 @@ void main() {
       MaterialApp(
         home: PatientCarePage(
           repository: _FakeCareRepository(
-            updates: const [
+            updates: [
               PatientCareUpdate(
                 id: 1,
                 title: 'Follow-up',
