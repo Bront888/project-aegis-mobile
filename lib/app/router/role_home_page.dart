@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../presentation/widgets/osbront_bottom_nav.dart';
 import '../presentation/widgets/osbront_brand_header.dart';
 import '../../features/auth/domain/entities/authenticated_user.dart';
-import '../../features/patient/presentation/pages/patient_orders_page.dart';
-import '../../features/patient/presentation/pages/patient_profile_page.dart';
+import 'role_profile_page.dart';
 
 class RoleHomePage extends StatefulWidget {
   const RoleHomePage({
@@ -75,7 +74,7 @@ class _RoleHomePageState extends State<RoleHomePage> {
     if (index == _navItems.length - 1) {
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (_) => PatientProfilePage(user: widget.user),
+          builder: (_) => RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
         ),
       );
       return;
@@ -205,7 +204,10 @@ class _RoleHomePageState extends State<RoleHomePage> {
                           child: FilledButton(
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(
-                                builder: (_) => PatientProfilePage(user: widget.user),
+                                builder: (_) => RoleProfilePage(
+                                  user: widget.user,
+                                  onLogout: widget.onLogout,
+                                ),
                               ),
                             ),
                             style: FilledButton.styleFrom(
@@ -231,10 +233,10 @@ class _RoleHomePageState extends State<RoleHomePage> {
                       color: colors.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(22),
                     ),
-                    child: Row(
+                    child: const Row(
                       children: [
-                        const Expanded(child: Text('Your OSBRONT workspace')),
-                        Icon(Icons.arrow_forward_rounded, size: 20, color: colors.primary),
+                        Expanded(child: Text('OSBRONT workspace')),
+                        Icon(Icons.arrow_forward_rounded, size: 20),
                       ],
                     ),
                   ),
@@ -258,12 +260,6 @@ class _RoleHomePageState extends State<RoleHomePage> {
                       const SizedBox(width: 12),
                       Expanded(child: _ActionCard(data: _actions[3])),
                     ],
-                  ),
-                  const SizedBox(height: 24),
-                  ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                    title: Text(widget.route),
-                    trailing: const Icon(Icons.chevron_right_rounded),
                   ),
                 ]),
               ),
