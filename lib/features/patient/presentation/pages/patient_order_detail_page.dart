@@ -2,18 +2,23 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_orders_repository_impl.dart';
+import '../../data/repositories/patient_prescriptions_repository_impl.dart';
 import '../../domain/entities/patient_order.dart';
+import '../../domain/entities/patient_prescription.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
+import '../../domain/repositories/patient_prescriptions_repository.dart';
 
 class PatientOrderDetailPage extends StatefulWidget {
   const PatientOrderDetailPage({
     super.key,
     required this.orderId,
     this.repository,
+    this.prescriptionRepository,
   });
 
   final int orderId;
   final PatientOrdersRepository? repository;
+  final PatientPrescriptionsRepository? prescriptionRepository;
 
   @override
   State<PatientOrderDetailPage> createState() => _PatientOrderDetailPageState();
@@ -21,12 +26,16 @@ class PatientOrderDetailPage extends StatefulWidget {
 
 class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
   late final PatientOrdersRepository _repository;
+  late final PatientPrescriptionsRepository _prescriptionRepository;
   late Future<PatientOrder> _orderFuture;
 
   @override
   void initState() {
     super.initState();
-    _repository = widget.repository ?? PatientOrdersRepositoryImpl(ApiClient());
+    final apiClient = ApiClient();
+    _repository = widget.repository ?? PatientOrdersRepositoryImpl(apiClient);
+    _prescriptionRepository = widget.prescriptionRepository ??
+        PatientPrescriptionsRepositoryImpl(apiClient);
     _orderFuture = _repository.getOrder(widget.orderId);
   }
 
@@ -181,6 +190,13 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                   ),
                 ),
               ),
+              if (order.prescriptionRequired) ...[
+                const SizedBox(height: 12),
+                _PrescriptionCard(
+                  orderId: order.id,
+                  repository: _prescriptionRepository,
+                ),
+              ],
               const SizedBox(height: 12),
               Card(
                 child: Column(
@@ -206,6 +222,137 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+class _PrescriptionCard extends StatefulWidget {
+  const _PrescriptionCard({
+    required this.orderId,
+    required this.repository,
+  });
+
+  final int orderId;
+  final PatientPrescriptionsRepository repository;
+
+  @override
+  State<_PrescriptionCard> createState() => _PrescriptionCardState();
+}
+
+class _PrescriptionCardState extends State<_PrescriptionCard> {
+  late Future<PatientPrescription?> _prescriptionFuture;
+  final _referenceController = TextEditingController();
+  bool _isSubmitting = false;
+  String? _submitError;
+
+  @override
+  void initState() {
+    super.initState();
+    _prescriptionFuture = widget.repository.getForOrder(widget.orderId);
+  }
+
+  @override
+  void dispose() {
+    _referenceController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final reference = _referenceController.text.trim();
+    if (reference.isEmpty) {
+      setState(() => _submitError = 'Add a prescription reference first.');
+      return;
+    }
+
+    setState(() {
+      _isSubmitting = true;
+      _submitError = null;
+    });
+
+    try {
+      final prescription = await widget.repository.submit(
+        orderId: widget.orderId,
+        documentReference: reference,
+      );
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _prescriptionFuture = Future.value(prescription);
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _isSubmitting = false;
+        _submitError = 'We couldn’t submit the prescription. Try again.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: FutureBuilder<PatientPrescription?>(
+          future: _prescriptionFuture,
+          builder: (context, snapshot) {
+            final prescription = snapshot.data;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Prescription required',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (snapshot.connectionState == ConnectionState.waiting)
+                  const LinearProgressIndicator()
+                else if (snapshot.hasError)
+                  const Text('We couldn’t load prescription status.')
+                else if (prescription != null) ...[
+                  Text('Status: ${prescription.status}'),
+                  const SizedBox(height: 4),
+                  Text('Reference: ${prescription.documentReference}'),
+                  if (prescription.reviewNotes != null) ...[
+                    const SizedBox(height: 4),
+                    Text(prescription.reviewNotes!),
+                  ],
+                ] else ...[
+                  const Text(
+                    'Submit a prescription reference before the pharmacy can process this order.',
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _referenceController,
+                    decoration: const InputDecoration(
+                      labelText: 'Prescription reference',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _isSubmitting ? null : _submit,
+                    child: Text(
+                      _isSubmitting ? 'Submitting…' : 'Submit prescription',
+                    ),
+                  ),
+                  if (_submitError != null) ...[
+                    const SizedBox(height: 8),
+                    Text(
+                      _submitError!,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  ],
+                ],
+              ],
+            );
+          },
+        ),
       ),
     );
   }
