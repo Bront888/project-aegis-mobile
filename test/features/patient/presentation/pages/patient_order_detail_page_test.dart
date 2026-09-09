@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_prescription.dart';
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_prescriptions_repository.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_order_detail_page.dart';
 
 void main() {
@@ -34,6 +36,33 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('2'), findsOneWidget);
+  });
+
+  testWidgets('shows prescription submission for prescription orders', (
+    tester,
+  ) async {
+    const order = PatientOrder(
+      id: 42,
+      medicineName: 'Amoxicillin',
+      quantity: 1,
+      status: 'pending',
+      prescriptionRequired: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PatientOrderDetailPage(
+          orderId: 42,
+          repository: _FakeOrdersRepository([order]),
+          prescriptionRepository: _FakePrescriptionsRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Prescription required'), findsOneWidget);
+    expect(find.text('Prescription reference'), findsOneWidget);
+    expect(find.text('Submit prescription'), findsOneWidget);
   });
 
   testWidgets('renders retry state when order loading fails', (tester) async {
@@ -69,5 +98,25 @@ class _FakeOrdersRepository implements PatientOrdersRepository {
     }
 
     return orders.firstWhere((order) => order.id == orderId);
+  }
+}
+
+class _FakePrescriptionsRepository implements PatientPrescriptionsRepository {
+  PatientPrescription? prescription;
+
+  @override
+  Future<PatientPrescription?> getForOrder(int orderId) async => prescription;
+
+  @override
+  Future<PatientPrescription> submit({
+    required int orderId,
+    required String documentReference,
+  }) async {
+    return prescription = PatientPrescription(
+      id: 1,
+      orderId: orderId,
+      documentReference: documentReference,
+      status: 'pending_review',
+    );
   }
 }
