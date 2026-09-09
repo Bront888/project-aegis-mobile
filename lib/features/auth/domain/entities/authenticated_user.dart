@@ -14,6 +14,9 @@ class AuthenticatedUser {
     required this.role,
     required this.accessToken,
     required this.tokenType,
+    this.dateOfBirth,
+    this.residentialAddress,
+    this.profilePicture,
   });
 
   final int id;
@@ -23,4 +26,7 @@ class AuthenticatedUser {
   final UserRole role;
   final String accessToken;
   final String tokenType;
+  final DateTime? dateOfBirth;
+  final String? residentialAddress;
+  final String? profilePicture;
 }
