@@ -124,7 +124,14 @@ class _PatientHomePageState extends State<PatientHomePage> {
                         CircleAvatar(
                           radius: 25,
                           backgroundColor: colors.surface,
-                          child: Icon(Icons.person, color: colors.primary),
+                          backgroundImage: widget.user.profilePicture == null ||
+                                  widget.user.profilePicture!.isEmpty
+                              ? null
+                              : NetworkImage(widget.user.profilePicture!),
+                          child: widget.user.profilePicture == null ||
+                                  widget.user.profilePicture!.isEmpty
+                              ? Icon(Icons.person, color: colors.primary)
+                              : null,
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -347,7 +354,14 @@ class _ProfileCard extends StatelessWidget {
               CircleAvatar(
                 radius: 25,
                 backgroundColor: colors.primary.withValues(alpha: 0.12),
-                child: Icon(Icons.person_outline, color: colors.primary),
+                backgroundImage: user.profilePicture == null ||
+                        user.profilePicture!.isEmpty
+                    ? null
+                    : NetworkImage(user.profilePicture!),
+                child: user.profilePicture == null ||
+                        user.profilePicture!.isEmpty
+                    ? Icon(Icons.person_outline, color: colors.primary)
+                    : null,
               ),
               const SizedBox(width: 12),
               Expanded(
