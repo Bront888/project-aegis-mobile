@@ -4,9 +4,14 @@ import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
 
 class PatientProfilePage extends StatelessWidget {
-  const PatientProfilePage({required this.user, super.key});
+  const PatientProfilePage({
+    required this.user,
+    this.onLogout,
+    super.key,
+  });
 
   final AuthenticatedUser user;
+  final VoidCallback? onLogout;
 
   @override
   Widget build(BuildContext context) {
@@ -30,16 +35,30 @@ class PatientProfilePage extends StatelessWidget {
               CircleAvatar(
                 radius: 32,
                 backgroundColor: colors.primary.withValues(alpha: 0.10),
-                child: Icon(Icons.person_outline, size: 32, color: colors.primary),
+                child: Icon(
+                  Icons.person_outline,
+                  size: 32,
+                  color: colors.primary,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user.fullName, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(
+                      user.fullName,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text('Patient', style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                    Text(
+                      'Patient',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -52,20 +71,30 @@ class PatientProfilePage extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [colors.surface, colors.primary.withValues(alpha: 0.13)],
+                colors: [
+                  colors.surface,
+                  colors.primary.withValues(alpha: 0.13),
+                ],
               ),
               borderRadius: BorderRadius.circular(22),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Health overview', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                Text(
+                  'Health overview',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Expanded(child: _Metric(title: 'Orders', value: '—')),
+                    const Expanded(child: _Metric(title: 'Orders', value: '—')),
                     const SizedBox(width: 10),
-                    Expanded(child: _Metric(title: 'Reminders', value: '—')),
+                    const Expanded(
+                      child: _Metric(title: 'Reminders', value: '—'),
+                    ),
                   ],
                 ),
               ],
@@ -74,17 +103,35 @@ class PatientProfilePage extends StatelessWidget {
           const SizedBox(height: 20),
           Card(
             child: Column(
-              children: [
-                _ProfileAction(icon: Icons.receipt_long_outlined, title: 'My orders'),
-                _ProfileAction(icon: Icons.science_outlined, title: 'My lab tests'),
-                _ProfileAction(icon: Icons.medical_services_outlined, title: 'My consultation'),
-                _ProfileAction(icon: Icons.payments_outlined, title: 'Payment history'),
-                _ProfileAction(icon: Icons.settings_outlined, title: 'Settings'),
+              children: const [
+                _ProfileAction(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'My orders',
+                ),
+                _ProfileAction(
+                  icon: Icons.science_outlined,
+                  title: 'My lab tests',
+                ),
+                _ProfileAction(
+                  icon: Icons.medical_services_outlined,
+                  title: 'My consultation',
+                ),
+                _ProfileAction(
+                  icon: Icons.payments_outlined,
+                  title: 'Payment history',
+                ),
+                _ProfileAction(
+                  icon: Icons.settings_outlined,
+                  title: 'Settings',
+                ),
               ],
             ),
           ),
           const SizedBox(height: 18),
-          OutlinedButton(onPressed: () {}, child: const Text('Log out')),
+          OutlinedButton(
+            onPressed: onLogout,
+            child: const Text('Log out'),
+          ),
         ],
       ),
       bottomNavigationBar: OsbrontBottomNav(
@@ -92,8 +139,14 @@ class PatientProfilePage extends StatelessWidget {
         onSelected: (_) {},
         items: const [
           OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacy'),
-          OsbrontNavItem(icon: Icons.calendar_month_outlined, label: 'Appointments'),
+          OsbrontNavItem(
+            icon: Icons.local_pharmacy_outlined,
+            label: 'Pharmacy',
+          ),
+          OsbrontNavItem(
+            icon: Icons.calendar_month_outlined,
+            label: 'Appointments',
+          ),
           OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
           OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],
@@ -120,9 +173,19 @@ class _Metric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 5),
-          Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
         ],
       ),
     );
