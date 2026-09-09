@@ -38,10 +38,18 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
 
   String _statusLabel(String status) {
     switch (status) {
+      case 'pending':
+        return 'Awaiting review';
+      case 'processing':
+        return 'Being prepared';
       case 'ready_for_delivery':
         return 'Ready for delivery';
       case 'out_for_delivery':
         return 'Out for delivery';
+      case 'delivered':
+        return 'Delivered';
+      case 'rejected':
+        return 'Order declined';
       default:
         return status
             .split('_')
@@ -49,6 +57,25 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                 ? word
                 : '${word[0].toUpperCase()}${word.substring(1)}')
             .join(' ');
+    }
+  }
+
+  String _statusMessage(String status) {
+    switch (status) {
+      case 'pending':
+        return 'The pharmacy is reviewing your order.';
+      case 'processing':
+        return 'The pharmacy is preparing your medicine.';
+      case 'ready_for_delivery':
+        return 'Your medicine is ready for a courier.';
+      case 'out_for_delivery':
+        return 'Your order is on its way.';
+      case 'delivered':
+        return 'This order was delivered.';
+      case 'rejected':
+        return 'This order was declined. Please contact the pharmacy if you need help.';
+      default:
+        return 'We’ll show the next update here.';
     }
   }
 
@@ -71,7 +98,16 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Order details')),
+      appBar: AppBar(
+        title: const Text('Order details'),
+        actions: [
+          IconButton(
+            onPressed: _retry,
+            tooltip: 'Refresh order',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
       body: FutureBuilder<PatientOrder>(
         future: _orderFuture,
         builder: (context, snapshot) {
@@ -135,6 +171,11 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                           color: statusColor,
                           fontWeight: FontWeight.w800,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _statusMessage(order.status),
+                        style: theme.textTheme.bodyLarge,
                       ),
                     ],
                   ),
