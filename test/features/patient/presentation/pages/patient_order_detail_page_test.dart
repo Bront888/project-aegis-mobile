@@ -25,9 +25,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Order details'), findsOneWidget);
+    expect(find.byTooltip('Refresh order'), findsOneWidget);
     expect(find.text('Paracetamol'), findsNWidgets(2));
     expect(find.text('Order #42'), findsOneWidget);
-    expect(find.text('Processing'), findsOneWidget);
+    expect(find.text('Being prepared'), findsOneWidget);
+    expect(
+      find.text('The pharmacy is preparing your medicine.'),
+      findsOneWidget,
+    );
     expect(find.text('2'), findsOneWidget);
   });
 
