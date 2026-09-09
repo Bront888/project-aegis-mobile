@@ -20,6 +20,17 @@ class PatientHomePage extends StatefulWidget {
 class _PatientHomePageState extends State<PatientHomePage> {
   int _currentIndex = 0;
 
+  void _openProfile() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PatientProfilePage(
+          user: widget.user,
+          onLogout: widget.onLogout,
+        ),
+      ),
+    );
+  }
+
   void _selectNavigation(int index) {
     if (index == 0) {
       setState(() => _currentIndex = 0);
@@ -32,11 +43,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
       return;
     }
     if (index == 4) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => PatientProfilePage(user: widget.user),
-        ),
-      );
+      _openProfile();
     }
   }
 
@@ -151,11 +158,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: FilledButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => PatientProfilePage(user: widget.user),
-                              ),
-                            ),
+                            onPressed: _openProfile,
                             style: FilledButton.styleFrom(
                               backgroundColor: colors.surface,
                               foregroundColor: colors.primary,
@@ -230,14 +233,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
                     ],
                   ),
                   const SizedBox(height: 24),
-                  _ProfileCard(
-                    user: widget.user,
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => PatientProfilePage(user: widget.user),
-                      ),
-                    ),
-                  ),
+                  _ProfileCard(user: widget.user, onTap: _openProfile),
                 ]),
               ),
             ),
