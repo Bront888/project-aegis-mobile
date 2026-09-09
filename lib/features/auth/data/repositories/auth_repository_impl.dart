@@ -41,6 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
       role: user.role.name,
       accessToken: user.accessToken,
       tokenType: user.tokenType,
+      profilePicture: user.profilePicture,
     );
 
     return user;
