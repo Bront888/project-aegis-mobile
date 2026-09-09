@@ -1,17 +1,157 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
+import '../../data/repositories/patient_profile_repository_impl.dart';
+import '../../domain/entities/patient_profile.dart';
+import '../../domain/repositories/patient_profile_repository.dart';
 
-class PatientProfilePage extends StatelessWidget {
+class PatientProfilePage extends StatefulWidget {
   const PatientProfilePage({
     required this.user,
     this.onLogout,
+    this.profileRepository,
     super.key,
   });
 
   final AuthenticatedUser user;
   final VoidCallback? onLogout;
+  final PatientProfileRepository? profileRepository;
+
+  @override
+  State<PatientProfilePage> createState() => _PatientProfilePageState();
+}
+
+class _PatientProfilePageState extends State<PatientProfilePage> {
+  late final PatientProfileRepository _repository;
+  late String _fullName;
+  late String _phoneNumber;
+  late String _address;
+  String? _profilePicture;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository = widget.profileRepository ??
+        PatientProfileRepositoryImpl(ApiClient());
+    _fullName = widget.user.fullName;
+    _phoneNumber = widget.user.phoneNumber;
+    _address = widget.user.residentialAddress ?? '';
+    _profilePicture = widget.user.profilePicture;
+  }
+
+  Future<void> _editProfile() async {
+    final nameController = TextEditingController(text: _fullName);
+    final phoneController = TextEditingController(text: _phoneNumber);
+    final addressController = TextEditingController(text: _address);
+    final pictureController = TextEditingController(
+      text: _profilePicture ?? '',
+    );
+
+    final result = await showDialog<PatientProfile>(
+      context: context,
+      builder: (context) {
+        var isSaving = false;
+        String? error;
+
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            Future<void> save() async {
+              setDialogState(() {
+                isSaving = true;
+                error = null;
+              });
+              try {
+                final profile = await _repository.updateProfile(
+                  fullName: nameController.text.trim(),
+                  phoneNumber: phoneController.text.trim(),
+                  residentialAddress: addressController.text.trim(),
+                  profilePicture: pictureController.text.trim().isEmpty
+                      ? null
+                      : pictureController.text.trim(),
+                );
+                if (context.mounted) Navigator.of(context).pop(profile);
+              } catch (_) {
+                setDialogState(() {
+                  isSaving = false;
+                  error = 'We couldn’t save your profile. Try again.';
+                });
+              }
+            }
+
+            return AlertDialog(
+              title: const Text('Edit profile'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: nameController,
+                      decoration: const InputDecoration(labelText: 'Full name'),
+                    ),
+                    TextField(
+                      controller: phoneController,
+                      decoration:
+                          const InputDecoration(labelText: 'Phone number'),
+                    ),
+                    TextField(
+                      controller: addressController,
+                      decoration:
+                          const InputDecoration(labelText: 'Address'),
+                    ),
+                    TextField(
+                      controller: pictureController,
+                      decoration: const InputDecoration(
+                        labelText: 'Profile photo reference',
+                      ),
+                    ),
+                    if (error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed:
+                      isSaving ? null : () => Navigator.of(context).pop(),
+                  child: const Text('Cancel'),
+                ),
+                FilledButton(
+                  onPressed: isSaving ? null : save,
+                  child: Text(isSaving ? 'Saving…' : 'Save'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    nameController.dispose();
+    phoneController.dispose();
+    addressController.dispose();
+    pictureController.dispose();
+
+    if (result == null || !mounted) return;
+    setState(() {
+      _applyProfile(result);
+    });
+  }
+
+  void _applyProfile(PatientProfile profile) {
+    _fullName = profile.fullName;
+    _phoneNumber = profile.phoneNumber;
+    _address = profile.residentialAddress ?? '';
+    _profilePicture = profile.profilePicture;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +164,10 @@ class PatientProfilePage extends StatelessWidget {
         leading: const BackButton(),
         title: const Text('Profile'),
         actions: [
-          TextButton(onPressed: () {}, child: const Text('Edit')),
+          TextButton(
+            onPressed: _editProfile,
+            child: const Text('Edit'),
+          ),
         ],
       ),
       body: ListView(
@@ -35,11 +178,17 @@ class PatientProfilePage extends StatelessWidget {
               CircleAvatar(
                 radius: 32,
                 backgroundColor: colors.primary.withValues(alpha: 0.10),
-                child: Icon(
-                  Icons.person_outline,
-                  size: 32,
-                  color: colors.primary,
-                ),
+                backgroundImage: _profilePicture == null ||
+                        _profilePicture!.isEmpty
+                    ? null
+                    : NetworkImage(_profilePicture!),
+                child: _profilePicture == null || _profilePicture!.isEmpty
+                    ? Icon(
+                        Icons.person_outline,
+                        size: 32,
+                        color: colors.primary,
+                      )
+                    : null,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -47,7 +196,7 @@ class PatientProfilePage extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      user.fullName,
+                      _fullName,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w800,
                       ),
@@ -129,7 +278,7 @@ class PatientProfilePage extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           OutlinedButton(
-            onPressed: onLogout,
+            onPressed: widget.onLogout,
             child: const Text('Log out'),
           ),
         ],
@@ -147,7 +296,10 @@ class PatientProfilePage extends StatelessWidget {
             icon: Icons.calendar_month_outlined,
             label: 'Appointments',
           ),
-          OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
+          OsbrontNavItem(
+            icon: Icons.assignment_outlined,
+            label: 'Lab Reports',
+          ),
           OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],
       ),
