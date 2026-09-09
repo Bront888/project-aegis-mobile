@@ -1,226 +1,321 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
+import '../../../../app/presentation/widgets/osbront_brand_header.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
-import '../../../../app/theme/app_theme.dart';
 import 'medicine_search_page.dart';
-import 'patient_care_page.dart';
 import 'patient_orders_page.dart';
 import 'patient_profile_page.dart';
 
-class PatientHomePage extends StatelessWidget {
+class PatientHomePage extends StatefulWidget {
   const PatientHomePage({required this.user, required this.onLogout, super.key});
 
   final AuthenticatedUser user;
   final VoidCallback onLogout;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final firstName = user.fullName.trim().split(' ').first;
-
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('OSBRONT'),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PatientProfilePage(user: user),
-                ),
-              );
-            },
-            tooltip: 'My profile',
-            icon: const Icon(Icons.person_outline),
-          ),
-          IconButton(
-            onPressed: onLogout,
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout_outlined),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Good to see you, $firstName.',
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Your healthcare, within reach.',
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: AppTheme.deepNavy,
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppTheme.osbrontBlue,
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      child: const Icon(
-                        Icons.health_and_safety_outlined,
-                        color: AppTheme.pureWhite,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Find the care you need.',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: AppTheme.pureWhite,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => const MedicineSearchPage(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.search),
-                        label: const Text('Find medicine'),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: AppTheme.pureWhite,
-                          foregroundColor: AppTheme.deepNavy,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 32),
-              Text(
-                'Quick access',
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _PatientQuickAction(
-                      icon: Icons.receipt_long_outlined,
-                      title: 'My orders',
-                      subtitle: 'Track orders',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const PatientOrdersPage(),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _PatientQuickAction(
-                      icon: Icons.health_and_safety_outlined,
-                      title: 'Care',
-                      subtitle: 'Follow-up',
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => const PatientCarePage(),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-              _PatientProfileStrip(
-                user: user,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => PatientProfilePage(user: user),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  State<PatientHomePage> createState() => _PatientHomePageState();
 }
 
-class _PatientQuickAction extends StatelessWidget {
-  const _PatientQuickAction({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.onTap,
-  });
+class _PatientHomePageState extends State<PatientHomePage> {
+  int _currentIndex = 0;
 
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
+  void _selectNavigation(int index) {
+    if (index == 0) {
+      setState(() => _currentIndex = 0);
+      return;
+    }
+    if (index == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(builder: (_) => const MedicineSearchPage()),
+      );
+      return;
+    }
+    if (index == 4) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => PatientProfilePage(user: widget.user),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final firstName = widget.user.fullName.trim().split(' ').first;
 
+    return Scaffold(
+      backgroundColor: colors.surface,
+      body: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      colors.surface,
+                      colors.primary.withValues(alpha: 0.16),
+                      colors.primary.withValues(alpha: 0.82),
+                    ],
+                    stops: const [0, 0.38, 1],
+                  ),
+                  borderRadius: const BorderRadius.vertical(
+                    bottomLeft: Radius.circular(32),
+                    bottomRight: Radius.circular(32),
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const OsbrontBrandHeader(),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {},
+                          tooltip: 'Notifications',
+                          icon: const Icon(Icons.notifications_none_rounded),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(Icons.search, color: colors.primary),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Search for Medicines and Hospitals',
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                          Icon(Icons.mic_none_rounded, color: colors.primary),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 25,
+                          backgroundColor: colors.surface,
+                          child: Icon(Icons.person, color: colors.primary),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            'Welcome $firstName',
+                            style: theme.textTheme.headlineSmall?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => const PatientOrdersPage(),
+                              ),
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.primary,
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(color: Colors.white, width: 1.5),
+                            ),
+                            child: const Text('View orders'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => PatientProfilePage(user: widget.user),
+                              ),
+                            ),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.surface,
+                              foregroundColor: colors.primary,
+                            ),
+                            child: const Text('View profile'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+              sliver: SliverList(
+                delegate: SliverChildListDelegate([
+                  const _HomeNotice(text: 'Your healthcare, within reach.'),
+                  const SizedBox(height: 24),
+                  Text(
+                    'What do you need?',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _QuickAction(
+                          icon: Icons.medication_outlined,
+                          title: 'Find medicine',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const MedicineSearchPage(),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickAction(
+                          icon: Icons.receipt_long_outlined,
+                          title: 'My orders',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PatientOrdersPage(),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _QuickAction(
+                          icon: Icons.local_hospital_outlined,
+                          title: 'Find clinic',
+                          onTap: () {},
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickAction(
+                          icon: Icons.calendar_month_outlined,
+                          title: 'Appointments',
+                          onTap: () {},
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
+                  _ProfileCard(
+                    user: widget.user,
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => PatientProfilePage(user: widget.user),
+                      ),
+                    ),
+                  ),
+                ]),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: OsbrontBottomNav(
+        currentIndex: _currentIndex,
+        onSelected: _selectNavigation,
+        items: const [
+          OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
+          OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacy'),
+          OsbrontNavItem(icon: Icons.calendar_month_outlined, label: 'Appointments'),
+          OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
+          OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeNotice extends StatelessWidget {
+  const _HomeNotice({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: Text(text)),
+          const Icon(Icons.arrow_forward_rounded, size: 20),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({required this.icon, required this.title, required this.onTap});
+
+  final IconData icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Material(
       color: colors.surface,
-      borderRadius: BorderRadius.circular(18),
+      elevation: 3,
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.outline),
-          ),
+        borderRadius: BorderRadius.circular(22),
+        child: SizedBox(
+          height: 132,
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: colors.primary, size: 26),
-              const SizedBox(height: 22),
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
+              Container(
+                width: 58,
+                height: 58,
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.10),
+                  shape: BoxShape.circle,
                 ),
+                child: Icon(icon, color: colors.primary, size: 28),
               ),
-              const SizedBox(height: 3),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
+              const SizedBox(height: 12),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
             ],
           ),
         ),
@@ -229,58 +324,38 @@ class _PatientQuickAction extends StatelessWidget {
   }
 }
 
-class _PatientProfileStrip extends StatelessWidget {
-  const _PatientProfileStrip({required this.user, required this.onTap});
+class _ProfileCard extends StatelessWidget {
+  const _ProfileCard({required this.user, required this.onTap});
 
   final AuthenticatedUser user;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-
+    final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.surface,
-      borderRadius: BorderRadius.circular(18),
+      color: colors.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(22),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Ink(
+        borderRadius: BorderRadius.circular(22),
+        child: Padding(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: colors.outline),
-          ),
           child: Row(
             children: [
               CircleAvatar(
-                radius: 24,
-                backgroundColor: colors.primary.withValues(alpha: 0.10),
+                radius: 25,
+                backgroundColor: colors.primary.withValues(alpha: 0.12),
                 child: Icon(Icons.person_outline, color: colors.primary),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      user.fullName,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'View your profile',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  user.fullName,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
-              Icon(Icons.arrow_forward_ios, size: 15, color: colors.onSurfaceVariant),
+              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),
         ),
