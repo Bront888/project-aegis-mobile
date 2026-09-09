@@ -50,7 +50,7 @@ void main() {
     await tester.tap(find.text('View profile'));
     await tester.pump();
 
-    expect(find.text('Profile'), findsNWidgets(2));
+    expect(find.text('Profile'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Log out'),
