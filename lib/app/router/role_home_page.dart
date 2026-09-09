@@ -136,7 +136,7 @@ class _RoleHomePageState extends State<RoleHomePage> {
                     ],
                     stops: const [0, 0.38, 1],
                   ),
-                  borderRadius: const BorderRadius.vertical(
+                  borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(32),
                     bottomRight: Radius.circular(32),
                   ),
