@@ -5,6 +5,7 @@ import '../../../../app/presentation/widgets/osbront_brand_header.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
 import 'medicine_search_page.dart';
 import 'patient_orders_page.dart';
+import 'patient_care_page.dart';
 import 'patient_profile_page.dart';
 
 class PatientHomePage extends StatefulWidget {
@@ -218,8 +219,12 @@ class _PatientHomePageState extends State<PatientHomePage> {
                       Expanded(
                         child: _QuickAction(
                           icon: Icons.local_hospital_outlined,
-                          title: 'Find clinic',
-                          onTap: () {},
+                          title: 'Care & follow-up',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const PatientCarePage(),
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
