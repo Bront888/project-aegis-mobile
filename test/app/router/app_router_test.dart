@@ -3,6 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+
+class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
+  @override
+  Future<List<PharmacistOrder>> getOrders() async => const [];
+}
 
 void main() {
   const baseUser = AuthenticatedUser(
@@ -31,6 +39,9 @@ void main() {
         home: AppRouter.authenticatedHome(
           user: user,
           onLogout: () {},
+          pharmacistOrdersRepository: role == UserRole.pharmacist
+              ? _FakePharmacistOrdersRepository()
+              : null,
         ),
       ),
     );
@@ -45,12 +56,13 @@ void main() {
     expect(find.text('Welcome Test'), findsOneWidget);
   });
 
-  testWidgets('routes pharmacist to pharmacist destination', (tester) async {
+  testWidgets('routes pharmacist to pharmacist dashboard', (tester) async {
     await pumpRoleHome(tester, UserRole.pharmacist);
 
+    expect(find.byType(PharmacistHomePage), findsOneWidget);
     expect(find.text('Welcome Test'), findsOneWidget);
-    expect(find.text('Pharmacist'), findsOneWidget);
-    expect(find.text('Manage orders'), findsOneWidget);
+    expect(find.text('Pharmacist workspace'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
   });
 
   testWidgets('routes courier to courier destination', (tester) async {
