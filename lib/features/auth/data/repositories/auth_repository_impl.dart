@@ -13,26 +13,10 @@ class AuthRepositoryImpl implements AuthRepository {
   final SecureStorage _secureStorage;
 
   @override
-  Future<AuthenticatedUser> login({
-    required String email,
-    required String password,
-    required String role,
-  }) async {
-    final request = LoginRequestModel(
-      email: email,
-      password: password,
-      role: role,
-    );
-
-    final response = await _apiClient.dio.post(
-      '/users/login',
-      data: request.toJson(),
-    );
-
-    final user = AuthenticatedUserModel.fromJson(
-      response.data as Map<String, dynamic>,
-    );
-
+  Future<AuthenticatedUser> login({required String email, required String password, required String role}) async {
+    final request = LoginRequestModel(email: email, password: password, role: role);
+    final response = await _apiClient.dio.post('/users/login', data: request.toJson());
+    final user = AuthenticatedUserModel.fromJson(response.data as Map<String, dynamic>);
     await _secureStorage.saveSession(
       userId: user.id,
       fullName: user.fullName,
@@ -43,46 +27,27 @@ class AuthRepositoryImpl implements AuthRepository {
       tokenType: user.tokenType,
       profilePicture: user.profilePicture,
     );
-
     return user;
   }
 
   @override
-  Future<void> logout() async {
-    await _secureStorage.clearSession();
+  Future<void> logout() async => _secureStorage.clearSession();
+
+  @override
+  Future<void> registerPatient({required String fullName, required String email, required String phoneNumber, required String password}) async {
+    final request = SignupRequestModel(fullName: fullName, email: email, phoneNumber: phoneNumber, password: password);
+    await _apiClient.dio.post('/users/register', data: request.toJson());
   }
 
   @override
-  Future<void> registerPatient({
-    required String fullName,
-    required String email,
-    required String phoneNumber,
-    required String password,
-  }) async {
-    final request = SignupRequestModel(
-      fullName: fullName,
-      email: email,
-      phoneNumber: phoneNumber,
-      password: password,
-    );
-
-    await _apiClient.dio.post(
-      '/users/register',
-      data: request.toJson(),
-    );
-  }
-
-  @override
-  Future<void> registerPharmacist({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<void> registerPharmacist({required Map<String, dynamic> data}) async {
     await _apiClient.dio.post('/users/register/pharmacist', data: data);
+    await login(email: data['email'] as String, password: data['password'] as String, role: UserRole.pharmacist.name);
   }
 
   @override
-  Future<void> registerCourier({
-    required Map<String, dynamic> data,
-  }) async {
+  Future<void> registerCourier({required Map<String, dynamic> data}) async {
     await _apiClient.dio.post('/users/register/courier', data: data);
+    await login(email: data['email'] as String, password: data['password'] as String, role: UserRole.courier.name);
   }
 }
