@@ -8,8 +8,8 @@ import '../../features/patient/presentation/pages/patient_profile_page.dart';
 import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import '../../features/pharmacist/presentation/pages/pharmacist_home_page.dart';
 import '../../features/pharmacist/presentation/pages/pharmacist_orders_page.dart';
-import '../router/role_home_page.dart';
-import '../presentation/widgets/osbront_bottom_nav.dart';
+import '../../router/role_home_page.dart';
+import '../widgets/osbront_bottom_nav.dart';
 import 'authenticated_section_page.dart';
 
 class AuthenticatedShell extends StatefulWidget {
@@ -29,13 +29,7 @@ class AuthenticatedShell extends StatefulWidget {
 }
 
 class _AuthenticatedShellState extends State<AuthenticatedShell> {
-  late int _currentIndex;
-
-  @override
-  void initState() {
-    super.initState();
-    _currentIndex = 0;
-  }
+  int _currentIndex = 0;
 
   List<OsbrontNavItem> get _items => switch (widget.user.role) {
         UserRole.patient => const [
@@ -72,68 +66,46 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             PatientProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.pharmacist => [
-            PharmacistHomePage(
-              user: widget.user,
-              onLogout: widget.onLogout,
-              ordersRepository: widget.pharmacistOrdersRepository,
-            ),
+            PharmacistHomePage(user: widget.user, onLogout: widget.onLogout, ordersRepository: widget.pharmacistOrdersRepository),
             PharmacistOrdersPage(repository: widget.pharmacistOrdersRepository),
-            const AuthenticatedSectionPage(
-              title: 'Inventory',
-              subtitle: 'Inventory management will appear here when the inventory API is connected.',
-              icon: Icons.inventory_2_outlined,
-            ),
+            const AuthenticatedSectionPage(title: 'Inventory', subtitle: 'Inventory management is not connected yet.', icon: Icons.inventory_2_outlined),
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.courier => [
-            RoleHomePage(
-              user: widget.user,
-              onLogout: widget.onLogout,
-              title: 'Courier Home',
-              route: '/courier',
-            ),
-            const AuthenticatedSectionPage(
-              title: 'Deliveries',
-              subtitle: 'Your assigned deliveries will appear here.',
-              icon: Icons.local_shipping_outlined,
-            ),
-            const AuthenticatedSectionPage(
-              title: 'Earnings',
-              subtitle: 'Your courier earnings will appear here.',
-              icon: Icons.account_balance_wallet_outlined,
-            ),
+            RoleHomePage(user: widget.user, onLogout: widget.onLogout, title: 'Courier Home', route: '/courier'),
+            const AuthenticatedSectionPage(title: 'Deliveries', subtitle: 'Your assigned deliveries will appear here.', icon: Icons.local_shipping_outlined),
+            const AuthenticatedSectionPage(title: 'Earnings', subtitle: 'Your courier earnings will appear here.', icon: Icons.account_balance_wallet_outlined),
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.admin => [
-            RoleHomePage(
-              user: widget.user,
-              onLogout: widget.onLogout,
-              title: 'Admin Console',
-              route: '/admin',
-            ),
-            const AuthenticatedSectionPage(
-              title: 'Users',
-              subtitle: 'User administration will appear here.',
-              icon: Icons.people_outline,
-            ),
-            const AuthenticatedSectionPage(
-              title: 'Pharmacies',
-              subtitle: 'Pharmacy administration will appear here.',
-              icon: Icons.local_pharmacy_outlined,
-            ),
+            RoleHomePage(user: widget.user, onLogout: widget.onLogout, title: 'Admin Console', route: '/admin'),
+            const AuthenticatedSectionPage(title: 'Users', subtitle: 'User administration will appear here.', icon: Icons.people_outline),
+            const AuthenticatedSectionPage(title: 'Pharmacies', subtitle: 'Pharmacy administration will appear here.', icon: Icons.local_pharmacy_outlined),
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
       };
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: OsbrontBottomNav(
-        items: _items,
-        currentIndex: _currentIndex,
-        onSelected: (index) => setState(() => _currentIndex = index),
+    return AuthenticatedShellScope(
+      child: Scaffold(
+        body: IndexedStack(index: _currentIndex, children: _pages),
+        bottomNavigationBar: OsbrontBottomNav(
+          items: _items,
+          currentIndex: _currentIndex,
+          onSelected: (index) => setState(() => _currentIndex = index),
+        ),
       ),
     );
   }
+}
+
+class AuthenticatedShellScope extends InheritedWidget {
+  const AuthenticatedShellScope({required super.child, super.key});
+
+  static bool isActive(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AuthenticatedShellScope>() != null;
+
+  @override
+  bool updateShouldNotify(AuthenticatedShellScope oldWidget) => false;
 }
