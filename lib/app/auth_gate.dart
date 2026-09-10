@@ -7,13 +7,9 @@ import 'router/app.router.dart';
 import 'theme/app_theme.dart';
 
 class AuthGate extends StatefulWidget {
-  AuthGate({super.key, SecureStorage? secureStorage})
-      : secureStorage = secureStorage ?? SecureStorage();
-
+  AuthGate({super.key, SecureStorage? secureStorage}) : secureStorage = secureStorage ?? SecureStorage();
   final SecureStorage secureStorage;
-
-  @override
-  State<AuthGate> createState() => _AuthGateState();
+  @override State<AuthGate> createState() => _AuthGateState();
 }
 
 class _AuthGateState extends State<AuthGate> {
@@ -21,61 +17,36 @@ class _AuthGateState extends State<AuthGate> {
   bool _isLoading = true;
 
   @override
-  void initState() {
-    super.initState();
-    _restoreSession();
-  }
+  void initState() { super.initState(); _restoreSession(); }
 
   Future<void> _restoreSession() async {
     final user = await widget.secureStorage.readSession();
-
     if (!mounted) return;
+    setState(() { _user = user; _isLoading = false; });
+  }
 
-    setState(() {
-      _user = user;
-      _isLoading = false;
-    });
+  Future<void> _onAuthenticated() async {
+    final user = await widget.secureStorage.readSession();
+    if (!mounted) return;
+    if (user != null) setState(() => _user = user);
   }
 
   Future<void> _logout() async {
     await widget.secureStorage.clearSession();
-
     if (!mounted) return;
-
-    setState(() {
-      _user = null;
-    });
+    setState(() => _user = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      return const _SessionLoadingPage();
-    }
-
-    if (_user == null) {
-      return const GuestEntryPage();
-    }
-
-    return AppRouter.authenticatedHome(
-      user: _user!,
-      onLogout: _logout,
-    );
+    if (_isLoading) return const _SessionLoadingPage();
+    if (_user == null) return GuestEntryPage(onAuthenticated: _onAuthenticated);
+    return AppRouter.authenticatedHome(user: _user!, onLogout: _logout);
   }
 }
 
 class _SessionLoadingPage extends StatelessWidget {
   const _SessionLoadingPage();
-
   @override
-  Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(
-        child: CircularProgressIndicator(
-          color: AppTheme.osbrontBlue,
-          semanticsLabel: 'Restoring session',
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator(color: AppTheme.osbrontBlue, semanticsLabel: 'Restoring session')));
 }
