@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/auth_gate.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../../auth/presentation/pages/login_role_page.dart';
@@ -12,28 +13,31 @@ class GuestEntryPage extends StatelessWidget {
   void _openPatientSignup(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SignupPage(role: UserRole.patient),
+        builder: (_) => SignupPage(
+          role: UserRole.patient,
+          onAuthenticated: () {
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute<void>(builder: (_) => AuthGate()),
+              (_) => false,
+            );
+          },
+        ),
       ),
     );
   }
 
   void _openSignIn(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const LoginRolePage()),
-    );
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const LoginRolePage()));
   }
 
   void _continueAsGuest(BuildContext context) {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const GuestHomePage()),
-    );
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => const GuestHomePage()));
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -45,68 +49,20 @@ class GuestEntryPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 52),
-                  Center(
-                    child: Image.asset(
-                      'assets/branding/osbront_main_logo.png',
-                      width: 96,
-                      height: 84,
-                      fit: BoxFit.contain,
-                      semanticLabel: 'OSBRONT logo',
-                    ),
-                  ),
-                  Text(
-                    'OSBRONT',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: AppTheme.osbrontBlue,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2.4,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  Center(child: Image.asset('assets/branding/osbront_main_logo.png', width: 96, height: 84, fit: BoxFit.contain, semanticLabel: 'OSBRONT logo')),
+                  Text('OSBRONT', style: theme.textTheme.headlineMedium?.copyWith(color: AppTheme.osbrontBlue, fontWeight: FontWeight.w800, letterSpacing: 2.4), textAlign: TextAlign.center),
                   const SizedBox(height: 8),
-                  Text(
-                    'Every Life Within Reach.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  Text('Every Life Within Reach.', style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w600, letterSpacing: 0.2), textAlign: TextAlign.center),
                   const SizedBox(height: 28),
-                  Text(
-                    'Your healthcare, within reach.',
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.3,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  Text('Your healthcare, within reach.', style: theme.textTheme.headlineSmall?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w800, letterSpacing: -0.3), textAlign: TextAlign.center),
                   const SizedBox(height: 12),
-                  Text(
-                    'Find medicines, explore pharmacies, and get started with OSBRONT. Create an account to make an order.',
-                    style: theme.textTheme.bodyLarge?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.55,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                  Text('Find medicines, explore pharmacies, and get started with OSBRONT. Create an account to make an order.', style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.55), textAlign: TextAlign.center),
                   const SizedBox(height: 36),
-                  FilledButton(
-                    onPressed: () => _continueAsGuest(context),
-                    child: const Text('Continue as Guest'),
-                  ),
+                  FilledButton(onPressed: () => _continueAsGuest(context), child: const Text('Continue as Guest')),
                   const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: () => _openSignIn(context),
-                    child: const Text('Sign in'),
-                  ),
+                  OutlinedButton(onPressed: () => _openSignIn(context), child: const Text('Sign in')),
                   const SizedBox(height: 8),
-                  TextButton(
-                    onPressed: () => _openPatientSignup(context),
-                    child: const Text('Create an account'),
-                  ),
+                  TextButton(onPressed: () => _openPatientSignup(context), child: const Text('Create an account')),
                 ],
               ),
             ),
