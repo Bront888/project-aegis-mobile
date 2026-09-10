@@ -39,5 +39,8 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
       };
 
   @override
-  Widget build(BuildContext context) => AuthenticatedShellScope(child: Scaffold(body: IndexedStack(index: _currentIndex, children: _pages), bottomNavigationBar: OsbrontBottomNav(items: _items, currentIndex: _currentIndex, onSelected: (index) => setState(() => _currentIndex = index))));
+  Widget build(BuildContext context) => Scaffold(
+        body: AuthenticatedShellScope(child: IndexedStack(index: _currentIndex, children: _pages)),
+        bottomNavigationBar: OsbrontBottomNav(items: _items, currentIndex: _currentIndex, onSelected: (index) => setState(() => _currentIndex = index)),
+      );
 }
