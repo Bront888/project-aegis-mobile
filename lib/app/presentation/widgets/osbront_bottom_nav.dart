@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../pages/authenticated_shell.dart';
+
 class OsbrontNavItem {
   const OsbrontNavItem({required this.icon, required this.label});
 
@@ -21,6 +23,10 @@ class OsbrontBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (AuthenticatedShellScope.isActive(context)) {
+      return const SizedBox.shrink();
+    }
+
     final colors = Theme.of(context).colorScheme;
 
     return SafeArea(
@@ -57,11 +63,7 @@ class OsbrontBottomNav extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
+  const _NavItem({required this.item, required this.selected, required this.onTap});
 
   final OsbrontNavItem item;
   final bool selected;
@@ -85,16 +87,7 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(item.icon, size: 21, color: Colors.white),
                 const SizedBox(height: 2),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
               ],
             ),
           ),
