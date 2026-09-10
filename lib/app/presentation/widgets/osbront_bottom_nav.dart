@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../pages/authenticated_shell.dart';
+class AuthenticatedShellScope extends InheritedWidget {
+  const AuthenticatedShellScope({required super.child, super.key});
+
+  static bool isActive(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AuthenticatedShellScope>() != null;
+
+  @override
+  bool updateShouldNotify(AuthenticatedShellScope oldWidget) => false;
+}
 
 class OsbrontNavItem {
   const OsbrontNavItem({required this.icon, required this.label});
@@ -10,12 +18,7 @@ class OsbrontNavItem {
 }
 
 class OsbrontBottomNav extends StatelessWidget {
-  const OsbrontBottomNav({
-    required this.items,
-    required this.currentIndex,
-    required this.onSelected,
-    super.key,
-  });
+  const OsbrontBottomNav({required this.items, required this.currentIndex, required this.onSelected, super.key});
 
   final List<OsbrontNavItem> items;
   final int currentIndex;
@@ -23,12 +26,8 @@ class OsbrontBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AuthenticatedShellScope.isActive(context)) {
-      return const SizedBox.shrink();
-    }
-
+    if (AuthenticatedShellScope.isActive(context)) return const SizedBox.shrink();
     final colors = Theme.of(context).colorScheme;
-
     return SafeArea(
       top: false,
       child: Container(
@@ -36,25 +35,13 @@ class OsbrontBottomNav extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.primary,
           borderRadius: BorderRadius.circular(28),
-          boxShadow: const [
-            BoxShadow(
-              blurRadius: 18,
-              offset: Offset(0, 8),
-              color: Color(0x22071A3D),
-            ),
-          ],
+          boxShadow: const [BoxShadow(blurRadius: 18, offset: Offset(0, 8), color: Color(0x22071A3D))],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
         child: Row(
           children: [
             for (var index = 0; index < items.length; index++)
-              Expanded(
-                child: _NavItem(
-                  item: items[index],
-                  selected: currentIndex == index,
-                  onTap: () => onSelected(index),
-                ),
-              ),
+              Expanded(child: _NavItem(item: items[index], selected: currentIndex == index, onTap: () => onSelected(index))),
           ],
         ),
       ),
