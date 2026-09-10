@@ -25,16 +25,11 @@ class _SignupPageState extends State<SignupPage> {
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
   final _fields = <String>[];
-
   TextEditingController _controller(String key) => _controllers.putIfAbsent(key, TextEditingController.new);
   bool get _isPatient => widget.role == UserRole.patient;
   String get _roleLabel => switch (widget.role) { UserRole.patient => 'Patient', UserRole.pharmacist => 'Pharmacist', UserRole.courier => 'Courier', UserRole.admin => 'Admin' };
-
-  @override
-  void initState() { super.initState(); _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage()); _fields.addAll(['full_name', 'email', 'phone_number', 'password', 'confirm_password']); }
-  @override
-  void dispose() { for (final controller in _controllers.values) { controller.dispose(); } super.dispose(); }
-
+  @override void initState() { super.initState(); _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage()); _fields.addAll(['full_name', 'email', 'phone_number', 'password', 'confirm_password']); }
+  @override void dispose() { for (final controller in _controllers.values) { controller.dispose(); } super.dispose(); }
   Future<void> _submit() async {
     if (_isLoading || !_formKey.currentState!.validate()) return;
     FocusScope.of(context).unfocus(); setState(() => _isLoading = true);
@@ -44,14 +39,12 @@ class _SignupPageState extends State<SignupPage> {
       await _authRepository.login(email: email, password: password, role: widget.role.name);
       if (!mounted) return;
       widget.onAuthenticated?.call();
-      Navigator.of(context).pop();
     } on DioException catch (error) {
       if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_apiErrorMessage(error))));
     } catch (_) {
       if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Unable to create the account. Please try again.')));
     } finally { if (mounted) setState(() => _isLoading = false); }
   }
-
   String _apiErrorMessage(DioException error) {
     final statusCode = error.response?.statusCode; final data = error.response?.data;
     if (statusCode == 409) return 'These account credentials are already registered.';
@@ -60,16 +53,12 @@ class _SignupPageState extends State<SignupPage> {
     if (error.type == DioExceptionType.connectionError || error.type == DioExceptionType.connectionTimeout || error.type == DioExceptionType.receiveTimeout || error.type == DioExceptionType.sendTimeout) return 'Unable to reach OSBRONT. Check your connection and try again.';
     return 'Unable to create the account. Please try again.';
   }
-
   String _label(String key) => switch (key) { 'full_name' => 'Full name', 'email' => 'Email address', 'phone_number' => 'Phone number', 'password' => 'Password', 'confirm_password' => 'Confirm password', _ => key };
-
   Widget _field(String key, ThemeData theme, Color foreground) {
     final controller = _controller(key); final isPassword = key == 'password' || key == 'confirm_password'; final obscure = key == 'password' ? _obscurePassword : _obscureConfirmPassword;
     return TextFormField(controller: controller, obscureText: isPassword && obscure, keyboardType: key == 'phone_number' ? TextInputType.phone : key == 'email' ? TextInputType.emailAddress : TextInputType.text, textInputAction: TextInputAction.next, decoration: InputDecoration(labelText: _label(key), prefixIcon: Icon(key == 'full_name' ? Icons.person_outline : key == 'email' ? Icons.email_outlined : key == 'phone_number' ? Icons.phone_outlined : Icons.lock_outline), suffixIcon: isPassword ? IconButton(onPressed: _isLoading ? null : () => setState(() { if (key == 'password') { _obscurePassword = !_obscurePassword; } else { _obscureConfirmPassword = !_obscureConfirmPassword; } }), icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined)) : null), validator: (value) { final text = value?.trim() ?? ''; if (text.isEmpty) return 'Enter ${_label(key).toLowerCase()}'; if (key == 'email' && !text.contains('@')) return 'Enter a valid email address'; if (key == 'password' && text.length < 8) return 'Use at least 8 characters'; if (key == 'confirm_password' && text != _controller('password').text) return 'Passwords do not match'; return null; });
   }
-
-  @override
-  Widget build(BuildContext context) {
+  @override Widget build(BuildContext context) {
     if (widget.role == UserRole.pharmacist) return const PharmacistSignupPage();
     if (widget.role == UserRole.courier) return const CourierSignupPage();
     final theme = Theme.of(context); final colorScheme = theme.colorScheme;
