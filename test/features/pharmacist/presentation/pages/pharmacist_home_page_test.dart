@@ -64,7 +64,7 @@ void main() {
         home: PharmacistHomePage(
           user: user,
           onLogout: () {},
-          repository: repository,
+          ordersRepository: repository,
         ),
       ),
     );
@@ -93,14 +93,14 @@ void main() {
         home: PharmacistHomePage(
           user: user,
           onLogout: () {},
-          repository: repository,
+          ordersRepository: repository,
         ),
       ),
     );
 
     await tester.pumpAndSettle();
 
-    expect(find.text('We couldn’t load your orders'), findsOneWidget);
+    expect(find.text('We couldn’t load your orders.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
 
