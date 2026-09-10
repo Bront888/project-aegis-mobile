@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/auth/domain/entities/authenticated_user.dart';
 import '../../features/patient/presentation/pages/patient_home_page.dart';
+import '../../features/pharmacist/presentation/pages/pharmacist_home_page.dart';
 import 'role_destination.dart';
 import 'role_home_page.dart';
 import 'role_route_guard.dart';
@@ -20,11 +21,9 @@ class AppRouter {
           user: user,
           onLogout: onLogout,
         ),
-      UserRole.pharmacist => RoleHomePage(
+      UserRole.pharmacist => PharmacistHomePage(
           user: user,
           onLogout: onLogout,
-          title: 'Pharmacist Home',
-          route: route,
         ),
       UserRole.courier => RoleHomePage(
           user: user,
