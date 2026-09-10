@@ -12,12 +12,9 @@ import 'pharmacist_signup_page.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key, this.role = UserRole.patient, this.onAuthenticated});
-
   final UserRole role;
   final VoidCallback? onAuthenticated;
-
-  @override
-  State<SignupPage> createState() => _SignupPageState();
+  @override State<SignupPage> createState() => _SignupPageState();
 }
 
 class _SignupPageState extends State<SignupPage> {
@@ -34,12 +31,7 @@ class _SignupPageState extends State<SignupPage> {
   String get _roleLabel => switch (widget.role) { UserRole.patient => 'Patient', UserRole.pharmacist => 'Pharmacist', UserRole.courier => 'Courier', UserRole.admin => 'Admin' };
 
   @override
-  void initState() {
-    super.initState();
-    _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage());
-    _fields.addAll(['full_name', 'email', 'phone_number', 'password', 'confirm_password']);
-  }
-
+  void initState() { super.initState(); _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage()); _fields.addAll(['full_name', 'email', 'phone_number', 'password', 'confirm_password']); }
   @override
   void dispose() { for (final controller in _controllers.values) { controller.dispose(); } super.dispose(); }
 
@@ -79,14 +71,7 @@ class _SignupPageState extends State<SignupPage> {
     final controller = _controller(key);
     final isPassword = key == 'password' || key == 'confirm_password';
     final obscure = key == 'password' ? _obscurePassword : _obscureConfirmPassword;
-    return TextFormField(
-      controller: controller,
-      obscureText: isPassword && obscure,
-      keyboardType: key == 'phone_number' ? TextInputType.phone : key == 'email' ? TextInputType.emailAddress : TextInputType.text,
-      textInputAction: TextInputAction.next,
-      decoration: InputDecoration(labelText: _label(key), prefixIcon: Icon(key == 'full_name' ? Icons.person_outline : key == 'email' ? Icons.email_outlined : key == 'phone_number' ? Icons.phone_outlined : Icons.lock_outline), suffixIcon: isPassword ? IconButton(onPressed: _isLoading ? null : () => setState(() { if (key == 'password') { _obscurePassword = !_obscurePassword; } else { _obscureConfirmPassword = !_obscureConfirmPassword; } }), icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined)) : null),
-      validator: (value) { final text = value?.trim() ?? ''; if (text.isEmpty) return 'Enter ${_label(key).toLowerCase()}'; if (key == 'email' && !text.contains('@')) return 'Enter a valid email address'; if (key == 'password' && text.length < 8) return 'Use at least 8 characters'; if (key == 'confirm_password' && text != _controller('password').text) return 'Passwords do not match'; return null; },
-    );
+    return TextFormField(controller: controller, obscureText: isPassword && obscure, keyboardType: key == 'phone_number' ? TextInputType.phone : key == 'email' ? TextInputType.emailAddress : TextInputType.text, textInputAction: TextInputAction.next, decoration: InputDecoration(labelText: _label(key), prefixIcon: Icon(key == 'full_name' ? Icons.person_outline : key == 'email' ? Icons.email_outlined : key == 'phone_number' ? Icons.phone_outlined : Icons.lock_outline), suffixIcon: isPassword ? IconButton(onPressed: _isLoading ? null : () => setState(() { if (key == 'password') { _obscurePassword = !_obscurePassword; } else { _obscureConfirmPassword = !_obscureConfirmPassword; } }), icon: Icon(obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined)) : null), validator: (value) { final text = value?.trim() ?? ''; if (text.isEmpty) return 'Enter ${_label(key).toLowerCase()}'; if (key == 'email' && !text.contains('@')) return 'Enter a valid email address'; if (key == 'password' && text.length < 8) return 'Use at least 8 characters'; if (key == 'confirm_password' && text != _controller('password').text) return 'Passwords do not match'; return null; });
   }
 
   @override
@@ -94,24 +79,6 @@ class _SignupPageState extends State<SignupPage> {
     if (widget.role == UserRole.pharmacist) return PharmacistSignupPage(onAuthenticated: widget.onAuthenticated);
     if (widget.role == UserRole.courier) return CourierSignupPage(onAuthenticated: widget.onAuthenticated);
     final theme = Theme.of(context); final colorScheme = theme.colorScheme;
-    return Scaffold(
-      appBar: AppBar(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0),
-      body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 8, 28, 40), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Align(child: Container(width: 56, height: 56, alignment: Alignment.center, decoration: BoxDecoration(color: AppTheme.osbrontBlue.withValues(alpha: 0.08), shape: BoxShape.circle), child: const Icon(Icons.person_add_outlined, size: 27, color: AppTheme.osbrontBlue))),
-        const SizedBox(height: 20),
-        Text('Create your account', style: theme.textTheme.headlineMedium?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w800, letterSpacing: -0.4), textAlign: TextAlign.center),
-        const SizedBox(height: 7),
-        Text('Create your OSBRONT $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.45), textAlign: TextAlign.center),
-        const SizedBox(height: 28),
-        _field('full_name', theme, colorScheme.onSurface), const SizedBox(height: 14),
-        _field('email', theme, colorScheme.onSurface), const SizedBox(height: 14),
-        _field('phone_number', theme, colorScheme.onSurface), const SizedBox(height: 14),
-        _field('password', theme, colorScheme.onSurface), const SizedBox(height: 14),
-        _field('confirm_password', theme, colorScheme.onSurface), const SizedBox(height: 24),
-        FilledButton(onPressed: _isLoading ? null : _submit, child: _isLoading ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Create account')),
-        const SizedBox(height: 24),
-        Text('Every Life Within Reach.', style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2), textAlign: TextAlign.center),
-      ]))))),
-    );
+    return Scaffold(appBar: AppBar(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0), body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 8, 28, 40), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Align(child: Container(width: 56, height: 56, alignment: Alignment.center, decoration: BoxDecoration(color: AppTheme.osbrontBlue.withValues(alpha: 0.08), shape: BoxShape.circle), child: const Icon(Icons.person_add_outlined, size: 27, color: AppTheme.osbrontBlue))), const SizedBox(height: 20), Text('Create your account', style: theme.textTheme.headlineMedium?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w800, letterSpacing: -0.4), textAlign: TextAlign.center), const SizedBox(height: 7), Text('Create your OSBRONT $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.45), textAlign: TextAlign.center), const SizedBox(height: 28), _field('full_name', theme, colorScheme.onSurface), const SizedBox(height: 14), _field('email', theme, colorScheme.onSurface), const SizedBox(height: 14), _field('phone_number', theme, colorScheme.onSurface), const SizedBox(height: 14), _field('password', theme, colorScheme.onSurface), const SizedBox(height: 14), _field('confirm_password', theme, colorScheme.onSurface), const SizedBox(height: 24), FilledButton(onPressed: _isLoading ? null : _submit, child: _isLoading ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Create account')), const SizedBox(height: 24), Text('Every Life Within Reach.', style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2), textAlign: TextAlign.center)]))))));
   }
 }
