@@ -1,0 +1,61 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/core/network/api_client.dart';
+import 'package:project_aegis_mobile/features/pharmacist/data/repositories/pharmacist_orders_repository_impl.dart';
+
+void main() {
+  test('retrieves pharmacist orders from the orders endpoint', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.path, '/orders');
+          handler.resolve(
+            Response<List<dynamic>>(
+              requestOptions: options,
+              data: <dynamic>[
+                <String, dynamic>{
+                  'id': 7,
+                  'medicine_name': 'Amoxicillin',
+                  'quantity': 2,
+                  'status': 'pending',
+                  'prescription_required': true,
+                },
+              ],
+            ),
+          );
+        },
+      ),
+    );
+
+    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+    final orders = await repository.getOrders();
+
+    expect(orders, hasLength(1));
+    expect(orders.single.id, 7);
+    expect(orders.single.medicineName, 'Amoxicillin');
+    expect(orders.single.quantity, 2);
+    expect(orders.single.status, 'pending');
+    expect(orders.single.prescriptionRequired, isTrue);
+  });
+
+  test('rejects an invalid pharmacist orders response', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: <String, dynamic>{'orders': <dynamic>[]},
+            ),
+          );
+        },
+      ),
+    );
+
+    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+
+    expect(repository.getOrders(), throwsA(isA<FormatException>()));
+  });
+}
