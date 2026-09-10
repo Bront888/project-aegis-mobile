@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../features/auth/domain/entities/authenticated_user.dart';
 import '../../features/patient/presentation/pages/patient_home_page.dart';
+import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import '../../features/pharmacist/presentation/pages/pharmacist_home_page.dart';
 import 'role_destination.dart';
 import 'role_home_page.dart';
@@ -13,6 +14,7 @@ class AppRouter {
   static Widget authenticatedHome({
     required AuthenticatedUser user,
     required VoidCallback onLogout,
+    PharmacistOrdersRepository? pharmacistOrdersRepository,
   }) {
     final route = RoleDestination.forRole(user.role);
 
@@ -24,6 +26,7 @@ class AppRouter {
       UserRole.pharmacist => PharmacistHomePage(
           user: user,
           onLogout: onLogout,
+          ordersRepository: pharmacistOrdersRepository,
         ),
       UserRole.courier => RoleHomePage(
           user: user,
