@@ -77,7 +77,7 @@ void main() {
     expect(find.text('Processing'), findsOneWidget);
     expect(find.text('Ready'), findsNWidgets(2));
     expect(find.text('Orders'), findsNWidgets(2));
-    expect(find.text('Inventory'), findsOneWidget);
+    expect(find.text('Inventory'), findsNWidgets(2));
     expect(find.text('Customers'), findsOneWidget);
     expect(find.text('Pharmacy'), findsOneWidget);
     expect(find.text('Recent orders'), findsOneWidget);
