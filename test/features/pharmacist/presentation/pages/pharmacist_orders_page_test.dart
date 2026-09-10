@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_orders_page.dart';
+
+class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
+  _FakePharmacistOrdersRepository(this.orders);
+
+  final List<PharmacistOrder> orders;
+  bool shouldFail = false;
+
+  @override
+  Future<List<PharmacistOrder>> getOrders() async {
+    if (shouldFail) throw Exception('Unable to load orders');
+    return orders;
+  }
+}
+
+void main() {
+  final orders = [
+    const PharmacistOrder(
+      id: 1,
+      medicineName: 'Amoxicillin',
+      quantity: 2,
+      status: 'pending',
+      prescriptionRequired: true,
+    ),
+    const PharmacistOrder(
+      id: 2,
+      medicineName: 'Paracetamol',
+      quantity: 1,
+      status: 'processing',
+    ),
+  ];
+
+  testWidgets('renders pharmacy orders', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PharmacistOrdersPage(
+          repository: _FakePharmacistOrdersRepository(orders),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Orders'), findsOneWidget);
+    expect(find.text('Amoxicillin'), findsOneWidget);
+    expect(find.text('Paracetamol'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Processing'), findsOneWidget);
+    expect(find.text('Prescription'), findsOneWidget);
+  });
+
+  testWidgets('renders empty state', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PharmacistOrdersPage(
+          repository: _EmptyPharmacistOrdersRepository(),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('No orders yet'), findsOneWidget);
+    expect(
+      find.text('Orders from your pharmacy will appear here.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('renders retry state when orders fail', (tester) async {
+    final repository = _FakePharmacistOrdersRepository(orders)
+      ..shouldFail = true;
+
+    await tester.pumpWidget(
+      MaterialApp(home: PharmacistOrdersPage(repository: repository)),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('We couldn’t load your orders'), findsOneWidget);
+    expect(find.text('Try again'), findsOneWidget);
+  });
+}
+
+class _EmptyPharmacistOrdersRepository implements PharmacistOrdersRepository {
+  const _EmptyPharmacistOrdersRepository();
+
+  @override
+  Future<List<PharmacistOrder>> getOrders() async => const [];
+}
