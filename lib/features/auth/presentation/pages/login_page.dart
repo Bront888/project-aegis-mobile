@@ -17,18 +17,10 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  late final AuthRepository _authRepository;
-  bool _obscurePassword = true;
-  bool _isLoading = false;
-
-  @override
-  void initState() { super.initState(); _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage()); }
-  @override
-  void dispose() { _emailController.dispose(); _passwordController.dispose(); super.dispose(); }
-
+  final _formKey = GlobalKey<FormState>(); final _emailController = TextEditingController(); final _passwordController = TextEditingController();
+  late final AuthRepository _authRepository; bool _obscurePassword = true; bool _isLoading = false;
+  @override void initState() { super.initState(); _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage()); }
+  @override void dispose() { _emailController.dispose(); _passwordController.dispose(); super.dispose(); }
   String get _roleLabel => switch (widget.role) { UserRole.patient => 'Patient', UserRole.pharmacist => 'Pharmacist', UserRole.courier => 'Courier', UserRole.admin => 'Admin' };
   IconData get _roleIcon => switch (widget.role) { UserRole.patient => Icons.person_outline, UserRole.pharmacist => Icons.local_pharmacy_outlined, UserRole.courier => Icons.delivery_dining_outlined, UserRole.admin => Icons.admin_panel_settings_outlined };
 
@@ -40,6 +32,7 @@ class _LoginPageState extends State<LoginPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Welcome, ${user.fullName}.')));
       widget.onAuthenticated?.call();
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } on DioException catch (error) {
       if (!mounted) return; ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_apiErrorMessage(error))));
     } catch (_) {
@@ -47,33 +40,17 @@ class _LoginPageState extends State<LoginPage> {
     } finally { if (mounted) setState(() => _isLoading = false); }
   }
 
-  String _apiErrorMessage(DioException error) {
-    final statusCode = error.response?.statusCode; final data = error.response?.data;
-    if (statusCode == 401) return 'Incorrect email, password, or account role.';
-    if (statusCode == 403) return 'This account is not currently eligible to sign in.';
-    if (statusCode != null && statusCode >= 500) return 'The service is temporarily unavailable. Please try again.';
-    if (data is Map<String, dynamic> && data['detail'] is String) return data['detail'] as String;
-    if (error.type == DioExceptionType.connectionError || error.type == DioExceptionType.connectionTimeout || error.type == DioExceptionType.receiveTimeout || error.type == DioExceptionType.sendTimeout) return 'Unable to reach OSBRONT. Check your connection and try again.';
-    return 'Unable to sign in. Please try again.';
-  }
-
-  void _openSignup() {
-    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignupPage(role: widget.role, onAuthenticated: widget.onAuthenticated))).then((_) {
-      if (widget.role != UserRole.patient) widget.onAuthenticated?.call();
-    });
-  }
+  String _apiErrorMessage(DioException error) { final statusCode = error.response?.statusCode; final data = error.response?.data; if (statusCode == 401) return 'Incorrect email, password, or account role.'; if (statusCode == 403) return 'This account is not currently eligible to sign in.'; if (statusCode != null && statusCode >= 500) return 'The service is temporarily unavailable. Please try again.'; if (data is Map<String, dynamic> && data['detail'] is String) return data['detail'] as String; if (error.type == DioExceptionType.connectionError || error.type == DioExceptionType.connectionTimeout || error.type == DioExceptionType.receiveTimeout || error.type == DioExceptionType.sendTimeout) return 'Unable to reach OSBRONT. Check your connection and try again.'; return 'Unable to sign in. Please try again.'; }
+  void _openSignup() { Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SignupPage(role: widget.role, onAuthenticated: widget.onAuthenticated))).then((_) { if (widget.role != UserRole.patient) widget.onAuthenticated?.call(); }); }
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context); final colorScheme = theme.colorScheme;
-    return Scaffold(appBar: AppBar(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0), body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 8, 28, 40), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Align(child: Container(width: 56, height: 56, alignment: Alignment.center, decoration: BoxDecoration(color: AppTheme.osbrontBlue.withValues(alpha: 0.08), shape: BoxShape.circle), child: Icon(_roleIcon, size: 27, color: AppTheme.osbrontBlue))), const SizedBox(height: 20),
-      Text('Welcome', style: theme.textTheme.headlineMedium?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w800, letterSpacing: -0.4), textAlign: TextAlign.center), const SizedBox(height: 7), Text('Sign in to your $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.45), textAlign: TextAlign.center), const SizedBox(height: 32),
-      TextFormField(controller: _emailController, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.email_outlined)), validator: (value) { if (value == null || value.trim().isEmpty) return 'Enter your email address'; if (!value.contains('@')) return 'Enter a valid email address'; return null; }), const SizedBox(height: 14),
-      TextFormField(controller: _passwordController, obscureText: _obscurePassword, textInputAction: TextInputAction.done, onFieldSubmitted: (_) => _submit(), decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(onPressed: _isLoading ? null : () => setState(() => _obscurePassword = !_obscurePassword), icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined)), validator: (value) => value == null || value.isEmpty ? 'Enter your password' : null), const SizedBox(height: 24),
-      FilledButton(onPressed: _isLoading ? null : _submit, child: _isLoading ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Sign in')),
-      if (widget.role != UserRole.admin) ...[const SizedBox(height: 18), Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [Text('New to OSBRONT?', style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant)), TextButton(onPressed: _isLoading ? null : _openSignup, child: Text(widget.role == UserRole.patient ? 'Create account' : 'Apply as $_roleLabel'))])],
-      const SizedBox(height: 24), Text('Every Life Within Reach.', style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2), textAlign: TextAlign.center),
-    ]))))));
-  }
+  Widget build(BuildContext context) { final theme = Theme.of(context); final colorScheme = theme.colorScheme; return Scaffold(appBar: AppBar(backgroundColor: Colors.transparent, surfaceTintColor: Colors.transparent, elevation: 0, scrolledUnderElevation: 0), body: SafeArea(child: Center(child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(28, 8, 28, 40), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: Form(key: _formKey, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Align(child: Container(width: 56, height: 56, alignment: Alignment.center, decoration: BoxDecoration(color: AppTheme.osbrontBlue.withValues(alpha: 0.08), shape: BoxShape.circle), child: Icon(_roleIcon, size: 27, color: AppTheme.osbrontBlue))), const SizedBox(height: 20),
+    Text('Welcome', style: theme.textTheme.headlineMedium?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.w800, letterSpacing: -0.4), textAlign: TextAlign.center), const SizedBox(height: 7), Text('Sign in to your $_roleLabel account.', style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant, height: 1.45), textAlign: TextAlign.center), const SizedBox(height: 32),
+    TextFormField(controller: _emailController, keyboardType: TextInputType.emailAddress, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'Email address', prefixIcon: Icon(Icons.email_outlined)), validator: (value) { if (value == null || value.trim().isEmpty) return 'Enter your email address'; if (!value.contains('@')) return 'Enter a valid email address'; return null; }), const SizedBox(height: 14),
+    TextFormField(controller: _passwordController, obscureText: _obscurePassword, textInputAction: TextInputAction.done, onFieldSubmitted: (_) => _submit(), decoration: InputDecoration(labelText: 'Password', prefixIcon: const Icon(Icons.lock_outline), suffixIcon: IconButton(onPressed: _isLoading ? null : () => setState(() => _obscurePassword = !_obscurePassword), icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined)), validator: (value) => value == null || value.isEmpty ? 'Enter your password' : null), const SizedBox(height: 24),
+    FilledButton(onPressed: _isLoading ? null : _submit, child: _isLoading ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Sign in')),
+    if (widget.role != UserRole.admin) ...[const SizedBox(height: 18), Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, children: [Text('New to OSBRONT?', style: theme.textTheme.bodyMedium?.copyWith(color: colorScheme.onSurfaceVariant)), TextButton(onPressed: _isLoading ? null : _openSignup, child: Text(widget.role == UserRole.patient ? 'Create account' : 'Apply as $_roleLabel'))])],
+    const SizedBox(height: 24), Text('Every Life Within Reach.', style: theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant, fontWeight: FontWeight.w500, letterSpacing: 0.2), textAlign: TextAlign.center),
+  ])))))); }
 }
