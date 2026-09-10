@@ -13,12 +13,7 @@ import '../widgets/osbront_bottom_nav.dart';
 import 'authenticated_section_page.dart';
 
 class AuthenticatedShell extends StatefulWidget {
-  const AuthenticatedShell({
-    required this.user,
-    required this.onLogout,
-    this.pharmacistOrdersRepository,
-    super.key,
-  });
+  const AuthenticatedShell({required this.user, required this.onLogout, this.pharmacistOrdersRepository, super.key});
 
   final AuthenticatedUser user;
   final VoidCallback onLogout;
@@ -90,22 +85,8 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
     return AuthenticatedShellScope(
       child: Scaffold(
         body: IndexedStack(index: _currentIndex, children: _pages),
-        bottomNavigationBar: OsbrontBottomNav(
-          items: _items,
-          currentIndex: _currentIndex,
-          onSelected: (index) => setState(() => _currentIndex = index),
-        ),
+        bottomNavigationBar: OsbrontBottomNav(items: _items, currentIndex: _currentIndex, onSelected: (index) => setState(() => _currentIndex = index)),
       ),
     );
   }
-}
-
-class AuthenticatedShellScope extends InheritedWidget {
-  const AuthenticatedShellScope({required super.child, super.key});
-
-  static bool isActive(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AuthenticatedShellScope>() != null;
-
-  @override
-  bool updateShouldNotify(AuthenticatedShellScope oldWidget) => false;
 }
