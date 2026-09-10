@@ -76,7 +76,7 @@ void main() {
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Processing'), findsOneWidget);
     expect(find.text('Ready'), findsNWidgets(2));
-    expect(find.text('Orders'), findsOneWidget);
+    expect(find.text('Orders'), findsNWidgets(2));
     expect(find.text('Inventory'), findsOneWidget);
     expect(find.text('Customers'), findsOneWidget);
     expect(find.text('Pharmacy'), findsOneWidget);
@@ -100,7 +100,7 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(find.text('We couldn’t load your orders.'), findsOneWidget);
+    expect(find.text('We couldn’t load your pharmacy orders.'), findsOneWidget);
     expect(find.text('Try again'), findsOneWidget);
   });
 
