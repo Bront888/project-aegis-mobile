@@ -164,6 +164,27 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
       );
     }
 
+    if (_applications.isEmpty) {
+      return RefreshIndicator(
+        onRefresh: _loadApplications,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(28, 72, 28, 28),
+          children: [
+            Icon(Icons.verified_outlined, size: 52, color: colors.primary),
+            const SizedBox(height: 16),
+            Text('No pending $_roleLabel', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+            const SizedBox(height: 8),
+            Text(
+              'New professional applications will appear here when they are ready for review.',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+            ),
+          ],
+        ),
+      );
+    }
+
     return RefreshIndicator(
       onRefresh: _loadApplications,
       child: ListView.separated(
@@ -179,35 +200,6 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
           );
         },
       ),
-      child: _applications.isEmpty
-          ? ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(28, 72, 28, 28),
-              children: [
-                Icon(Icons.verified_outlined, size: 52, color: colors.primary),
-                const SizedBox(height: 16),
-                Text('No pending $_roleLabel', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
-                const SizedBox(height: 8),
-                Text(
-                  'New professional applications will appear here when they are ready for review.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-                ),
-              ],
-            )
-          : ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-              itemCount: _applications.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                final application = _applications[index];
-                return _ApplicationTile(
-                  application: application,
-                  role: _role,
-                  onTap: () => _openApplication(application),
-                );
-              },
-            ),
     );
   }
 }
@@ -399,7 +391,6 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final status = widget.detail['verification_status'] as String? ?? 'pending';
     final pending = status == 'pending';
 
