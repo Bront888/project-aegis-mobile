@@ -2,10 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_care_repository.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+
+class _FakePatientOrdersRepository implements PatientOrdersRepository {
+  @override
+  Future<List<PatientOrder>> getMyOrders() async => const [];
+
+  @override
+  Future<PatientOrder> getOrder(int orderId) async => const PatientOrder(
+        id: 1,
+        medicineName: 'Test medicine',
+        quantity: 1,
+        status: 'pending',
+      );
+}
+
+class _FakePatientCareRepository implements PatientCareRepository {
+  @override
+  Future<List<PatientCareUpdate>> getUpdates() async => const [];
+}
 
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
@@ -39,6 +61,12 @@ void main() {
         home: AppRouter.authenticatedHome(
           user: user,
           onLogout: () {},
+          patientOrdersRepository: role == UserRole.patient
+              ? _FakePatientOrdersRepository()
+              : null,
+          patientCareRepository: role == UserRole.patient
+              ? _FakePatientCareRepository()
+              : null,
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
               : null,
