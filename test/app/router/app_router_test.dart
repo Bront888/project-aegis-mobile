@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/app/presentation/pages/authenticated_section_page.dart';
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
@@ -69,6 +70,13 @@ void main() {
               : null,
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
+              : null,
+          adminVerificationPage: role == UserRole.admin
+              ? const AuthenticatedSectionPage(
+                  title: 'Professional Verification',
+                  subtitle: 'Test placeholder',
+                  icon: Icons.verified_user_outlined,
+                )
               : null,
         ),
       ),
