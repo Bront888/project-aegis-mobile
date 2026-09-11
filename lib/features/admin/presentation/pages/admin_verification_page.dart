@@ -166,7 +166,6 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
 
     return RefreshIndicator(
       onRefresh: _loadApplications,
-<<<<<<< HEAD
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         itemCount: _applications.length,
@@ -180,7 +179,6 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
           );
         },
       ),
-=======
       child: _applications.isEmpty
           ? ListView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -210,7 +208,6 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
                 );
               },
             ),
->>>>>>> refs/remotes/origin/ci/firebase-field-testing
     );
   }
 }
