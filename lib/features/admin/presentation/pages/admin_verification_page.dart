@@ -208,7 +208,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
             ),
             const SizedBox(height: 8),
             Text(
-              'No pending $_roleLabel.toLowerCase() applications require review right now.',
+              'No pending ${_roleLabel.toLowerCase()} applications require review right now.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
@@ -289,7 +289,7 @@ class _WorkspaceHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  'Review $_roleLabel applications and protect the OSBRONT network.',
+                  'Review ${roleLabel.toLowerCase()} applications and protect the OSBRONT network.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Colors.white.withValues(alpha: 0.86),
                   ),
@@ -922,56 +922,56 @@ class _StatusPill extends StatelessWidget {
   }
 }
 
-class _StatusBanner extends StatelessWidget {
-  const _StatusBanner({required this.status});
+// class _StatusBanner extends StatelessWidget {
+//   const _StatusBanner({required this.status});
 
-  final String status;
+//   final String status;
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final normalized = status.toLowerCase();
-    final isVerified = normalized == 'verified';
-    final isRejected = normalized == 'rejected';
-    final color = isVerified ? colors.secondary : isRejected ? colors.error : colors.primary;
-    final icon = isVerified
-        ? Icons.verified_rounded
-        : isRejected
-            ? Icons.cancel_outlined
-            : Icons.pending_outlined;
+//   @override
+//   Widget build(BuildContext context) {
+//     final colors = Theme.of(context).colorScheme;
+//     final normalized = status.toLowerCase();
+//     final isVerified = normalized == 'verified';
+//     final isRejected = normalized == 'rejected';
+//     final color = isVerified ? colors.secondary : isRejected ? colors.error : colors.primary;
+//     final icon = isVerified
+//         ? Icons.verified_rounded
+//         : isRejected
+//             ? Icons.cancel_outlined
+//             : Icons.pending_outlined;
 
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 38,
-            height: 38,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.10), shape: BoxShape.circle),
-            child: Icon(icon, color: color, size: 21),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Current verification status', style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 2),
-                _StatusPill(status: status),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+//     return Container(
+//       padding: const EdgeInsets.all(16),
+//       decoration: BoxDecoration(
+//         color: color.withValues(alpha: 0.07),
+//         borderRadius: BorderRadius.circular(16),
+//         border: Border.all(color: color.withValues(alpha: 0.18)),
+//       ),
+//       child: Row(
+//         children: [
+//           Container(
+//             width: 38,
+//             height: 38,
+//             alignment: Alignment.center,
+//             decoration: BoxDecoration(color: color.withValues(alpha: 0.10), shape: BoxShape.circle),
+//             child: Icon(icon, color: color, size: 21),
+//           ),
+//           const SizedBox(width: 12),
+//           Expanded(
+//             child: Column(
+//               crossAxisAlignment: CrossAxisAlignment.start,
+//               children: [
+//                 Text('Current verification status', style: Theme.of(context).textTheme.bodySmall),
+//                 const SizedBox(height: 2),
+//                 _StatusPill(status: status),
+//               ],
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 
 class _Section extends StatelessWidget {
   const _Section({required this.title, required this.children});
