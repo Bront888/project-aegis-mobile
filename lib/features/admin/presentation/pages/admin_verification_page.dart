@@ -4,14 +4,16 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
 
 class AdminVerificationPage extends StatefulWidget {
-  const AdminVerificationPage({super.key});
+  const AdminVerificationPage({super.key, this.apiClient});
+
+  final ApiClient? apiClient;
 
   @override
   State<AdminVerificationPage> createState() => _AdminVerificationPageState();
 }
 
 class _AdminVerificationPageState extends State<AdminVerificationPage> {
-  final ApiClient _apiClient = ApiClient();
+  late final ApiClient _apiClient = widget.apiClient ?? ApiClient();
   int _tabIndex = 0;
   bool _loading = true;
   String? _error;
@@ -27,6 +29,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
   }
 
   Future<void> _loadApplications() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -88,7 +91,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
           ),
         ),
       );
-      if (mounted) _loadApplications();
+      if (mounted) await _loadApplications();
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -161,43 +164,37 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
       );
     }
 
-    if (_applications.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.verified_outlined, size: 52, color: colors.primary),
-              const SizedBox(height: 16),
-              Text('No pending $_roleLabel', style: theme.textTheme.titleLarge),
-              const SizedBox(height: 8),
-              Text(
-                'New professional applications will appear here when they are ready for review.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     return RefreshIndicator(
       onRefresh: _loadApplications,
-      child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        itemCount: _applications.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 12),
-        itemBuilder: (context, index) {
-          final application = _applications[index];
-          return _ApplicationTile(
-            application: application,
-            role: _role,
-            onTap: () => _openApplication(application),
-          );
-        },
-      ),
+      child: _applications.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(28, 72, 28, 28),
+              children: [
+                Icon(Icons.verified_outlined, size: 52, color: colors.primary),
+                const SizedBox(height: 16),
+                Text('No pending $_roleLabel', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Text(
+                  'New professional applications will appear here when they are ready for review.',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+                ),
+              ],
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+              itemCount: _applications.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final application = _applications[index];
+                return _ApplicationTile(
+                  application: application,
+                  role: _role,
+                  onTap: () => _openApplication(application),
+                );
+              },
+            ),
     );
   }
 }
@@ -222,8 +219,8 @@ class _ApplicationTile extends StatelessWidget {
         : application['delivery_coverage_area'] as String? ?? 'Coverage not provided';
 
     return Card(
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(18),
@@ -252,10 +249,33 @@ class _ApplicationTile extends StatelessWidget {
                   ],
                 ),
               ),
+              _PendingPill(),
+              const SizedBox(width: 8),
               const Icon(Icons.chevron_right_rounded),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _PendingPill extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        'Pending',
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: colors.primary,
+              fontWeight: FontWeight.w700,
+            ),
       ),
     );
   }
@@ -281,12 +301,38 @@ class AdminVerificationDetailPage extends StatefulWidget {
 
 class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPage> {
   bool _working = false;
+  bool _historyLoading = true;
+  String? _historyError;
+  List<Map<String, dynamic>> _history = const [];
 
   int get _userId => widget.detail['user_id'] as int;
 
-  Future<void> _approve() async {
-    await _decide('approve');
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
   }
+
+  Future<void> _loadHistory() async {
+    try {
+      final response = await widget.apiClient.dio.get('/admin/verifications/${widget.role}/$_userId/history');
+      final data = response.data;
+      if (data is! List) throw const FormatException('Invalid verification history response');
+      if (!mounted) return;
+      setState(() {
+        _history = data.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
+        _historyLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _historyLoading = false;
+        _historyError = 'Verification history is unavailable.';
+      });
+    }
+  }
+
+  Future<void> _approve() async => _decide('approve');
 
   Future<void> _reject() async {
     final controller = TextEditingController();
@@ -361,20 +407,27 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
           const SizedBox(height: 14),
           _Section(
             title: widget.role == 'pharmacists' ? 'Professional credentials' : 'Courier credentials',
-            children: widget.role == 'pharmacists'
-                ? _pharmacistFields()
-                : _courierFields(),
+            children: widget.role == 'pharmacists' ? _pharmacistFields() : _courierFields(),
           ),
           const SizedBox(height: 14),
-          _Section(title: 'Documents', children: widget.role == 'pharmacists'
-              ? _documentFields(['professional_document', 'government_id_document'])
-              : _documentFields(['profile_document', 'government_id_document', 'driver_license_document'])),
+          _Section(
+            title: 'Documents',
+            children: widget.role == 'pharmacists'
+                ? _documentFields(['professional_document', 'government_id_document'])
+                : _documentFields(['profile_document', 'government_id_document', 'driver_license_document']),
+          ),
           const SizedBox(height: 14),
           _Section(title: 'Emergency contact', children: [
             _InfoRow(label: 'Name', value: widget.detail['emergency_contact_name']),
             _InfoRow(label: 'Relationship', value: widget.detail['emergency_contact_relationship']),
             _InfoRow(label: 'Phone', value: widget.detail['emergency_contact_phone']),
           ]),
+          const SizedBox(height: 14),
+          _HistorySection(
+            loading: _historyLoading,
+            error: _historyError,
+            history: _history,
+          ),
           const SizedBox(height: 24),
           if (pending)
             Row(
@@ -390,7 +443,9 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
                 Expanded(
                   child: FilledButton.icon(
                     onPressed: _working ? null : _approve,
-                    icon: _working ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.verified_outlined),
+                    icon: _working
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.verified_outlined),
                     label: const Text('Approve'),
                   ),
                 ),
@@ -430,6 +485,93 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
       .split('_')
       .map((part) => part.isEmpty ? part : '${part[0].toUpperCase()}${part.substring(1)}')
       .join(' ');
+}
+
+class _HistorySection extends StatelessWidget {
+  const _HistorySection({required this.loading, required this.error, required this.history});
+
+  final bool loading;
+  final String? error;
+  final List<Map<String, dynamic>> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    if (loading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 18),
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (error != null) {
+      return _Section(title: 'Verification history', children: [
+        _InfoRow(label: 'Status', value: error),
+      ]);
+    }
+    if (history.isEmpty) {
+      return _Section(title: 'Verification history', children: const [
+        _InfoRow(label: 'History', value: 'No verification decisions recorded yet.'),
+      ]);
+    }
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Verification history', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 10),
+          ...history.map((item) => _HistoryEntry(item: item)),
+        ],
+      ),
+    );
+  }
+}
+
+class _HistoryEntry extends StatelessWidget {
+  const _HistoryEntry({required this.item});
+
+  final Map<String, dynamic> item;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final previous = item['previous_status']?.toString() ?? '—';
+    final next = item['new_status']?.toString() ?? '—';
+    final actor = item['performed_by']?.toString() ?? '—';
+    final created = item['created_at']?.toString() ?? '—';
+    final reason = item['rejection_reason']?.toString();
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.history_rounded, size: 20, color: colors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$previous → $next', style: const TextStyle(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 3),
+                Text('Admin #$actor • $created', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                if (reason != null && reason.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text('Reason: $reason', style: Theme.of(context).textTheme.bodySmall),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _StatusBanner extends StatelessWidget {
