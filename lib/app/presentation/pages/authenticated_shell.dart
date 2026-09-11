@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../features/admin/presentation/pages/admin_verification_page.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
 import '../../../features/patient/presentation/pages/patient_care_page.dart';
 import '../../../features/patient/presentation/pages/patient_home_page.dart';
@@ -36,7 +35,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
         UserRole.patient => [PatientHomePage(user: widget.user, onLogout: widget.onLogout), const PatientOrdersPage(), const PatientCarePage(), PatientProfilePage(user: widget.user, onLogout: widget.onLogout)],
         UserRole.pharmacist => [PharmacistHomePage(user: widget.user, onLogout: widget.onLogout, ordersRepository: widget.pharmacistOrdersRepository), PharmacistOrdersPage(repository: widget.pharmacistOrdersRepository), const AuthenticatedSectionPage(title: 'Inventory', subtitle: 'Inventory management is not connected yet.', icon: Icons.inventory_2_outlined), RoleProfilePage(user: widget.user, onLogout: widget.onLogout)],
         UserRole.courier => [RoleHomePage(user: widget.user, onLogout: widget.onLogout, title: 'Courier Home', route: '/courier'), const AuthenticatedSectionPage(title: 'Deliveries', subtitle: 'Your assigned deliveries will appear here.', icon: Icons.local_shipping_outlined), const AuthenticatedSectionPage(title: 'Earnings', subtitle: 'Your courier earnings will appear here.', icon: Icons.account_balance_wallet_outlined), RoleProfilePage(user: widget.user, onLogout: widget.onLogout)],
-        UserRole.admin => [RoleHomePage(user: widget.user, onLogout: widget.onLogout, title: 'Admin Console', route: '/admin'), const AdminVerificationPage(), const AuthenticatedSectionPage(title: 'Pharmacies', subtitle: 'Pharmacy administration will appear here.', icon: Icons.local_pharmacy_outlined), RoleProfilePage(user: widget.user, onLogout: widget.onLogout)],
+        UserRole.admin => [RoleHomePage(user: widget.user, onLogout: widget.onLogout, title: 'Admin Console', route: '/admin'), const AuthenticatedSectionPage(title: 'Professional Verification', subtitle: 'Review pharmacist and courier verification applications.', icon: Icons.verified_user_outlined), const AuthenticatedSectionPage(title: 'Pharmacies', subtitle: 'Pharmacy administration will appear here.', icon: Icons.local_pharmacy_outlined), RoleProfilePage(user: widget.user, onLogout: widget.onLogout)],
       };
 
   @override
