@@ -16,6 +16,7 @@ class AppRouter {
     PatientOrdersRepository? patientOrdersRepository,
     PatientCareRepository? patientCareRepository,
     PharmacistOrdersRepository? pharmacistOrdersRepository,
+    Widget? adminVerificationPage,
   }) {
     return AuthenticatedShell(
       user: user,
@@ -23,6 +24,7 @@ class AppRouter {
       patientOrdersRepository: patientOrdersRepository,
       patientCareRepository: patientCareRepository,
       pharmacistOrdersRepository: pharmacistOrdersRepository,
+      adminVerificationPage: adminVerificationPage,
     );
   }
 
