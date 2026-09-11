@@ -23,6 +23,7 @@ class AuthenticatedShell extends StatefulWidget {
     this.patientOrdersRepository,
     this.patientCareRepository,
     this.pharmacistOrdersRepository,
+    this.adminVerificationPage,
     super.key,
   });
 
@@ -31,6 +32,7 @@ class AuthenticatedShell extends StatefulWidget {
   final PatientOrdersRepository? patientOrdersRepository;
   final PatientCareRepository? patientCareRepository;
   final PharmacistOrdersRepository? pharmacistOrdersRepository;
+  final Widget? adminVerificationPage;
 
   @override
   State<AuthenticatedShell> createState() => _AuthenticatedShellState();
@@ -113,7 +115,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               title: 'Admin Console',
               route: '/admin',
             ),
-            const AdminVerificationPage(),
+            widget.adminVerificationPage ?? const AdminVerificationPage(),
             const AuthenticatedSectionPage(
               title: 'Pharmacies',
               subtitle: 'Pharmacy administration will appear here.',
