@@ -341,7 +341,6 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
     final status = widget.detail['verification_status'] as String? ?? 'pending';
     final pending = status == 'pending';
 
