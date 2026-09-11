@@ -171,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      'Sign in to your OSBRONT account.',
+                      'Sign in to your $_roleLabel account.',
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         height: 1.45,
