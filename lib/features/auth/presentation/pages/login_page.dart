@@ -89,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
     final statusCode = error.response?.statusCode;
     final data = error.response?.data;
     if (statusCode == 401) {
-      return 'Incorrect email, password, or account role.';
+      return 'Incorrect email or password.';
     }
     if (statusCode == 403) {
       return 'This account is not currently eligible to sign in.';
@@ -171,7 +171,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      'Sign in to your $_roleLabel account.',
+                      'Sign in to your OSBRONT account.',
                       style: theme.textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         height: 1.45,
