@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/domain/entities/authenticated_user.dart';
+import '../../features/patient/domain/repositories/patient_care_repository.dart';
+import '../../features/patient/domain/repositories/patient_orders_repository.dart';
 import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import '../presentation/pages/authenticated_shell.dart';
 import 'role_route_guard.dart';
@@ -11,11 +13,15 @@ class AppRouter {
   static Widget authenticatedHome({
     required AuthenticatedUser user,
     required VoidCallback onLogout,
+    PatientOrdersRepository? patientOrdersRepository,
+    PatientCareRepository? patientCareRepository,
     PharmacistOrdersRepository? pharmacistOrdersRepository,
   }) {
     return AuthenticatedShell(
       user: user,
       onLogout: onLogout,
+      patientOrdersRepository: patientOrdersRepository,
+      patientCareRepository: patientCareRepository,
       pharmacistOrdersRepository: pharmacistOrdersRepository,
     );
   }
@@ -28,7 +34,10 @@ class AppRouter {
     return RoleRouteGuard.canAccess(role: role, route: route);
   }
 
-  static bool canAccessAuthenticated({required AuthenticatedUser? user, required String route}) {
+  static bool canAccessAuthenticated({
+    required AuthenticatedUser? user,
+    required String route,
+  }) {
     return RoleRouteGuard.canAccessAuthenticated(user: user, route: route);
   }
 }
