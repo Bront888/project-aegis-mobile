@@ -6,10 +6,16 @@ import 'package:project_aegis_mobile/core/storage/secure_storage.dart';
 import 'package:project_aegis_mobile/features/auth/data/models/authenticated_user_model.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/guest/presentation/pages/guest_entry_page.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_care_repository.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
 
 void main() {
   final secureStorage = _FakeSecureStorage();
+  final patientOrdersRepository = _FakePatientOrdersRepository();
+  final patientCareRepository = _FakePatientCareRepository();
 
   setUp(() {
     secureStorage.session = _authenticatedSession();
@@ -18,7 +24,11 @@ void main() {
   Widget testApp() {
     return MaterialApp(
       theme: AppTheme.light(),
-      home: AuthGate(secureStorage: secureStorage),
+      home: AuthGate(
+        secureStorage: secureStorage,
+        patientOrdersRepository: patientOrdersRepository,
+        patientCareRepository: patientCareRepository,
+      ),
     );
   }
 
@@ -74,6 +84,24 @@ Map<String, dynamic> _authenticatedSession() {
     'access_token': 'token',
     'token_type': 'bearer',
   };
+}
+
+class _FakePatientOrdersRepository implements PatientOrdersRepository {
+  @override
+  Future<List<PatientOrder>> getMyOrders() async => const [];
+
+  @override
+  Future<PatientOrder> getOrder(int orderId) async => const PatientOrder(
+        id: 1,
+        medicineName: 'Test medicine',
+        quantity: 1,
+        status: 'pending',
+      );
+}
+
+class _FakePatientCareRepository implements PatientCareRepository {
+  @override
+  Future<List<PatientCareUpdate>> getUpdates() async => const [];
 }
 
 class _FakeSecureStorage implements SecureStorage {
