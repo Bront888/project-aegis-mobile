@@ -244,8 +244,6 @@ class _PatientHomePageState extends State<PatientHomePage> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
-                  _ProfileCard(user: widget.user, onTap: _openProfile),
                 ]),
               ),
             ),
@@ -324,53 +322,6 @@ class _QuickAction extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ProfileCard extends StatelessWidget {
-  const _ProfileCard({required this.user, required this.onTap});
-
-  final AuthenticatedUser user;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(22),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(22),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              CircleAvatar(
-                radius: 25,
-                backgroundColor: colors.primary.withValues(alpha: 0.12),
-                backgroundImage: user.profilePicture == null ||
-                        user.profilePicture!.isEmpty
-                    ? null
-                    : NetworkImage(user.profilePicture!),
-                child: user.profilePicture == null ||
-                        user.profilePicture!.isEmpty
-                    ? Icon(Icons.person_outline, color: colors.primary)
-                    : null,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  user.fullName,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),
         ),
