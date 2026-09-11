@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../features/admin/presentation/pages/admin_verification_page.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
 import '../../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../../features/patient/domain/repositories/patient_orders_repository.dart';
@@ -112,11 +113,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               title: 'Admin Console',
               route: '/admin',
             ),
-            const AuthenticatedSectionPage(
-              title: 'Professional Verification',
-              subtitle: 'Review pharmacist and courier verification applications.',
-              icon: Icons.verified_user_outlined,
-            ),
+            const AdminVerificationPage(),
             const AuthenticatedSectionPage(
               title: 'Pharmacies',
               subtitle: 'Pharmacy administration will appear here.',
