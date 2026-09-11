@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-import '../../features/admin/presentation/pages/admin_verification_page.dart';
-import '../../features/auth/domain/entities/authenticated_user.dart';
-import '../../features/patient/presentation/pages/patient_care_page.dart';
-import '../../features/patient/presentation/pages/patient_home_page.dart';
-import '../../features/patient/presentation/pages/patient_orders_page.dart';
-import '../../features/patient/presentation/pages/patient_profile_page.dart';
-import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
-import '../../features/pharmacist/presentation/pages/pharmacist_home_page.dart';
-import '../../features/pharmacist/presentation/pages/pharmacist_orders_page.dart';
+import '../../../features/admin/presentation/pages/admin_verification_page.dart';
+import '../../../features/auth/domain/entities/authenticated_user.dart';
+import '../../../features/patient/presentation/pages/patient_care_page.dart';
+import '../../../features/patient/presentation/pages/patient_home_page.dart';
+import '../../../features/patient/presentation/pages/patient_orders_page.dart';
+import '../../../features/patient/presentation/pages/patient_profile_page.dart';
+import '../../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import '../../../features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+import '../../../features/pharmacist/presentation/pages/pharmacist_orders_page.dart';
 import '../../router/role_home_page.dart';
 import '../../router/role_profile_page.dart';
 import '../widgets/osbront_bottom_nav.dart';
