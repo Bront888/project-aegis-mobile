@@ -106,12 +106,12 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
     final colors = theme.colorScheme;
 
     return Scaffold(
-      backgroundColor: colors.surfaceContainerHighest.withValues(alpha: 0.45),
+      backgroundColor: colors.surfaceContainerHighest.withValues(alpha: 0.42),
       appBar: AppBar(
-        title: const Text('Professional Verification'),
+        title: const Text('Verification Workspace'),
         actions: [
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: 'Refresh applications',
             onPressed: _loading ? null : _loadApplications,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -119,16 +119,16 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
       ),
       body: Column(
         children: [
+          _WorkspaceHeader(
+            roleLabel: _roleLabel,
+            applicationCount: _applications.length,
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
-            child: SegmentedButton<int>(
-              segments: const [
-                ButtonSegment(value: 0, label: Text('Pharmacists'), icon: Icon(Icons.medication_outlined)),
-                ButtonSegment(value: 1, label: Text('Couriers'), icon: Icon(Icons.local_shipping_outlined)),
-              ],
-              selected: {_tabIndex},
-              onSelectionChanged: (selection) {
-                setState(() => _tabIndex = selection.first);
+            child: _RoleSwitcher(
+              selectedIndex: _tabIndex,
+              onChanged: (index) {
+                setState(() => _tabIndex = index);
                 _loadApplications();
               },
             ),
@@ -140,7 +140,9 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
   }
 
   Widget _buildBody(ThemeData theme, ColorScheme colors) {
-    if (_loading) return const Center(child: CircularProgressIndicator());
+    if (_loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
 
     if (_error != null) {
       return Center(
@@ -149,9 +151,26 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.shield_outlined, size: 48, color: colors.primary),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: colors.primary.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.shield_outlined, size: 34, color: colors.primary),
+              ),
               const SizedBox(height: 16),
-              Text(_error!, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+              Text(
+                'Verification queue unavailable',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                _error!,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
                 onPressed: _loadApplications,
@@ -169,14 +188,27 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
         onRefresh: _loadApplications,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(28, 72, 28, 28),
+          padding: const EdgeInsets.fromLTRB(28, 64, 28, 28),
           children: [
-            Icon(Icons.verified_outlined, size: 52, color: colors.primary),
-            const SizedBox(height: 16),
-            Text('No pending $_roleLabel', textAlign: TextAlign.center, style: theme.textTheme.titleLarge),
+            Container(
+              width: 72,
+              height: 72,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: colors.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.verified_outlined, size: 34, color: colors.primary),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              'Queue is clear',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
-              'New professional applications will appear here when they are ready for review.',
+              'No pending $_roleLabel.toLowerCase() applications require review right now.',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
@@ -188,7 +220,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
     return RefreshIndicator(
       onRefresh: _loadApplications,
       child: ListView.separated(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         itemCount: _applications.length,
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
@@ -199,6 +231,178 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
             onTap: () => _openApplication(application),
           );
         },
+      ),
+    );
+  }
+}
+
+class _WorkspaceHeader extends StatelessWidget {
+  const _WorkspaceHeader({required this.roleLabel, required this.applicationCount});
+
+  final String roleLabel;
+  final int applicationCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            colors.primary,
+            colors.primary.withValues(alpha: 0.88),
+            colors.secondary.withValues(alpha: 0.82),
+          ],
+        ),
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(15),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
+            ),
+            child: const Icon(Icons.fact_check_outlined, color: Colors.white, size: 25),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Professional review',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  'Review $_roleLabel applications and protect the OSBRONT network.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.86),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Container(
+            constraints: const BoxConstraints(minWidth: 48),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  '$applicationCount',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                Text(
+                  'pending',
+                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.82)),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoleSwitcher extends StatelessWidget {
+  const _RoleSwitcher({required this.selectedIndex, required this.onChanged});
+
+  final int selectedIndex;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Container(
+      height: 54,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _RoleOption(
+              label: 'Pharmacists',
+              icon: Icons.medication_outlined,
+              selected: selectedIndex == 0,
+              onTap: () => onChanged(0),
+            ),
+          ),
+          Expanded(
+            child: _RoleOption(
+              label: 'Couriers',
+              icon: Icons.local_shipping_outlined,
+              selected: selectedIndex == 1,
+              onTap: () => onChanged(1),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoleOption extends StatelessWidget {
+  const _RoleOption({required this.label, required this.icon, required this.selected, required this.onTap});
+
+  final String label;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final foreground = selected ? colors.primary : colors.onSurfaceVariant;
+
+    return Material(
+      color: selected ? colors.primary.withValues(alpha: 0.09) : Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: selected ? null : onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 19, color: foreground),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                color: foreground,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -228,35 +432,55 @@ class _ApplicationTile extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.fromLTRB(16, 16, 14, 16),
           child: Row(
             children: [
-              CircleAvatar(
-                radius: 24,
-                backgroundColor: colors.primary.withValues(alpha: 0.10),
-                backgroundImage: application['profile_picture'] is String
-                    ? NetworkImage(application['profile_picture'] as String)
-                    : null,
-                child: application['profile_picture'] is String
-                    ? null
-                    : Icon(Icons.person_outline, color: colors.primary),
-              ),
+              _ApplicantAvatar(application: application),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(name, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const _PendingPill(),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
                     Text(secondary, style: theme.textTheme.bodyMedium),
                     const SizedBox(height: 3),
-                    Text(coverage, style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                    Row(
+                      children: [
+                        Icon(
+                          role == 'pharmacists' ? Icons.local_pharmacy_outlined : Icons.route_outlined,
+                          size: 15,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            coverage,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),
-              _PendingPill(),
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right_rounded),
+              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
             ],
           ),
         ),
@@ -265,7 +489,28 @@ class _ApplicationTile extends StatelessWidget {
   }
 }
 
+class _ApplicantAvatar extends StatelessWidget {
+  const _ApplicantAvatar({required this.application});
+
+  final Map<String, dynamic> application;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final picture = application['profile_picture'];
+
+    return CircleAvatar(
+      radius: 25,
+      backgroundColor: colors.primary.withValues(alpha: 0.10),
+      backgroundImage: picture is String ? NetworkImage(picture) : null,
+      child: picture is String ? null : Icon(Icons.person_outline_rounded, color: colors.primary),
+    );
+  }
+}
+
 class _PendingPill extends StatelessWidget {
+  const _PendingPill();
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -279,7 +524,7 @@ class _PendingPill extends StatelessWidget {
         'Pending',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               color: colors.primary,
-              fontWeight: FontWeight.w700,
+              fontWeight: FontWeight.w800,
             ),
       ),
     );
@@ -357,7 +602,11 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Reject')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Reject'),
+          ),
         ],
       ),
     );
@@ -399,7 +648,7 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
         children: [
-          _StatusBanner(status: status),
+          _ReviewHeader(detail: widget.detail, roleLabel: widget.roleLabel, status: status),
           const SizedBox(height: 18),
           _Section(title: 'Applicant', children: [
             _InfoRow(label: 'Full name', value: widget.detail['full_name']),
@@ -427,17 +676,26 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
             _InfoRow(label: 'Phone', value: widget.detail['emergency_contact_phone']),
           ]),
           const SizedBox(height: 14),
-          _HistorySection(
-            loading: _historyLoading,
-            error: _historyError,
-            history: _history,
-          ),
-          const SizedBox(height: 24),
-          if (pending)
+          _HistorySection(loading: _historyLoading, error: _historyError, history: _history),
+          if (pending) ...[
+            const SizedBox(height: 24),
+            Text('Decision', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              'Confirm the application only after the submitted identity and professional documents have been reviewed.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Theme.of(context).colorScheme.error,
+                      side: BorderSide(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.45)),
+                    ),
                     onPressed: _working ? null : _reject,
                     icon: const Icon(Icons.close_rounded),
                     label: const Text('Reject'),
@@ -455,6 +713,7 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
                 ),
               ],
             ),
+          ],
         ],
       ),
     );
@@ -491,6 +750,62 @@ class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPag
       .join(' ');
 }
 
+class _ReviewHeader extends StatelessWidget {
+  const _ReviewHeader({required this.detail, required this.roleLabel, required this.status});
+
+  final Map<String, dynamic> detail;
+  final String roleLabel;
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final name = detail['full_name'] as String? ?? 'Unnamed applicant';
+    final picture = detail['profile_picture'];
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [colors.primary, colors.primary.withValues(alpha: 0.88)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 31,
+            backgroundColor: Colors.white.withValues(alpha: 0.16),
+            backgroundImage: picture is String ? NetworkImage(picture) : null,
+            child: picture is String ? null : const Icon(Icons.person_outline_rounded, color: Colors.white, size: 29),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(roleLabel, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.82))),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          _StatusPill(status: status, compact: true),
+        ],
+      ),
+    );
+  }
+}
+
 class _HistorySection extends StatelessWidget {
   const _HistorySection({required this.loading, required this.error, required this.history});
 
@@ -500,39 +815,23 @@ class _HistorySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     if (loading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 18),
-        child: Center(child: CircularProgressIndicator()),
-      );
-    }
-    if (error != null) {
-      return _Section(title: 'Verification history', children: [
-        _InfoRow(label: 'Status', value: error),
+      return const _Section(title: 'Verification history', children: [
+        Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Center(child: CircularProgressIndicator())),
       ]);
     }
+    if (error != null) {
+      return _Section(title: 'Verification history', children: [_InfoRow(label: 'Status', value: error)]);
+    }
     if (history.isEmpty) {
-      return _Section(title: 'Verification history', children: const [
+      return const _Section(title: 'Verification history', children: [
         _InfoRow(label: 'History', value: 'No verification decisions recorded yet.'),
       ]);
     }
 
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 15, 16, 12),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Verification history', style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 10),
-          ...history.map((item) => _HistoryEntry(item: item)),
-        ],
-      ),
+    return _Section(
+      title: 'Verification history',
+      children: history.map((item) => _HistoryEntry(item: item)).toList(),
     );
   }
 }
@@ -552,11 +851,20 @@ class _HistoryEntry extends StatelessWidget {
     final reason = item['rejection_reason']?.toString();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.history_rounded, size: 20, color: colors.primary),
+          Container(
+            width: 32,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.history_rounded, size: 17, color: colors.primary),
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -564,7 +872,10 @@ class _HistoryEntry extends StatelessWidget {
               children: [
                 Text('$previous → $next', style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
-                Text('Admin #$actor • $created', style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+                Text(
+                  'Admin #$actor • $created',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+                ),
                 if (reason != null && reason.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text('Reason: $reason', style: Theme.of(context).textTheme.bodySmall),
@@ -578,6 +889,39 @@ class _HistoryEntry extends StatelessWidget {
   }
 }
 
+class _StatusPill extends StatelessWidget {
+  const _StatusPill({required this.status, this.compact = false});
+
+  final String status;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final normalized = status.toLowerCase();
+    final isVerified = normalized == 'verified';
+    final isRejected = normalized == 'rejected';
+    final color = isVerified ? colors.secondary : isRejected ? colors.error : colors.primary;
+    final label = normalized.isEmpty ? 'Pending' : '${normalized[0].toUpperCase()}${normalized.substring(1)}';
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 10, vertical: compact ? 6 : 7),
+      decoration: BoxDecoration(
+        color: compact ? Colors.white.withValues(alpha: 0.15) : color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(999),
+        border: compact ? Border.all(color: Colors.white.withValues(alpha: 0.18)) : null,
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+              color: compact ? Colors.white : color,
+              fontWeight: FontWeight.w800,
+            ),
+      ),
+    );
+  }
+}
+
 class _StatusBanner extends StatelessWidget {
   const _StatusBanner({required this.status});
 
@@ -586,25 +930,43 @@ class _StatusBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isVerified = status == 'verified';
-    final isRejected = status == 'rejected';
+    final normalized = status.toLowerCase();
+    final isVerified = normalized == 'verified';
+    final isRejected = normalized == 'rejected';
+    final color = isVerified ? colors.secondary : isRejected ? colors.error : colors.primary;
     final icon = isVerified
         ? Icons.verified_rounded
         : isRejected
             ? Icons.cancel_outlined
             : Icons.pending_outlined;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.outlineVariant),
+        color: color.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
       ),
       child: Row(
         children: [
-          Icon(icon, color: isVerified ? Colors.green : isRejected ? Colors.red : colors.primary),
+          Container(
+            width: 38,
+            height: 38,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: color.withValues(alpha: 0.10), shape: BoxShape.circle),
+            child: Icon(icon, color: color, size: 21),
+          ),
           const SizedBox(width: 12),
-          Text(status.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.w800, letterSpacing: 0.6)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Current verification status', style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 2),
+                _StatusPill(status: status),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -624,13 +986,13 @@ class _Section extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 8),
       decoration: BoxDecoration(
         color: colors.surface,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -656,7 +1018,10 @@ class _InfoRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 138,
-            child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+            child: Text(
+              label,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            ),
           ),
           Expanded(child: Text(text == null || text.isEmpty ? '—' : text)),
         ],
