@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_orders_page.dart';
+import 'package:project_aegis_mobile/features/prescription/domain/entities/prescription.dart';
+import 'package:project_aegis_mobile/features/prescription/domain/repositories/prescription_repository.dart';
 
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   _FakePharmacistOrdersRepository(this.orders);
@@ -50,6 +52,7 @@ void main() {
       MaterialApp(
         home: PharmacistOrdersPage(
           repository: _FakePharmacistOrdersRepository(orders),
+          prescriptionRepository: _FakePrescriptionRepository(),
         ),
       ),
     );
@@ -71,6 +74,8 @@ void main() {
     expect(find.text('Quantity'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('Required'), findsOneWidget);
+    expect(find.text('Pending review'), findsOneWidget);
+    expect(find.text('prescriptions/1.pdf'), findsOneWidget);
   });
 
   testWidgets('renders empty state', (tester) async {
@@ -120,5 +125,40 @@ class _EmptyPharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async {
     throw Exception('Order not found');
+  }
+}
+
+
+class _FakePrescriptionRepository implements PrescriptionRepository {
+  @override
+  Future<Prescription?> getForOrder(int orderId) async {
+    if (orderId != 1) return null;
+    return Prescription(
+      id: 1,
+      patientId: 10,
+      orderId: orderId,
+      documentReference: 'prescriptions/1.pdf',
+      status: 'pending_review',
+      submittedAt: DateTime.parse('2026-09-22T10:00:00Z'),
+    );
+  }
+
+  @override
+  Future<Prescription> review(
+    int prescriptionId,
+    String status, {
+    String? reviewNotes,
+  }) async {
+    return Prescription(
+      id: prescriptionId,
+      patientId: 10,
+      orderId: 1,
+      documentReference: 'prescriptions/1.pdf',
+      status: status,
+      submittedAt: DateTime.parse('2026-09-22T10:00:00Z'),
+      reviewedAt: DateTime.parse('2026-09-22T10:05:00Z'),
+      reviewedBy: 20,
+      reviewNotes: reviewNotes,
+    );
   }
 }
