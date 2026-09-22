@@ -90,6 +90,36 @@ void main() {
     expect(order.prescriptionRequired, isTrue);
   });
 
+  test('submits a pharmacist order review', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.path, '/orders/7/review');
+          expect(options.data, <String, dynamic>{'status': 'processing'});
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: <String, dynamic>{
+                'id': 7,
+                'medicine_name': 'Amoxicillin',
+                'quantity': 2,
+                'status': 'processing',
+                'prescription_required': false,
+              },
+            ),
+          );
+        },
+      ),
+    );
+
+    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+    final order = await repository.reviewOrder(7, 'processing');
+
+    expect(order.id, 7);
+    expect(order.status, 'processing');
+  });
+
   test('rejects an invalid pharmacist order response', () async {
     final dio = Dio();
     dio.interceptors.add(
