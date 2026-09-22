@@ -116,4 +116,9 @@ class _EmptyPharmacistOrdersRepository implements PharmacistOrdersRepository {
   Future<PharmacistOrder> getOrder(int orderId) async {
     throw Exception('Order not found');
   }
+
+  @override
+  Future<PharmacistOrder> reviewOrder(int orderId, String status) async {
+    throw Exception('Order not found');
+  }
 }
