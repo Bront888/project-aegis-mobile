@@ -4,4 +4,6 @@ abstract class PharmacistOrdersRepository {
   Future<List<PharmacistOrder>> getOrders();
 
   Future<PharmacistOrder> getOrder(int orderId);
+
+  Future<PharmacistOrder> reviewOrder(int orderId, String status);
 }
