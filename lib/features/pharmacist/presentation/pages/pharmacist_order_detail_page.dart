@@ -48,10 +48,13 @@ class _PharmacistOrderDetailPageState
   }
 
   void _syncPrescriptionState(Future<Prescription?> future) {
-    future.then((prescription) {
-      if (!mounted) return;
-      setState(() => _prescriptionApproved = prescription?.status == 'approved');
-    }).catchError((_) {});
+    future.then(
+      (prescription) {
+        if (!mounted) return;
+        setState(() => _prescriptionApproved = prescription?.status == 'approved');
+      },
+      onError: (_) {},
+    );
   }
 
   void _reload() {
