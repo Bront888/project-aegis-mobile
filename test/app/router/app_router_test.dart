@@ -33,6 +33,10 @@ class _FakePatientCareRepository implements PatientCareRepository {
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<List<PharmacistOrder>> getOrders() async => const [];
+
+  @override
+  Future<PharmacistOrder> getOrder(int orderId) async =>
+      throw UnimplementedError('getOrder is not used by router tests');
 }
 
 void main() {
@@ -83,10 +87,6 @@ void main() {
     );
     await tester.pump();
   }
-  @override
-  Future<PharmacistOrder> getOrder(int orderId) async =>
-      orders.firstWhere((order) => order.id == orderId);
-
 
   testWidgets('routes patient to patient destination', (tester) async {
     await pumpRoleHome(tester, UserRole.patient);
