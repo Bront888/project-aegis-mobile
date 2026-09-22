@@ -21,6 +21,11 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
     if (shouldFail) throw Exception('Unable to load order');
     return orders.firstWhere((order) => order.id == orderId);
   }
+
+  @override
+  Future<PharmacistOrder> reviewOrder(int orderId, String status) async {
+    return orders.firstWhere((order) => order.id == orderId);
+  }
 }
 
 void main() {
