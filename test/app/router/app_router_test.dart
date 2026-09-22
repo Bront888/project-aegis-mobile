@@ -37,6 +37,10 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<PharmacistOrder> getOrder(int orderId) async =>
       throw UnimplementedError('getOrder is not used by router tests');
+
+  @override
+  Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
+      throw UnimplementedError('reviewOrder is not used by router tests');
 }
 
 void main() {
