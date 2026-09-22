@@ -4,16 +4,21 @@ import '../../../../core/network/api_client.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../domain/entities/pharmacist_order.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
+import '../../../prescription/data/repositories/prescription_repository_impl.dart';
+import '../../../prescription/domain/entities/prescription.dart';
+import '../../../prescription/domain/repositories/prescription_repository.dart';
 
 class PharmacistOrderDetailPage extends StatefulWidget {
   const PharmacistOrderDetailPage({
     required this.orderId,
     this.repository,
+    this.prescriptionRepository,
     super.key,
   });
 
   final int orderId;
   final PharmacistOrdersRepository? repository;
+  final PrescriptionRepository? prescriptionRepository;
 
   @override
   State<PharmacistOrderDetailPage> createState() =>
@@ -24,15 +29,21 @@ class _PharmacistOrderDetailPageState
     extends State<PharmacistOrderDetailPage> {
   late final PharmacistOrdersRepository _repository =
       widget.repository ?? PharmacistOrdersRepositoryImpl(ApiClient());
+  late final PrescriptionRepository _prescriptionRepository =
+      widget.prescriptionRepository ?? PrescriptionRepositoryImpl(ApiClient());
 
   late Future<PharmacistOrder> _orderFuture =
       _repository.getOrder(widget.orderId);
+  late Future<Prescription?> _prescriptionFuture =
+      _prescriptionRepository.getForOrder(widget.orderId);
 
   bool _reviewing = false;
+  bool _reviewingPrescription = false;
 
   void _reload() {
     setState(() {
       _orderFuture = _repository.getOrder(widget.orderId);
+      _prescriptionFuture = _prescriptionRepository.getForOrder(widget.orderId);
     });
   }
 
@@ -67,6 +78,65 @@ class _PharmacistOrderDetailPageState
         ),
       );
     }
+  }
+
+  Future<void> _reviewPrescription(
+    Prescription prescription,
+    String status, {
+    String? reviewNotes,
+  }) async {
+    setState(() => _reviewingPrescription = true);
+    try {
+      final updated = await _prescriptionRepository.review(
+        prescription.id,
+        status,
+        reviewNotes: reviewNotes,
+      );
+      if (!mounted) return;
+      setState(() {
+        _reviewingPrescription = false;
+        _prescriptionFuture = Future.value(updated);
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(status == 'approved' ? 'Prescription approved.' : 'Prescription rejected.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _reviewingPrescription = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('The prescription could not be updated. Please try again.')),
+      );
+    }
+  }
+
+  Future<void> _rejectPrescription(Prescription prescription) async {
+    final controller = TextEditingController();
+    final notes = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reject prescription'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          maxLines: 3,
+          decoration: const InputDecoration(labelText: 'Reason'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              final value = controller.text.trim();
+              if (value.isEmpty) return;
+              Navigator.of(context).pop(value);
+            },
+            child: const Text('Reject'),
+          ),
+        ],
+      ),
+    );
+    controller.dispose();
+    if (notes == null || !mounted) return;
+    await _reviewPrescription(prescription, 'rejected', reviewNotes: notes);
   }
 
   String _statusLabel(String status) => switch (status) {
@@ -206,32 +276,47 @@ class _PharmacistOrderDetailPageState
                 ),
                 if (order.prescriptionRequired) ...[
                   const SizedBox(height: 16),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: colors.primaryContainer,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          Icons.description_outlined,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'This order requires a prescription. Prescription review is handled separately.',
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              color: colors.onPrimaryContainer,
-                              fontWeight: FontWeight.w600,
+                  FutureBuilder<Prescription?>(
+                    future: _prescriptionFuture,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return const _PrescriptionCardLoading();
+                      }
+                      if (snapshot.hasError) {
+                        return _DetailCard(
+                          children: [
+                            _DetailRow(
+                              label: 'Prescription',
+                              value: 'Could not load',
+                              valueColor: colors.error,
                             ),
-                          ),
-                        ),
-                      ],
-                    ),
+                          ],
+                        );
+                      }
+                      final prescription = snapshot.data;
+                      if (prescription == null) {
+                        return _DetailCard(
+                          children: [
+                            _DetailRow(
+                              label: 'Prescription',
+                              value: 'Not submitted',
+                              valueColor: colors.onSurfaceVariant,
+                            ),
+                          ],
+                        );
+                      }
+                      final pending = prescription.status == 'pending_review';
+                      return _PrescriptionReviewCard(
+                        prescription: prescription,
+                        reviewing: _reviewingPrescription,
+                        onApprove: pending
+                            ? () => _reviewPrescription(prescription, 'approved')
+                            : null,
+                        onReject: pending
+                            ? () => _rejectPrescription(prescription)
+                            : null,
+                      );
+                    },
                   ),
                 ],
                 if (order.status == 'pending') ...[
@@ -397,6 +482,109 @@ class _DetailMessage extends StatelessWidget {
               FilledButton(
                 onPressed: onAction,
                 child: Text(actionLabel!),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class _PrescriptionCardLoading extends StatelessWidget {
+  const _PrescriptionCardLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Card(
+      child: SizedBox(
+        height: 92,
+        child: Center(child: CircularProgressIndicator()),
+      ),
+    );
+  }
+}
+
+class _PrescriptionReviewCard extends StatelessWidget {
+  const _PrescriptionReviewCard({
+    required this.prescription,
+    required this.reviewing,
+    this.onApprove,
+    this.onReject,
+  });
+
+  final Prescription prescription;
+  final bool reviewing;
+  final VoidCallback? onApprove;
+  final VoidCallback? onReject;
+
+  String get _statusLabel => switch (prescription.status) {
+        'pending_review' => 'Pending review',
+        'approved' => 'Approved',
+        'rejected' => 'Rejected',
+        _ => prescription.status.replaceAll('_', ' '),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final pending = prescription.status == 'pending_review';
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.description_outlined, color: colors.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Prescription',
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  _statusLabel,
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: prescription.status == 'rejected' ? colors.error : colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _DetailRow(label: 'Document', value: prescription.documentReference),
+            if (prescription.reviewNotes != null)
+              _DetailRow(label: 'Review note', value: prescription.reviewNotes!),
+            if (pending) ...[
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: reviewing ? null : onReject,
+                      child: const Text('Reject'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: reviewing ? null : onApprove,
+                      child: reviewing
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Text('Approve'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ],
