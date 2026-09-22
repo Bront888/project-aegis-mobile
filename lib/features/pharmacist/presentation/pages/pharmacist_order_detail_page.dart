@@ -39,12 +39,29 @@ class _PharmacistOrderDetailPageState
 
   bool _reviewing = false;
   bool _reviewingPrescription = false;
+  bool _prescriptionApproved = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _syncPrescriptionState(_prescriptionFuture);
+  }
+
+  void _syncPrescriptionState(Future<Prescription?> future) {
+    future.then((prescription) {
+      if (!mounted) return;
+      setState(() => _prescriptionApproved = prescription?.status == 'approved');
+    }).catchError((_) {});
+  }
 
   void _reload() {
+    final prescriptionFuture = _prescriptionRepository.getForOrder(widget.orderId);
     setState(() {
       _orderFuture = _repository.getOrder(widget.orderId);
-      _prescriptionFuture = _prescriptionRepository.getForOrder(widget.orderId);
+      _prescriptionFuture = prescriptionFuture;
+      _prescriptionApproved = false;
     });
+    _syncPrescriptionState(prescriptionFuture);
   }
 
   Future<void> _reviewOrder(String status) async {
@@ -96,6 +113,7 @@ class _PharmacistOrderDetailPageState
       setState(() {
         _reviewingPrescription = false;
         _prescriptionFuture = Future.value(updated);
+        _prescriptionApproved = updated.status == 'approved';
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(status == 'approved' ? 'Prescription approved.' : 'Prescription rejected.')),
@@ -349,7 +367,7 @@ class _PharmacistOrderDetailPageState
                       const SizedBox(width: 12),
                       Expanded(
                         child: FilledButton(
-                          onPressed: _reviewing || order.prescriptionRequired
+                          onPressed: _reviewing || (order.prescriptionRequired && !_prescriptionApproved)
                               ? null
                               : () => _reviewOrder('processing'),
                           child: const Text('Process order'),
