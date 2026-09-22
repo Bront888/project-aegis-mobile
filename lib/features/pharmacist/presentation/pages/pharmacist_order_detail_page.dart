@@ -28,10 +28,45 @@ class _PharmacistOrderDetailPageState
   late Future<PharmacistOrder> _orderFuture =
       _repository.getOrder(widget.orderId);
 
+  bool _reviewing = false;
+
   void _reload() {
     setState(() {
       _orderFuture = _repository.getOrder(widget.orderId);
     });
+  }
+
+  Future<void> _reviewOrder(String status) async {
+    setState(() => _reviewing = true);
+
+    try {
+      final updatedOrder = await _repository.reviewOrder(widget.orderId, status);
+      if (!mounted) return;
+
+      setState(() {
+        _reviewing = false;
+        _orderFuture = Future.value(updatedOrder);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            status == 'processing'
+                ? 'Order moved to processing.'
+                : 'Order rejected.',
+          ),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() => _reviewing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The order could not be updated. Please try again.'),
+        ),
+      );
+    }
   }
 
   String _statusLabel(String status) => switch (status) {
@@ -198,6 +233,54 @@ class _PharmacistOrderDetailPageState
                       ],
                     ),
                   ),
+                ],
+                if (order.status == 'pending') ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    'Review order',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _reviewing
+                              ? null
+                              : () => _reviewOrder('rejected'),
+                          child: _reviewing
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text('Reject'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: FilledButton(
+                          onPressed: _reviewing || order.prescriptionRequired
+                              ? null
+                              : () => _reviewOrder('processing'),
+                          child: const Text('Process order'),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (order.prescriptionRequired) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      'Processing remains locked until an approved prescription is available.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ],
               ],
             ),
