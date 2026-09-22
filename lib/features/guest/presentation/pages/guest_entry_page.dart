@@ -7,19 +7,26 @@ import '../../../auth/presentation/pages/signup_page.dart';
 import 'guest_home_page.dart';
 
 class GuestEntryPage extends StatelessWidget {
-  const GuestEntryPage({super.key});
+  const GuestEntryPage({super.key, this.onAuthenticated});
+
+  final VoidCallback? onAuthenticated;
 
   void _openPatientSignup(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => const SignupPage(role: UserRole.patient),
+        builder: (_) => SignupPage(
+          role: UserRole.patient,
+          onAuthenticated: onAuthenticated,
+        ),
       ),
     );
   }
 
   void _openSignIn(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const LoginRolePage()),
+      MaterialPageRoute<void>(
+        builder: (_) => LoginRolePage(onAuthenticated: onAuthenticated),
+      ),
     );
   }
 

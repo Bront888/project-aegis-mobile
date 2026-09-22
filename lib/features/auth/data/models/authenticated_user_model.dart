@@ -9,9 +9,13 @@ class AuthenticatedUserModel extends AuthenticatedUser {
     required super.role,
     required super.accessToken,
     required super.tokenType,
+    super.dateOfBirth,
+    super.residentialAddress,
+    super.profilePicture,
   });
 
   factory AuthenticatedUserModel.fromJson(Map<String, dynamic> json) {
+    final dateOfBirth = json['date_of_birth'] as String?;
     return AuthenticatedUserModel(
       id: json['id'] as int,
       fullName: json['full_name'] as String,
@@ -22,6 +26,10 @@ class AuthenticatedUserModel extends AuthenticatedUser {
       ),
       accessToken: json['access_token'] as String,
       tokenType: json['token_type'] as String,
+      dateOfBirth:
+          dateOfBirth == null ? null : DateTime.tryParse(dateOfBirth),
+      residentialAddress: json['residential_address'] as String?,
+      profilePicture: json['profile_picture'] as String?,
     );
   }
 }

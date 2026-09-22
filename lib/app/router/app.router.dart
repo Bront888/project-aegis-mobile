@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/domain/entities/authenticated_user.dart';
-import 'role_destination.dart';
-import 'role_home_page.dart';
+import '../../features/patient/domain/repositories/patient_care_repository.dart';
+import '../../features/patient/domain/repositories/patient_orders_repository.dart';
+import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import '../presentation/pages/authenticated_shell.dart';
 import 'role_route_guard.dart';
 
 class AppRouter {
@@ -11,45 +13,26 @@ class AppRouter {
   static Widget authenticatedHome({
     required AuthenticatedUser user,
     required VoidCallback onLogout,
+    PatientOrdersRepository? patientOrdersRepository,
+    PatientCareRepository? patientCareRepository,
+    PharmacistOrdersRepository? pharmacistOrdersRepository,
+    Widget? adminVerificationPage,
   }) {
-    final route = RoleDestination.forRole(user.role);
-
-    return switch (user.role) {
-      UserRole.patient => RoleHomePage(
-          user: user,
-          onLogout: onLogout,
-          title: 'Patient Home',
-          route: route,
-        ),
-      UserRole.pharmacist => RoleHomePage(
-          user: user,
-          onLogout: onLogout,
-          title: 'Pharmacist Home',
-          route: route,
-        ),
-      UserRole.courier => RoleHomePage(
-          user: user,
-          onLogout: onLogout,
-          title: 'Courier Home',
-          route: route,
-        ),
-      UserRole.admin => RoleHomePage(
-          user: user,
-          onLogout: onLogout,
-          title: 'Admin Console',
-          route: route,
-        ),
-    };
+    return AuthenticatedShell(
+      user: user,
+      onLogout: onLogout,
+      patientOrdersRepository: patientOrdersRepository,
+      patientCareRepository: patientCareRepository,
+      pharmacistOrdersRepository: pharmacistOrdersRepository,
+      adminVerificationPage: adminVerificationPage,
+    );
   }
 
   static String authorizedRoute(UserRole role) {
     return RoleRouteGuard.authorizedRoute(role);
   }
 
-  static bool canAccessRoute({
-    required UserRole role,
-    required String route,
-  }) {
+  static bool canAccessRoute({required UserRole role, required String route}) {
     return RoleRouteGuard.canAccess(role: role, route: route);
   }
 

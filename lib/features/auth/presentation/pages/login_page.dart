@@ -40,52 +40,36 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  String get _roleLabel {
-    switch (widget.role) {
-      case UserRole.patient:
-        return 'Patient';
-      case UserRole.pharmacist:
-        return 'Pharmacist';
-      case UserRole.courier:
-        return 'Courier';
-      case UserRole.admin:
-        return 'Admin';
-    }
-  }
+  String get _roleLabel => switch (widget.role) {
+        UserRole.patient => 'Patient',
+        UserRole.pharmacist => 'Pharmacist',
+        UserRole.courier => 'Courier',
+        UserRole.admin => 'Admin',
+      };
 
-  IconData get _roleIcon {
-    switch (widget.role) {
-      case UserRole.patient:
-        return Icons.person_outline;
-      case UserRole.pharmacist:
-        return Icons.local_pharmacy_outlined;
-      case UserRole.courier:
-        return Icons.delivery_dining_outlined;
-      case UserRole.admin:
-        return Icons.admin_panel_settings_outlined;
-    }
-  }
+  IconData get _roleIcon => switch (widget.role) {
+        UserRole.patient => Icons.person_outline,
+        UserRole.pharmacist => Icons.local_pharmacy_outlined,
+        UserRole.courier => Icons.delivery_dining_outlined,
+        UserRole.admin => Icons.admin_panel_settings_outlined,
+      };
 
   Future<void> _submit() async {
     if (_isLoading || !_formKey.currentState!.validate()) return;
-
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
-
     try {
       final user = await _authRepository.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
         role: widget.role.name,
       );
-
       if (!mounted) return;
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Welcome, ${user.fullName}.')),
       );
-
       widget.onAuthenticated?.call();
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } on DioException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -104,9 +88,12 @@ class _LoginPageState extends State<LoginPage> {
   String _apiErrorMessage(DioException error) {
     final statusCode = error.response?.statusCode;
     final data = error.response?.data;
-
-    if (statusCode == 401) return 'Incorrect email, password, or account role.';
-    if (statusCode == 403) return 'This account is not currently eligible to sign in.';
+    if (statusCode == 401) {
+      return 'Incorrect email or password.';
+    }
+    if (statusCode == 403) {
+      return 'This account is not currently eligible to sign in.';
+    }
     if (statusCode != null && statusCode >= 500) {
       return 'The service is temporarily unavailable. Please try again.';
     }
@@ -120,6 +107,17 @@ class _LoginPageState extends State<LoginPage> {
       return 'Unable to reach OSBRONT. Check your connection and try again.';
     }
     return 'Unable to sign in. Please try again.';
+  }
+
+  void _openSignup() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SignupPage(
+          role: widget.role,
+          onAuthenticated: widget.onAuthenticated,
+        ),
+      ),
+    );
   }
 
   @override
@@ -154,7 +152,11 @@ class _LoginPageState extends State<LoginPage> {
                           color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(_roleIcon, size: 27, color: AppTheme.osbrontBlue),
+                        child: Icon(
+                          _roleIcon,
+                          size: 27,
+                          color: AppTheme.osbrontBlue,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -186,8 +188,12 @@ class _LoginPageState extends State<LoginPage> {
                         prefixIcon: Icon(Icons.email_outlined),
                       ),
                       validator: (value) {
-                        if (value == null || value.trim().isEmpty) return 'Enter your email address';
-                        if (!value.contains('@')) return 'Enter a valid email address';
+                        if (value == null || value.trim().isEmpty) {
+                          return 'Enter your email address';
+                        }
+                        if (!value.contains('@')) {
+                          return 'Enter a valid email address';
+                        }
                         return null;
                       },
                     ),
@@ -201,20 +207,32 @@ class _LoginPageState extends State<LoginPage> {
                         labelText: 'Password',
                         prefixIcon: const Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
-                          onPressed: _isLoading ? null : () => setState(() => _obscurePassword = !_obscurePassword),
-                          icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
+                          onPressed: _isLoading
+                              ? null
+                              : () => setState(
+                                    () => _obscurePassword = !_obscurePassword,
+                                  ),
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_outlined
+                                : Icons.visibility_off_outlined,
+                          ),
                         ),
                       ),
-                      validator: (value) {
-                        if (value == null || value.isEmpty) return 'Enter your password';
-                        return null;
-                      },
+                      validator: (value) =>
+                          value == null || value.isEmpty
+                              ? 'Enter your password'
+                              : null,
                     ),
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,
                       child: _isLoading
-                          ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2))
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
                           : const Text('Sign in'),
                     ),
                     if (widget.role != UserRole.admin) ...[
@@ -230,15 +248,7 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           TextButton(
-                            onPressed: _isLoading
-                                ? null
-                                : () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute<void>(
-                                        builder: (_) => SignupPage(role: widget.role),
-                                      ),
-                                    );
-                                  },
+                            onPressed: _isLoading ? null : _openSignup,
                             child: Text(
                               widget.role == UserRole.patient
                                   ? 'Create account'

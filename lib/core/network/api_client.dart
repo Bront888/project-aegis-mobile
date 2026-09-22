@@ -1,7 +1,10 @@
 import 'package:dio/dio.dart';
 
+import '../storage/secure_storage.dart';
+import 'auth_interceptor.dart';
+
 class ApiClient {
-  ApiClient({Dio? client})
+  ApiClient({Dio? client, SecureStorage? secureStorage})
       : dio = client ??
             Dio(
               BaseOptions(
@@ -13,7 +16,13 @@ class ApiClient {
                   'Content-Type': 'application/json',
                 },
               ),
-            );
+            ) {
+    if (client == null) {
+      dio.interceptors.add(
+        AuthInterceptor(secureStorage ?? SecureStorage()),
+      );
+    }
+  }
 
   final Dio dio;
 

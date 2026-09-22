@@ -1,7 +1,47 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/app/presentation/pages/authenticated_section_page.dart';
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
+import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_care_repository.dart';
+import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
+import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+
+class _FakePatientOrdersRepository implements PatientOrdersRepository {
+  @override
+  Future<List<PatientOrder>> getMyOrders() async => const [];
+
+  @override
+  Future<PatientOrder> getOrder(int orderId) async => const PatientOrder(
+        id: 1,
+        medicineName: 'Test medicine',
+        quantity: 1,
+        status: 'pending',
+      );
+}
+
+class _FakePatientCareRepository implements PatientCareRepository {
+  @override
+  Future<List<PatientCareUpdate>> getUpdates() async => const [];
+}
+
+class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
+  @override
+  Future<List<PharmacistOrder>> getOrders() async => const [];
+
+  @override
+  Future<PharmacistOrder> getOrder(int orderId) async =>
+      throw UnimplementedError('getOrder is not used by router tests');
+
+  @override
+  Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
+      throw UnimplementedError('reviewOrder is not used by router tests');
+}
 
 void main() {
   const baseUser = AuthenticatedUser(
@@ -30,6 +70,22 @@ void main() {
         home: AppRouter.authenticatedHome(
           user: user,
           onLogout: () {},
+          patientOrdersRepository: role == UserRole.patient
+              ? _FakePatientOrdersRepository()
+              : null,
+          patientCareRepository: role == UserRole.patient
+              ? _FakePatientCareRepository()
+              : null,
+          pharmacistOrdersRepository: role == UserRole.pharmacist
+              ? _FakePharmacistOrdersRepository()
+              : null,
+          adminVerificationPage: role == UserRole.admin
+              ? const AuthenticatedSectionPage(
+                  title: 'Professional Verification',
+                  subtitle: 'Test placeholder',
+                  icon: Icons.verified_user_outlined,
+                )
+              : null,
         ),
       ),
     );
@@ -39,29 +95,34 @@ void main() {
   testWidgets('routes patient to patient destination', (tester) async {
     await pumpRoleHome(tester, UserRole.patient);
 
-    expect(find.text('Patient Home'), findsOneWidget);
-    expect(find.text('/patient'), findsOneWidget);
+    expect(find.byType(PatientHomePage), findsOneWidget);
+    expect(find.text('OSBRONT'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
   });
 
-  testWidgets('routes pharmacist to pharmacist destination', (tester) async {
+  testWidgets('routes pharmacist to pharmacist dashboard', (tester) async {
     await pumpRoleHome(tester, UserRole.pharmacist);
 
-    expect(find.text('Pharmacist Home'), findsOneWidget);
-    expect(find.text('/pharmacist'), findsOneWidget);
+    expect(find.byType(PharmacistHomePage), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(find.text('Pharmacist workspace'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
   });
 
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
 
-    expect(find.text('Courier Home'), findsOneWidget);
-    expect(find.text('/courier'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(find.text('Courier'), findsOneWidget);
+    expect(find.text('My deliveries'), findsOneWidget);
   });
 
   testWidgets('routes admin to admin console', (tester) async {
     await pumpRoleHome(tester, UserRole.admin);
 
-    expect(find.text('Admin Console'), findsOneWidget);
-    expect(find.text('/admin'), findsOneWidget);
+    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(find.text('Admin'), findsOneWidget);
+    expect(find.text('Manage users'), findsOneWidget);
   });
 
   test('allows a role to access only its authorized route', () {

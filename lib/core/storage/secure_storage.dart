@@ -15,6 +15,7 @@ class SecureStorage {
   static const _emailKey = 'auth.email';
   static const _phoneNumberKey = 'auth.phone_number';
   static const _roleKey = 'auth.role';
+  static const _profilePictureKey = 'auth.profile_picture';
 
   Future<void> saveSession({
     required int userId,
@@ -24,8 +25,9 @@ class SecureStorage {
     required String role,
     required String accessToken,
     required String tokenType,
+    String? profilePicture,
   }) async {
-    await Future.wait([
+    final writes = <Future<void>>[
       _storage.write(key: _accessTokenKey, value: accessToken),
       _storage.write(key: _tokenTypeKey, value: tokenType),
       _storage.write(key: _userIdKey, value: userId.toString()),
@@ -33,7 +35,13 @@ class SecureStorage {
       _storage.write(key: _emailKey, value: email),
       _storage.write(key: _phoneNumberKey, value: phoneNumber),
       _storage.write(key: _roleKey, value: role),
-    ]);
+    ];
+    if (profilePicture != null) {
+      writes.add(
+        _storage.write(key: _profilePictureKey, value: profilePicture),
+      );
+    }
+    await Future.wait(writes);
   }
 
   Future<AuthenticatedUser?> readSession() async {
@@ -45,6 +53,7 @@ class SecureStorage {
       _storage.read(key: _emailKey),
       _storage.read(key: _phoneNumberKey),
       _storage.read(key: _roleKey),
+      _storage.read(key: _profilePictureKey),
     ]);
 
     final accessToken = values[0];
@@ -54,6 +63,7 @@ class SecureStorage {
     final email = values[4];
     final phoneNumber = values[5];
     final role = values[6];
+    final profilePicture = values[7];
 
     if ([
       accessToken,
@@ -73,7 +83,8 @@ class SecureStorage {
       return null;
     }
 
-    final parsedRole = UserRole.values.where((item) => item.name == role).firstOrNull;
+    final parsedRole =
+        UserRole.values.where((item) => item.name == role).firstOrNull;
     if (parsedRole == null) {
       await clearSession();
       return null;
@@ -87,6 +98,7 @@ class SecureStorage {
       role: parsedRole,
       accessToken: accessToken!,
       tokenType: tokenType!,
+      profilePicture: profilePicture,
     );
   }
 
