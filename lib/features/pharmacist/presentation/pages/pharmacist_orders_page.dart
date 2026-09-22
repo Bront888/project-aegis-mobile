@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../domain/entities/pharmacist_order.dart';
+import 'pharmacist_order_detail_page.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
 
 class PharmacistOrdersPage extends StatefulWidget {
@@ -107,7 +108,19 @@ class _PharmacistOrdersPageState extends State<PharmacistOrdersPage> {
                   clipBehavior: Clip.antiAlias,
                   child: Padding(
                     padding: const EdgeInsets.all(18),
-                    child: Row(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PharmacistOrderDetailPage(
+                              orderId: order.id,
+                              repository: _repository,
+                            ),
+                          ),
+                        );
+                      },
+                      child: Row(
                       children: [
                         CircleAvatar(
                           backgroundColor: colors.primaryContainer,
@@ -165,6 +178,7 @@ class _PharmacistOrdersPageState extends State<PharmacistOrdersPage> {
                           ),
                         ),
                       ],
+                      ),
                     ),
                   ),
                 );
