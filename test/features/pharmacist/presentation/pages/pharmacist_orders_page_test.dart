@@ -15,6 +15,12 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
     if (shouldFail) throw Exception('Unable to load orders');
     return orders;
   }
+
+  @override
+  Future<PharmacistOrder> getOrder(int orderId) async {
+    if (shouldFail) throw Exception('Unable to load order');
+    return orders.firstWhere((order) => order.id == orderId);
+  }
 }
 
 void main() {
@@ -51,6 +57,15 @@ void main() {
     expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Processing'), findsOneWidget);
     expect(find.text('Prescription'), findsOneWidget);
+
+    await tester.tap(find.text('Amoxicillin'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order details'), findsOneWidget);
+    expect(find.text('Order information'), findsOneWidget);
+    expect(find.text('Quantity'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('Required'), findsOneWidget);
   });
 
   testWidgets('renders empty state', (tester) async {
@@ -91,4 +106,9 @@ class _EmptyPharmacistOrdersRepository implements PharmacistOrdersRepository {
 
   @override
   Future<List<PharmacistOrder>> getOrders() async => const [];
+
+  @override
+  Future<PharmacistOrder> getOrder(int orderId) async {
+    throw Exception('Order not found');
+  }
 }
