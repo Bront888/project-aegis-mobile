@@ -3,13 +3,19 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../domain/entities/pharmacist_order.dart';
+import '../../../prescription/domain/repositories/prescription_repository.dart';
 import 'pharmacist_order_detail_page.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
 
 class PharmacistOrdersPage extends StatefulWidget {
-  const PharmacistOrdersPage({this.repository, super.key});
+  const PharmacistOrdersPage({
+    this.repository,
+    this.prescriptionRepository,
+    super.key,
+  });
 
   final PharmacistOrdersRepository? repository;
+  final PrescriptionRepository? prescriptionRepository;
 
   @override
   State<PharmacistOrdersPage> createState() => _PharmacistOrdersPageState();
@@ -116,6 +122,7 @@ class _PharmacistOrdersPageState extends State<PharmacistOrdersPage> {
                             builder: (_) => PharmacistOrderDetailPage(
                               orderId: order.id,
                               repository: _repository,
+                              prescriptionRepository: widget.prescriptionRepository,
                             ),
                           ),
                         );
