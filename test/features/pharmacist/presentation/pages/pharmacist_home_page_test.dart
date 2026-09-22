@@ -25,6 +25,10 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   Future<PharmacistOrder> getOrder(int orderId) async =>
       orders.firstWhere((order) => order.id == orderId);
 
+  @override
+  Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
+      orders.firstWhere((order) => order.id == orderId);
+
 }
 
 void main() {
