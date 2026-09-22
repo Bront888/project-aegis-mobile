@@ -133,7 +133,7 @@ class _PharmacistOrderDetailPageState
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Order #\${order.id}',
+                        'Order #${order.id}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colors.onPrimary.withValues(alpha: 0.82),
                         ),
@@ -154,7 +154,7 @@ class _PharmacistOrderDetailPageState
                     _DetailRow(label: 'Medicine', value: order.medicineName),
                     _DetailRow(
                       label: 'Quantity',
-                      value: '\${order.quantity}',
+                      value: '${order.quantity}',
                     ),
                     _DetailRow(
                       label: 'Status',
