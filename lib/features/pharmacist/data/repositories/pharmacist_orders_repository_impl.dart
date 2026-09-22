@@ -25,4 +25,16 @@ class PharmacistOrdersRepositoryImpl implements PharmacistOrdersRepository {
         )
         .toList(growable: false);
   }
+
+  @override
+  Future<PharmacistOrder> getOrder(int orderId) async {
+    final response = await _apiClient.dio.get('/orders/$orderId');
+    final data = response.data;
+
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Invalid pharmacist order response');
+    }
+
+    return PharmacistOrderModel.fromJson(data);
+  }
 }
