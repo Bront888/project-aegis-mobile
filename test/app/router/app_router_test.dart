@@ -83,6 +83,10 @@ void main() {
     );
     await tester.pump();
   }
+  @override
+  Future<PharmacistOrder> getOrder(int orderId) async =>
+      orders.firstWhere((order) => order.id == orderId);
+
 
   testWidgets('routes patient to patient destination', (tester) async {
     await pumpRoleHome(tester, UserRole.patient);
