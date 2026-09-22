@@ -58,4 +58,56 @@ void main() {
 
     expect(repository.getOrders(), throwsA(isA<FormatException>()));
   });
+  test('retrieves a pharmacist order by id', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          expect(options.path, '/orders/7');
+          handler.resolve(
+            Response<Map<String, dynamic>>(
+              requestOptions: options,
+              data: <String, dynamic>{
+                'id': 7,
+                'medicine_name': 'Amoxicillin',
+                'quantity': 2,
+                'status': 'processing',
+                'prescription_required': true,
+              },
+            ),
+          );
+        },
+      ),
+    );
+
+    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+    final order = await repository.getOrder(7);
+
+    expect(order.id, 7);
+    expect(order.medicineName, 'Amoxicillin');
+    expect(order.quantity, 2);
+    expect(order.status, 'processing');
+    expect(order.prescriptionRequired, isTrue);
+  });
+
+  test('rejects an invalid pharmacist order response', () async {
+    final dio = Dio();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.resolve(
+            Response<List<dynamic>>(
+              requestOptions: options,
+              data: <dynamic>[],
+            ),
+          );
+        },
+      ),
+    );
+
+    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+
+    expect(repository.getOrder(7), throwsA(isA<FormatException>()));
+  });
+
 }
