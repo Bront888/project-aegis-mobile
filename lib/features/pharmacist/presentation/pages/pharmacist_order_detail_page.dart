@@ -67,6 +67,33 @@ class _PharmacistOrderDetailPageState
     _syncPrescriptionState(prescriptionFuture);
   }
 
+  Future<void> _markReady() async {
+    setState(() => _reviewing = true);
+
+    try {
+      final updatedOrder = await _repository.markReady(widget.orderId);
+      if (!mounted) return;
+
+      setState(() {
+        _reviewing = false;
+        _orderFuture = Future.value(updatedOrder);
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Order is ready for delivery.')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+
+      setState(() => _reviewing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('The order could not be marked ready. Please try again.'),
+        ),
+      );
+    }
+  }
+
   Future<void> _reviewOrder(String status) async {
     setState(() => _reviewing = true);
 
@@ -338,6 +365,39 @@ class _PharmacistOrderDetailPageState
                             : null,
                       );
                     },
+                  ),
+                ],
+                if (order.status == 'processing') ...[
+                  const SizedBox(height: 24),
+                  Text(
+                    'Preparation',
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _reviewing ? null : _markReady,
+                      icon: _reviewing
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : const Icon(Icons.inventory_2_outlined),
+                      label: Text(
+                        _reviewing ? 'Updating order…' : 'Mark ready for delivery',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Use this when the medicine has been prepared and is ready for courier pickup.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 ],
                 if (order.status == 'pending') ...[
