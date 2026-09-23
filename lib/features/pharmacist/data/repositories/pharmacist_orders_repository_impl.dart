@@ -42,6 +42,18 @@ class PharmacistOrdersRepositoryImpl implements PharmacistOrdersRepository {
   }
 
   @override
+  Future<PharmacistOrder> markReady(int orderId) async {
+    final response = await _apiClient.dio.post('/orders/$orderId/ready');
+    final data = response.data;
+
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Invalid pharmacist ready-order response');
+    }
+
+    return PharmacistOrderModel.fromJson(data);
+  }
+
+  @override
   Future<PharmacistOrder> getOrder(int orderId) async {
     final response = await _apiClient.dio.get('/orders/$orderId');
     final data = response.data;
