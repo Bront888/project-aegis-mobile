@@ -140,4 +140,35 @@ void main() {
     expect(repository.getOrder(7), throwsA(isA<FormatException>()));
   });
 
+
+  test('marks order ready for delivery', () async {
+    final dio = Dio(BaseOptions());
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          options.path = '/orders/7/ready';
+          options.method = 'POST';
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: <String, dynamic>{
+                'id': 7,
+                'medicine_name': 'Paracetamol',
+                'quantity': 2,
+                'status': 'ready_for_delivery',
+                'prescription_required': false,
+              },
+            ),
+          );
+        },
+      ),
+    );
+
+    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+    final order = await repository.markReady(7);
+
+    expect(order.id, 7);
+    expect(order.status, 'ready_for_delivery');
+  });
+
 }
