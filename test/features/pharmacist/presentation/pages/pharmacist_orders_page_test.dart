@@ -83,6 +83,28 @@ void main() {
     expect(find.text('prescriptions/1.pdf'), findsOneWidget);
   });
 
+  testWidgets('shows ready-for-delivery action for processing orders', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PharmacistOrdersPage(
+          repository: _FakePharmacistOrdersRepository(orders),
+          prescriptionRepository: _FakePrescriptionRepository(),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paracetamol'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mark ready for delivery'), findsOneWidget);
+
+    await tester.tap(find.text('Mark ready for delivery'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Order is ready for delivery.'), findsOneWidget);
+  });
+
   testWidgets('renders empty state', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
@@ -129,6 +151,11 @@ class _EmptyPharmacistOrdersRepository implements PharmacistOrdersRepository {
 
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async {
+    throw Exception('Order not found');
+  }
+
+  @override
+  Future<PharmacistOrder> markReady(int orderId) async {
     throw Exception('Order not found');
   }
 }
