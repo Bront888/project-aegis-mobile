@@ -21,17 +21,18 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
     }
     return orders;
   }
+
   @override
   Future<PharmacistOrder> getOrder(int orderId) async =>
-  Future<PharmacistOrder> markReady(int orderId) async =>
-      throw UnimplementedError('markReady is not used by this test');
-
       orders.firstWhere((order) => order.id == orderId);
 
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
       orders.firstWhere((order) => order.id == orderId);
 
+  @override
+  Future<PharmacistOrder> markReady(int orderId) async =>
+      orders.firstWhere((order) => order.id == orderId);
 }
 
 void main() {
