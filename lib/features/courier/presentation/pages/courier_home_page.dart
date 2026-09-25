@@ -77,6 +77,13 @@ class _CourierHomePageState extends State<CourierHomePage> {
                     final deliveries = snapshot.data ?? const <CourierDelivery>[];
                     final available = deliveries.where((d) => d.status == 'ready_for_delivery').length;
                     final active = deliveries.where((d) => d.status == 'out_for_delivery').length;
+                    final readyDeliveries = deliveries
+                        .where((d) => d.status == 'ready_for_delivery')
+                        .toList(growable: false);
+                    final activeDeliveries = deliveries
+                        .where((d) => d.status == 'out_for_delivery')
+                        .toList(growable: false);
+
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -87,6 +94,23 @@ class _CourierHomePageState extends State<CourierHomePage> {
                         ]),
                         const SizedBox(height: 28),
                         Text('Delivery queue', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 12),
+                        if (activeDeliveries.isNotEmpty)
+                          _DeliveryPreview(delivery: activeDeliveries.first)
+                        else if (readyDeliveries.isNotEmpty)
+                          _DeliveryPreview(delivery: readyDeliveries.first)
+                        else
+                          const _CourierMessage(
+                            title: 'No active delivery',
+                            message: 'Your next ready-for-pickup order will appear here.',
+                          ),
+                        const SizedBox(height: 28),
+                        Text(
+                          'Delivery queue',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         if (deliveries.isEmpty)
                           const _CourierMessage(title: 'No deliveries yet', message: 'Ready-for-delivery orders will appear here.')
@@ -102,6 +126,46 @@ class _CourierHomePageState extends State<CourierHomePage> {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CourierActionCard extends StatelessWidget {
+  const _CourierActionCard({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Material(
+      color: colors.surface,
+      elevation: 2,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: SizedBox(
+          height: 92,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: colors.primary, size: 26),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
         ),
       ),
     );
