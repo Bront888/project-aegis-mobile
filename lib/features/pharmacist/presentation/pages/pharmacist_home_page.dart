@@ -8,6 +8,7 @@ import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../domain/entities/pharmacist_order.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
+import 'pharmacist_orders_page.dart';
 
 class PharmacistHomePage extends StatefulWidget {
   const PharmacistHomePage({
