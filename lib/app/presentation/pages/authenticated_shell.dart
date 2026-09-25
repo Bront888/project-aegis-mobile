@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../features/admin/presentation/pages/admin_verification_page.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
 import '../../../features/courier/domain/repositories/courier_deliveries_repository.dart';
+import '../../../features/courier/presentation/pages/courier_deliveries_page.dart';
 import '../../../features/courier/presentation/pages/courier_home_page.dart';
 import '../../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../../features/patient/domain/repositories/patient_orders_repository.dart';
