@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../features/auth/domain/entities/authenticated_user.dart';
+import '../../features/courier/domain/repositories/courier_deliveries_repository.dart';
 import '../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../features/patient/domain/repositories/patient_orders_repository.dart';
 import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
@@ -16,6 +17,7 @@ class AppRouter {
     PatientOrdersRepository? patientOrdersRepository,
     PatientCareRepository? patientCareRepository,
     PharmacistOrdersRepository? pharmacistOrdersRepository,
+    CourierDeliveriesRepository? courierDeliveriesRepository,
     Widget? adminVerificationPage,
   }) {
     return AuthenticatedShell(
@@ -24,6 +26,7 @@ class AppRouter {
       patientOrdersRepository: patientOrdersRepository,
       patientCareRepository: patientCareRepository,
       pharmacistOrdersRepository: pharmacistOrdersRepository,
+      courierDeliveriesRepository: courierDeliveriesRepository,
       adminVerificationPage: adminVerificationPage,
     );
   }
