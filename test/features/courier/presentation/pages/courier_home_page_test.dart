@@ -37,6 +37,12 @@ void main() {
     expect(find.text('Courier workspace'), findsOneWidget);
     expect(find.text('Available'), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+    expect(find.text('Deliveries'), findsOneWidget);
+    expect(find.text('Scan package'), findsOneWidget);
+    expect(find.text('Earnings'), findsOneWidget);
+    expect(find.text('Support'), findsOneWidget);
+    expect(find.text('Current delivery'), findsOneWidget);
     expect(find.text('Delivery queue'), findsOneWidget);
     expect(find.text('Amoxicillin'), findsOneWidget);
     expect(find.text('Paracetamol'), findsOneWidget);
