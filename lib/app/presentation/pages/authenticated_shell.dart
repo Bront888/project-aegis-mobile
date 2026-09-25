@@ -99,11 +99,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               userName: widget.user.fullName,
               repository: widget.courierDeliveriesRepository,
             ),
-            const AuthenticatedSectionPage(
-              title: 'Deliveries',
-              subtitle: 'Your assigned deliveries will appear here.',
-              icon: Icons.local_shipping_outlined,
-            ),
+            CourierDeliveriesPage(repository: widget.courierDeliveriesRepository),
             const AuthenticatedSectionPage(
               title: 'Earnings',
               subtitle: 'Your courier earnings will appear here.',
