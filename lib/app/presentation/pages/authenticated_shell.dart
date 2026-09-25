@@ -25,6 +25,7 @@ class AuthenticatedShell extends StatefulWidget {
     this.patientOrdersRepository,
     this.patientCareRepository,
     this.pharmacistOrdersRepository,
+    this.courierDeliveriesRepository,
     this.adminVerificationPage,
     super.key,
   });
