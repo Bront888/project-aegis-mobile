@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../features/admin/presentation/pages/admin_verification_page.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
+import '../../../features/courier/domain/repositories/courier_deliveries_repository.dart';
+import '../../../features/courier/presentation/pages/courier_home_page.dart';
 import '../../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../../features/patient/domain/repositories/patient_orders_repository.dart';
 import '../../../features/patient/presentation/pages/patient_care_page.dart';
@@ -32,6 +34,7 @@ class AuthenticatedShell extends StatefulWidget {
   final PatientOrdersRepository? patientOrdersRepository;
   final PatientCareRepository? patientCareRepository;
   final PharmacistOrdersRepository? pharmacistOrdersRepository;
+  final CourierDeliveriesRepository? courierDeliveriesRepository;
   final Widget? adminVerificationPage;
 
   @override
@@ -90,11 +93,9 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.courier => [
-            RoleHomePage(
-              user: widget.user,
-              onLogout: widget.onLogout,
-              title: 'Courier Home',
-              route: '/courier',
+            CourierHomePage(
+              userName: widget.user.fullName,
+              repository: widget.courierDeliveriesRepository,
             ),
             const AuthenticatedSectionPage(
               title: 'Deliveries',
