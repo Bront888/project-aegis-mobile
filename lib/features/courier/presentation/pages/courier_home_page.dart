@@ -101,38 +101,33 @@ class _CourierHomePageState extends State<CourierHomePage> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Row(
+                        GridView.count(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          childAspectRatio: 1.7,
                           children: [
-                            Expanded(
-                              child: _CourierActionCard(
-                                icon: Icons.local_shipping_outlined,
-                                label: 'Deliveries',
-                                onTap: widget.onOpenDeliveries ?? () {},
-                              ),
+                            _CourierActionCard(
+                              icon: Icons.local_shipping_outlined,
+                              label: 'Deliveries',
+                              onTap: widget.onOpenDeliveries ?? () {},
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _CourierActionCard(
-                                icon: Icons.qr_code_scanner_rounded,
-                                label: 'Scan package',
-                                onTap: () {},
-                              ),
+                            _CourierActionCard(
+                              icon: Icons.qr_code_scanner_rounded,
+                              label: 'Scan package',
+                              onTap: () {},
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _CourierActionCard(
-                                icon: Icons.account_balance_wallet_outlined,
-                                label: 'Earnings',
-                                onTap: () {},
-                              ),
+                            _CourierActionCard(
+                              icon: Icons.account_balance_wallet_outlined,
+                              label: 'Earnings',
+                              onTap: () {},
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _CourierActionCard(
-                                icon: Icons.support_agent_outlined,
-                                label: 'Support',
-                                onTap: () {},
-                              ),
+                            _CourierActionCard(
+                              icon: Icons.support_agent_outlined,
+                              label: 'Support',
+                              onTap: () {},
                             ),
                           ],
                         ),
@@ -149,13 +144,6 @@ class _CourierHomePageState extends State<CourierHomePage> {
                             message: 'Your next ready-for-pickup order will appear here.',
                           ),
                         const SizedBox(height: 28),
-                        Text(
-                          'Delivery queue',
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
                         if (deliveries.isEmpty)
                           const _CourierMessage(title: 'No deliveries yet', message: 'Ready-for-delivery orders will appear here.')
                         else
