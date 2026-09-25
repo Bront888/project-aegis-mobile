@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
+import '../../../../app/presentation/pages/authenticated_section_page.dart';
 import '../../../../app/presentation/widgets/osbront_brand_header.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
@@ -43,6 +44,12 @@ class _PharmacistHomePageState extends State<PharmacistHomePage> {
       return;
     }
     setState(() => _currentIndex = index);
+  }
+
+  void _openQuickAction(Widget page) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => page),
+    );
   }
 
   @override
@@ -163,36 +170,60 @@ class _PharmacistHomePageState extends State<PharmacistHomePage> {
                         ),
                         const SizedBox(height: 14),
                         Row(
-                          children: const [
+                          children: [
                             Expanded(
                               child: _ActionCard(
                                 icon: Icons.receipt_long_outlined,
                                 title: 'Orders',
+                                onTap: () => _openQuickAction(
+                                  const PharmacistOrdersPage(),
+                                ),
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: _ActionCard(
                                 icon: Icons.inventory_2_outlined,
                                 title: 'Inventory',
+                                onTap: () => _openQuickAction(
+                                  const AuthenticatedSectionPage(
+                                    title: 'Inventory',
+                                    subtitle: 'Inventory management is not connected yet.',
+                                    icon: Icons.inventory_2_outlined,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 12),
                         Row(
-                          children: const [
+                          children: [
                             Expanded(
                               child: _ActionCard(
                                 icon: Icons.people_outline,
                                 title: 'Customers',
+                                onTap: () => _openQuickAction(
+                                  const AuthenticatedSectionPage(
+                                    title: 'Customers',
+                                    subtitle: 'Customer management will appear here.',
+                                    icon: Icons.people_outline,
+                                  ),
+                                ),
                               ),
                             ),
-                            SizedBox(width: 12),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: _ActionCard(
                                 icon: Icons.storefront_outlined,
                                 title: 'Pharmacy',
+                                onTap: () => _openQuickAction(
+                                  const AuthenticatedSectionPage(
+                                    title: 'Pharmacy',
+                                    subtitle: 'Pharmacy profile and management will appear here.',
+                                    icon: Icons.storefront_outlined,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -272,10 +303,15 @@ class _MetricCard extends StatelessWidget {
 }
 
 class _ActionCard extends StatelessWidget {
-  const _ActionCard({required this.icon, required this.title});
+  const _ActionCard({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String title;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -284,15 +320,19 @@ class _ActionCard extends StatelessWidget {
       color: colors.surface,
       elevation: 3,
       borderRadius: BorderRadius.circular(22),
-      child: SizedBox(
-        height: 118,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: colors.primary, size: 28),
-            const SizedBox(height: 10),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ],
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(22),
+        child: SizedBox(
+          height: 118,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: colors.primary, size: 28),
+              const SizedBox(height: 10),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+            ],
+          ),
         ),
       ),
     );
