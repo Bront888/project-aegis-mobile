@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/presentation/pages/authenticated_section_page.dart';
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_delivery.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_deliveries_repository.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_care_repository.dart';
@@ -28,6 +30,11 @@ class _FakePatientOrdersRepository implements PatientOrdersRepository {
 class _FakePatientCareRepository implements PatientCareRepository {
   @override
   Future<List<PatientCareUpdate>> getUpdates() async => const [];
+}
+
+class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
+  @override
+  Future<List<CourierDelivery>> getDeliveries() async => const [];
 }
 
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
@@ -83,6 +90,9 @@ void main() {
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
               : null,
+          courierDeliveriesRepository: role == UserRole.courier
+              ? _FakeCourierDeliveriesRepository()
+              : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
                   title: 'Professional Verification',
@@ -116,9 +126,9 @@ void main() {
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
 
+    expect(find.byType(CourierHomePage), findsOneWidget);
     expect(find.text('Welcome Test'), findsOneWidget);
-    expect(find.text('Courier'), findsOneWidget);
-    expect(find.text('My deliveries'), findsOneWidget);
+    expect(find.text('Courier workspace'), findsOneWidget);
   });
 
   testWidgets('routes admin to admin console', (tester) async {
