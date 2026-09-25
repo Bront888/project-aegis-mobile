@@ -5,6 +5,7 @@ import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_delivery.dart';
 import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_deliveries_repository.dart';
+import 'package:project_aegis_mobile/features/courier/presentation/pages/courier_home_page.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_care_repository.dart';
