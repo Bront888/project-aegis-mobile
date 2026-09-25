@@ -1,0 +1,21 @@
+import '../../../../core/network/api_client.dart';
+import '../../domain/entities/courier_delivery.dart';
+import '../../domain/repositories/courier_deliveries_repository.dart';
+import '../models/courier_delivery_model.dart';
+
+class CourierDeliveriesRepositoryImpl implements CourierDeliveriesRepository {
+  CourierDeliveriesRepositoryImpl(this._apiClient);
+  final ApiClient _apiClient;
+
+  @override
+  Future<List<CourierDelivery>> getDeliveries() async {
+    final response = await _apiClient.dio.get('/orders');
+    final data = response.data;
+    if (data is! List) {
+      throw const FormatException('Invalid courier deliveries response');
+    }
+    return data
+        .map((item) => CourierDeliveryModel.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+}
