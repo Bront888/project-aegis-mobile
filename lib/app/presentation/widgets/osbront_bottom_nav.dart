@@ -83,8 +83,8 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final foreground = selected
-        ? colors.primary
-        : Colors.white.withValues(alpha: 0.82);
+        ? Colors.white
+        : Colors.white.withValues(alpha: 0.72);
 
     return Semantics(
       button: true,
@@ -94,29 +94,60 @@ class _NavItem extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(22),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
-            decoration: BoxDecoration(
-              color: selected ? Colors.white : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          borderRadius: BorderRadius.circular(24),
+          child: SizedBox(
+            height: 62,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.bottomCenter,
               children: [
-                Icon(item.icon, size: 21, color: foreground),
-                const SizedBox(height: 2),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: foreground,
-                    fontSize: 10,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 5),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(height: 26),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: foreground,
+                          fontSize: 10,
+                          fontWeight:
+                              selected ? FontWeight.w800 : FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOutCubic,
+                  bottom: selected ? 25 : 29,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
+                    width: selected ? 48 : 32,
+                    height: selected ? 48 : 32,
+                    decoration: BoxDecoration(
+                      color: selected ? Colors.white : Colors.transparent,
+                      shape: BoxShape.circle,
+                      boxShadow: selected
+                          ? const [
+                              BoxShadow(
+                                blurRadius: 14,
+                                offset: Offset(0, 6),
+                                color: Color(0x33071A3D),
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Icon(
+                      item.icon,
+                      size: selected ? 22 : 21,
+                      color: selected ? colors.primary : foreground,
+                    ),
                   ),
                 ),
               ],
