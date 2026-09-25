@@ -93,6 +93,49 @@ class _CourierHomePageState extends State<CourierHomePage> {
                           Expanded(child: _MetricCard(label: 'Active', value: '$active')),
                         ]),
                         const SizedBox(height: 28),
+                        Text(
+                          'Quick Actions',
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _CourierActionCard(
+                                icon: Icons.local_shipping_outlined,
+                                label: 'Deliveries',
+                                onTap: () {},
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _CourierActionCard(
+                                icon: Icons.qr_code_scanner_rounded,
+                                label: 'Scan package',
+                                onTap: () {},
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _CourierActionCard(
+                                icon: Icons.account_balance_wallet_outlined,
+                                label: 'Earnings',
+                                onTap: () {},
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: _CourierActionCard(
+                                icon: Icons.support_agent_outlined,
+                                label: 'Support',
+                                onTap: () {},
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 28),
                         Text('Delivery queue', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
                         const SizedBox(height: 12),
                         if (activeDeliveries.isNotEmpty)
