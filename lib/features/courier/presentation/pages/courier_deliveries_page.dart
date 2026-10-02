@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../data/repositories/courier_deliveries_repository_impl.dart';
 import '../../domain/entities/courier_delivery.dart';
 import '../../domain/repositories/courier_deliveries_repository.dart';
+import 'courier_delivery_details_page.dart';
 
 class CourierDeliveriesPage extends StatefulWidget {
   const CourierDeliveriesPage({this.repository, super.key});
@@ -118,7 +119,17 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                     const SizedBox(height: 10),
                     ...active.map((d) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _CourierDeliveryCard(delivery: d),
+                          child: _CourierDeliveryCard(
+                            delivery: d,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => CourierDeliveryDetailsPage(
+                                  orderId: d.id,
+                                  repository: _repository,
+                                ),
+                              ),
+                            ),
+                          ),
                         )),
                     const SizedBox(height: 14),
                   ],
@@ -215,8 +226,9 @@ class _QueueSectionTitle extends StatelessWidget {
 }
 
 class _CourierDeliveryCard extends StatelessWidget {
-  const _CourierDeliveryCard({required this.delivery});
+  const _CourierDeliveryCard({required this.delivery, required this.onTap});
   final CourierDelivery delivery;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -225,6 +237,7 @@ class _CourierDeliveryCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: ListTile(
+        onTap: onTap,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         leading: CircleAvatar(
