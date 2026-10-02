@@ -1,15 +1,33 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/network/api_client.dart';
+import '../../data/repositories/courier_deliveries_repository_impl.dart';
 import '../../domain/entities/courier_delivery.dart';
+import '../../domain/repositories/courier_deliveries_repository.dart';
 
 class CourierDeliveryDetailsPage extends StatelessWidget {
-  const CourierDeliveryDetailsPage({required this.delivery, super.key});
+  const CourierDeliveryDetailsPage({required this.orderId, this.repository, super.key});
 
-  final CourierDelivery delivery;
+  final int orderId;
+  final CourierDeliveriesRepository? repository;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final repository = this.repository ?? CourierDeliveriesRepositoryImpl(ApiClient());
+    return FutureBuilder<CourierDelivery>(
+      future: repository.getDelivery(orderId),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        if (snapshot.hasError) {
+          return Scaffold(
+            appBar: AppBar(title: const Text('Delivery details')),
+            body: const Center(child: Text('We couldn’t load this delivery.')),
+          );
+        }
+        final delivery = snapshot.data!;
+        final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final active = delivery.status == 'out_for_delivery';
     final statusLabel = switch (delivery.status) {
@@ -66,6 +84,8 @@ class CourierDeliveryDetailsPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+      },
     );
   }
 }
