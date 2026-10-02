@@ -1,0 +1,92 @@
+import 'package:flutter/material.dart';
+
+import '../../domain/entities/courier_delivery.dart';
+
+class CourierDeliveryDetailsPage extends StatelessWidget {
+  const CourierDeliveryDetailsPage({required this.delivery, super.key});
+
+  final CourierDelivery delivery;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final active = delivery.status == 'out_for_delivery';
+    final statusLabel = switch (delivery.status) {
+      'ready_for_delivery' => 'Ready for pickup',
+      'out_for_delivery' => 'Out for delivery',
+      'delivered' => 'Delivered',
+      _ => delivery.status.replaceAll('_', ' '),
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Delivery details')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+        children: [
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 28,
+                    backgroundColor: colors.primary.withValues(alpha: 0.10),
+                    child: Icon(
+                      active ? Icons.local_shipping_outlined : Icons.inventory_2_outlined,
+                      color: colors.primary,
+                      size: 28,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  Text(
+                    delivery.medicineName,
+                    style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text('Order #' + delivery.id.toString(), style: theme.textTheme.bodyLarge),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          _DetailRow(label: 'Status', value: statusLabel),
+          _DetailRow(label: 'Quantity', value: delivery.quantity.toString()),
+          _DetailRow(label: 'Prescription', value: delivery.prescriptionRequired ? 'Required' : 'Not required'),
+          const SizedBox(height: 24),
+          Text('Delivery status', style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          Text(
+            active
+                ? 'This delivery is currently assigned to you.'
+                : delivery.status == 'ready_for_delivery'
+                    ? 'This order is ready for courier pickup.'
+                    : 'The current delivery status is ' + statusLabel + '.',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: 120, child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
+          Expanded(child: Text(value)),
+        ],
+      ),
+    );
+  }
+}
