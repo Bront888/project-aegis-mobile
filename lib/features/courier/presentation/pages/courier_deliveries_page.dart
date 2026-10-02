@@ -141,7 +141,17 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                     const SizedBox(height: 10),
                     ...available.map((d) => Padding(
                           padding: const EdgeInsets.only(bottom: 10),
-                          child: _CourierDeliveryCard(delivery: d),
+                          child: _CourierDeliveryCard(
+                            delivery: d,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => CourierDeliveryDetailsPage(
+                                  orderId: d.id,
+                                  repository: _repository,
+                                ),
+                              ),
+                            ),
+                          ),
                         )),
                   ],
                 ],
