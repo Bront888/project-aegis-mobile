@@ -36,6 +36,14 @@ class _FakePatientCareRepository implements PatientCareRepository {
 class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   @override
   Future<List<CourierDelivery>> getDeliveries() async => const [];
+
+  @override
+  Future<CourierDelivery> getDelivery(int orderId) async => const CourierDelivery(
+        id: 1,
+        medicineName: 'Test medicine',
+        quantity: 1,
+        status: 'ready_for_delivery',
+      );
 }
 
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
