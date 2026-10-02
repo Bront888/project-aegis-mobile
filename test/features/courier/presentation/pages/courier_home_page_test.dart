@@ -14,6 +14,9 @@ class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
     if (shouldFail) throw Exception('Unable to load deliveries');
     return deliveries;
   }
+
+  @override
+  Future<CourierDelivery> getDelivery(int orderId) async => deliveries.firstWhere((delivery) => delivery.id == orderId);
 }
 
 void main() {
