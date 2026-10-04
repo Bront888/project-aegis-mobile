@@ -24,6 +24,27 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
         _deliveriesFuture = _repository.getDeliveries();
       });
 
+  Future<void> _openDetails(
+    CourierDelivery delivery, {
+    required bool canAccept,
+  }) async {
+    final accepted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (_) => CourierDeliveryDetailsPage(
+          orderId: delivery.id,
+          repository: _repository,
+          canAccept: canAccept,
+        ),
+      ),
+    );
+    if (accepted == true && mounted) {
+      _refresh();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Delivery accepted.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -121,14 +142,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _CourierDeliveryCard(
                             delivery: d,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => CourierDeliveryDetailsPage(
-                                  orderId: d.id,
-                                  repository: _repository,
-                                ),
-                              ),
-                            ),
+                            onTap: () => _openDetails(d, canAccept: false),
                           ),
                         )),
                     const SizedBox(height: 14),
@@ -143,14 +157,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _CourierDeliveryCard(
                             delivery: d,
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => CourierDeliveryDetailsPage(
-                                  orderId: d.id,
-                                  repository: _repository,
-                                ),
-                              ),
-                            ),
+                            onTap: () => _openDetails(d, canAccept: true),
                           ),
                         )),
                   ],
