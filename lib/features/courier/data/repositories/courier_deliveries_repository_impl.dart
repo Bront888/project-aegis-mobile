@@ -17,6 +17,17 @@ class CourierDeliveriesRepositoryImpl implements CourierDeliveriesRepository {
     return CourierDeliveryModel.fromJson(data);
   }
 
+
+  @override
+  Future<CourierDelivery> acceptDelivery(int orderId) async {
+    final response = await _apiClient.dio.post('/orders/$orderId/accept');
+    final data = response.data;
+    if (data is! Map<String, dynamic>) {
+      throw const FormatException('Invalid courier acceptance response');
+    }
+    return CourierDeliveryModel.fromJson(data);
+  }
+
   @override
   Future<List<CourierDelivery>> getDeliveries() async {
     final response = await _apiClient.dio.get('/orders');
