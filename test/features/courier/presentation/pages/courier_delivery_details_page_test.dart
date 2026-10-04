@@ -7,12 +7,19 @@ import 'package:project_aegis_mobile/features/courier/presentation/pages/courier
 class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   const _FakeCourierDeliveriesRepository(this.delivery);
   final CourierDelivery delivery;
+  int? acceptedOrderId;
 
   @override
   Future<List<CourierDelivery>> getDeliveries() async => [delivery];
 
   @override
   Future<CourierDelivery> getDelivery(int orderId) async => delivery;
+
+  @override
+  Future<CourierDelivery> acceptDelivery(int orderId) async {
+    acceptedOrderId = orderId;
+    return delivery;
+  }
 }
 
 void main() {
@@ -29,7 +36,7 @@ void main() {
       MaterialApp(
         home: CourierDeliveryDetailsPage(
           orderId: 42,
-          repository: const _FakeCourierDeliveriesRepository(delivery),
+          repository: _FakeCourierDeliveriesRepository(delivery),
         ),
       ),
     );
@@ -42,5 +49,27 @@ void main() {
     expect(find.text('2'), findsOneWidget);
     expect(find.text('Required'), findsOneWidget);
     expect(find.text('This order is ready for courier pickup.'), findsOneWidget);
+  });
+
+  testWidgets('accepts a ready delivery', (tester) async {
+    final repository = _FakeCourierDeliveriesRepository(delivery);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CourierDeliveryDetailsPage(
+          orderId: 42,
+          repository: repository,
+          canAccept: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accept delivery'), findsOneWidget);
+
+    await tester.tap(find.text('Accept delivery'));
+    await tester.pumpAndSettle();
+
+    expect(repository.acceptedOrderId, 42);
   });
 }
