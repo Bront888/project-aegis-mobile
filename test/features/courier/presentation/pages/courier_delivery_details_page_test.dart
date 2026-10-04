@@ -5,7 +5,7 @@ import 'package:project_aegis_mobile/features/courier/domain/repositories/courie
 import 'package:project_aegis_mobile/features/courier/presentation/pages/courier_delivery_details_page.dart';
 
 class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
-  const _FakeCourierDeliveriesRepository(this.delivery);
+  _FakeCourierDeliveriesRepository(this.delivery);
   final CourierDelivery delivery;
   int? acceptedOrderId;
 
