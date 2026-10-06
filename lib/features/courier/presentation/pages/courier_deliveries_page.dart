@@ -27,6 +27,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
   Future<void> _openDetails(
     CourierDelivery delivery, {
     required bool canAccept,
+    required bool canStart,
   }) async {
     final accepted = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -34,6 +35,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
           orderId: delivery.id,
           repository: _repository,
           canAccept: canAccept,
+          canStart: canStart,
         ),
       ),
     );
@@ -79,10 +81,10 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
 
           final deliveries = snapshot.data ?? const <CourierDelivery>[];
           final available = deliveries
-              .where((d) => d.status == 'ready_for_delivery')
+              .where((d) => d.status == 'ready_for_delivery' && !d.assignedToCurrentCourier)
               .toList(growable: false);
           final active = deliveries
-              .where((d) => d.status == 'out_for_delivery')
+              .where((d) => d.assignedToCurrentCourier && (d.status == 'ready_for_delivery' || d.status == 'out_for_delivery'))
               .toList(growable: false);
 
           return RefreshIndicator(
@@ -142,7 +144,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _CourierDeliveryCard(
                             delivery: d,
-                            onTap: () => _openDetails(d, canAccept: false),
+                            onTap: () => _openDetails(d, canAccept: false, canStart: true),
                           ),
                         )),
                     const SizedBox(height: 14),
@@ -157,7 +159,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _CourierDeliveryCard(
                             delivery: d,
-                            onTap: () => _openDetails(d, canAccept: true),
+                            onTap: () => _openDetails(d, canAccept: true, canStart: false),
                           ),
                         )),
                   ],
