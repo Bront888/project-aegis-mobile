@@ -10,12 +10,14 @@ class CourierDeliveryDetailsPage extends StatefulWidget {
     required this.orderId,
     this.repository,
     this.canAccept = false,
+    this.canStart = false,
     super.key,
   });
 
   final int orderId;
   final CourierDeliveriesRepository? repository;
   final bool canAccept;
+  final bool canStart;
 
   @override
   State<CourierDeliveryDetailsPage> createState() =>
@@ -29,6 +31,7 @@ class _CourierDeliveryDetailsPageState
   late Future<CourierDelivery> _deliveryFuture =
       _repository.getDelivery(widget.orderId);
   bool _accepting = false;
+  bool _starting = false;
 
   Future<void> _acceptDelivery() async {
     setState(() => _accepting = true);
@@ -41,6 +44,21 @@ class _CourierDeliveryDetailsPageState
       setState(() => _accepting = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('We couldn’t accept this delivery.')),
+      );
+    }
+  }
+
+  Future<void> _startDelivery() async {
+    setState(() => _starting = true);
+    try {
+      await _repository.startDelivery(widget.orderId);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _starting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('We couldn’t start this delivery.')),
       );
     }
   }
@@ -68,6 +86,7 @@ class _CourierDeliveryDetailsPageState
         final theme = Theme.of(context);
         final colors = theme.colorScheme;
         final active = delivery.status == 'out_for_delivery';
+        final assigned = delivery.assignedToCurrentCourier;
         final statusLabel = switch (delivery.status) {
           'ready_for_delivery' => 'Ready for pickup',
           'out_for_delivery' => 'Out for delivery',
@@ -137,11 +156,14 @@ class _CourierDeliveryDetailsPageState
               Text(
                 active
                     ? 'This delivery is currently assigned to you.'
-                    : delivery.status == 'ready_for_delivery'
-                        ? 'This order is ready for courier pickup.'
-                        : 'The current delivery status is ' + statusLabel + '.',
+                    : assigned && delivery.status == 'ready_for_delivery'
+                        ? 'This delivery is assigned to you and ready to start.'
+                        : delivery.status == 'ready_for_delivery'
+                            ? 'This order is ready for courier pickup.'
+                            : 'The current delivery status is ' + statusLabel + '.',
               ),
               if (widget.canAccept &&
+                  !assigned &&
                   delivery.status == 'ready_for_delivery') ...[
                 const SizedBox(height: 24),
                 FilledButton.icon(
@@ -155,6 +177,24 @@ class _CourierDeliveryDetailsPageState
                       : const Icon(Icons.check_circle_outline),
                   label: Text(
                     _accepting ? 'Accepting delivery...' : 'Accept delivery',
+                  ),
+                ),
+              ],
+              if (widget.canStart &&
+                  assigned &&
+                  delivery.status == 'ready_for_delivery') ...[
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: _starting ? null : _startDelivery,
+                  icon: _starting
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.local_shipping_outlined),
+                  label: Text(
+                    _starting ? 'Starting delivery...' : 'Start delivery',
                   ),
                 ),
               ],
