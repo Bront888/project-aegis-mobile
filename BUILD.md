@@ -412,7 +412,7 @@ Last verified state:
 
 ## M5.5 — Accept Delivery
 
-**Status: IMPLEMENTED — TEST VERIFICATION PENDING**
+**Status: COMPLETE**
 
 Backend capability already existed:
 
@@ -441,13 +441,13 @@ Mobile implementation:
 - added widget-test coverage;
 - updated repository test fakes.
 
-**Important:** Do not mark M5.5 complete until the local Flutter test suite has actually been run and confirmed clean.
+**Verification:** User confirmed M5.5 clean after implementation and test verification.
 
 ---
 
 ## M5.6 — Start Delivery
 
-**Status: NEXT**
+**Status: IMPLEMENTED — TEST VERIFICATION PENDING**
 
 Planned backend endpoint already exists:
 
@@ -467,13 +467,21 @@ Start Delivery
 Out for Delivery
 ```
 
-Requirements:
+Implemented:
 
-- only the assigned courier may start delivery;
-- order must currently be `ready_for_delivery`;
-- backend remains authoritative for the transition;
-- mobile should expose the action only when appropriate;
-- successful transition should refresh the delivery state.
+- added `startDelivery(int orderId)` to the courier repository contract;
+- wired `POST /orders/{order_id}/start-delivery` through the repository;
+- tracked whether a delivery is assigned to the current courier using the backend `courier_id` field;
+- separated unassigned ready orders from assigned ready orders in the courier queue/dashboard;
+- exposed **Start delivery** only for assigned `ready_for_delivery` orders;
+- added loading/error feedback for the start action;
+- successful transition returns to the delivery queue and refreshes the queue;
+- added widget-test coverage for the start action;
+- updated repository test fakes.
+
+Backend remains authoritative for authorization and state transition.
+
+**Verification:** Implementation is complete; local Flutter test verification is still pending.
 
 Do not implement M5.6 until M5.5 has been verified clean.
 
@@ -696,15 +704,15 @@ M5.1 ██████████ COMPLETE
 M5.2 ██████████ COMPLETE
 M5.3 ██████████ COMPLETE
 M5.4 ██████████ COMPLETE
-M5.5 █████████░ IMPLEMENTED / VERIFY
-M5.6 ░░░░░░░░░░ NEXT
+M5.5 ██████████ COMPLETE
+M5.6 █████████░ IMPLEMENTED / VERIFY
 M5.7 ░░░░░░░░░░ PLANNED
 M5.8 ░░░░░░░░░░ PLANNED
 M5.9 ░░░░░░░░░░ PLANNED
 M5.10░░░░░░░░░░ PLANNED
 ```
 
-**Immediate next action:** verify M5.5 locally. Once clean, proceed to M5.6 — Start Delivery.
+**Immediate next action:** verify M5.6 locally. Once clean, proceed to M5.7 — Complete Delivery.
 
 ---
 
