@@ -29,7 +29,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
     required bool canAccept,
     required bool canStart,
   }) async {
-    final accepted = await Navigator.of(context).push<bool>(
+    final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
         builder: (_) => CourierDeliveryDetailsPage(
           orderId: delivery.id,
@@ -39,10 +39,10 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
         ),
       ),
     );
-    if (accepted == true && mounted) {
+    if (updated == true && mounted) {
       _refresh();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Delivery accepted.')),
+        const SnackBar(content: Text('Delivery updated.')),
       );
     }
   }
