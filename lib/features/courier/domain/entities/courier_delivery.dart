@@ -5,4 +5,5 @@ class CourierDelivery {
   final int quantity;
   final String status;
   final bool prescriptionRequired;
+  final bool assignedToCurrentCourier;
 }
