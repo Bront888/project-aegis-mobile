@@ -483,7 +483,6 @@ Backend remains authoritative for authorization and state transition.
 
 **Verification:** Implementation is complete; local Flutter test verification is still pending.
 
-Do not implement M5.6 until M5.5 has been verified clean.
 
 ---
 
