@@ -76,13 +76,17 @@ class _CourierHomePageState extends State<CourierHomePage> {
                       return _CourierMessage(title: 'We couldn’t load deliveries', message: 'Check your connection and try again.', actionLabel: 'Try again', onAction: _refresh);
                     }
                     final deliveries = snapshot.data ?? const <CourierDelivery>[];
-                    final available = deliveries.where((d) => d.status == 'ready_for_delivery').length;
-                    final active = deliveries.where((d) => d.status == 'out_for_delivery').length;
+                    final available = deliveries
+                        .where((d) => d.status == 'ready_for_delivery' && !d.assignedToCurrentCourier)
+                        .length;
+                    final active = deliveries
+                        .where((d) => d.assignedToCurrentCourier && (d.status == 'ready_for_delivery' || d.status == 'out_for_delivery'))
+                        .length;
                     final readyDeliveries = deliveries
-                        .where((d) => d.status == 'ready_for_delivery')
+                        .where((d) => d.status == 'ready_for_delivery' && !d.assignedToCurrentCourier)
                         .toList(growable: false);
                     final activeDeliveries = deliveries
-                        .where((d) => d.status == 'out_for_delivery')
+                        .where((d) => d.assignedToCurrentCourier && (d.status == 'ready_for_delivery' || d.status == 'out_for_delivery'))
                         .toList(growable: false);
 
                     return Column(
