@@ -6,4 +6,6 @@ abstract class CourierDeliveriesRepository {
   Future<CourierDelivery> getDelivery(int orderId);
 
   Future<CourierDelivery> acceptDelivery(int orderId);
+
+  Future<CourierDelivery> startDelivery(int orderId);
 }
