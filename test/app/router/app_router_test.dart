@@ -48,6 +48,10 @@ class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   @override
   Future<CourierDelivery> acceptDelivery(int orderId) async =>
       throw UnimplementedError('acceptDelivery is not used by router tests');
+
+  @override
+  Future<CourierDelivery> startDelivery(int orderId) async =>
+      throw UnimplementedError('startDelivery is not used by router tests');
 }
 
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
