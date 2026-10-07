@@ -56,7 +56,6 @@ void main() {
     expect(find.text('Earnings'), findsOneWidget);
     expect(find.text('Support'), findsOneWidget);
     expect(find.text('Delivery queue'), findsOneWidget);
-    expect(find.text('Delivery queue'), findsOneWidget);
     expect(find.text('Amoxicillin'), findsNWidgets(2));
     expect(find.text('Paracetamol'), findsOneWidget);
   });
