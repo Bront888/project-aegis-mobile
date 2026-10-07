@@ -84,7 +84,7 @@ class _CourierDeliveryHistoryPageState
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               itemCount: deliveries.length + 1,
-              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 if (index == 0) {
                   return Text(
