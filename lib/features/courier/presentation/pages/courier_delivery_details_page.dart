@@ -28,7 +28,7 @@ class _CourierDeliveryDetailsPageState
     extends State<CourierDeliveryDetailsPage> {
   late final CourierDeliveriesRepository _repository =
       widget.repository ?? CourierDeliveriesRepositoryImpl(ApiClient());
-  late Future<CourierDelivery> _deliveryFuture =
+  final Future<CourierDelivery> _deliveryFuture =
       _repository.getDelivery(widget.orderId);
   bool _accepting = false;
   bool _starting = false;
@@ -126,7 +126,7 @@ class _CourierDeliveryDetailsPageState
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Order #' + delivery.id.toString(),
+                        'Order #${delivery.id}',
                         style: theme.textTheme.bodyLarge,
                       ),
                     ],
@@ -160,7 +160,7 @@ class _CourierDeliveryDetailsPageState
                         ? 'This delivery is assigned to you and ready to start.'
                         : delivery.status == 'ready_for_delivery'
                             ? 'This order is ready for courier pickup.'
-                            : 'The current delivery status is ' + statusLabel + '.',
+                            : 'The current delivery status is $statusLabel.',
               ),
               if (widget.canAccept &&
                   !assigned &&
