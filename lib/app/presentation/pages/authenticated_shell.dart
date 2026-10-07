@@ -100,7 +100,9 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             CourierHomePage(
               userName: widget.user.fullName,
               repository: widget.courierDeliveriesRepository,
-              onOpenSupport: () => setState(() => _currentIndex = 3),
+              onOpenSupport: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const CourierSupportPage()),
+              ),
             ),
             CourierDeliveriesPage(repository: widget.courierDeliveriesRepository),
             const AuthenticatedSectionPage(
