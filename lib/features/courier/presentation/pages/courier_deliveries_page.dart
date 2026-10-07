@@ -28,6 +28,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
     CourierDelivery delivery, {
     required bool canAccept,
     required bool canStart,
+    required bool canComplete,
   }) async {
     final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -36,6 +37,7 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
           repository: _repository,
           canAccept: canAccept,
           canStart: canStart,
+          canComplete: canComplete,
         ),
       ),
     );
@@ -164,7 +166,12 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _CourierDeliveryCard(
                             delivery: d,
-                            onTap: () => _openDetails(d, canAccept: true, canStart: false),
+                            onTap: () => _openDetails(
+                              d,
+                              canAccept: true,
+                              canStart: false,
+                              canComplete: false,
+                            ),
                           ),
                         )),
                   ],
