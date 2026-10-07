@@ -50,6 +50,18 @@ class CourierDeliveriesRepositoryImpl implements CourierDeliveriesRepository {
   }
 
   @override
+  Future<List<CourierDelivery>> getDeliveryHistory() async {
+    final response = await _apiClient.dio.get('/orders/history');
+    final data = response.data;
+    if (data is! List) {
+      throw const FormatException('Invalid courier delivery history response');
+    }
+    return data
+        .map((item) => CourierDeliveryModel.fromJson(item as Map<String, dynamic>))
+        .toList(growable: false);
+  }
+
+  @override
   Future<List<CourierDelivery>> getDeliveries() async {
     final response = await _apiClient.dio.get('/orders');
     final data = response.data;

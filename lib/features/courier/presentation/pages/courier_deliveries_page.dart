@@ -5,6 +5,7 @@ import '../../data/repositories/courier_deliveries_repository_impl.dart';
 import '../../domain/entities/courier_delivery.dart';
 import '../../domain/repositories/courier_deliveries_repository.dart';
 import 'courier_delivery_details_page.dart';
+import 'courier_delivery_history_page.dart';
 
 class CourierDeliveriesPage extends StatefulWidget {
   const CourierDeliveriesPage({this.repository, super.key});
@@ -59,6 +60,17 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
       appBar: AppBar(
         title: const Text('Deliveries'),
         actions: [
+          IconButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CourierDeliveryHistoryPage(
+                  repository: _repository,
+                ),
+              ),
+            ),
+            tooltip: 'Delivery history',
+            icon: const Icon(Icons.history_rounded),
+          ),
           IconButton(
             onPressed: _refresh,
             tooltip: 'Refresh deliveries',
