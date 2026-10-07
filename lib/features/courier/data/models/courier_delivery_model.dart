@@ -7,7 +7,7 @@ class CourierDeliveryModel extends CourierDelivery {
     required super.quantity,
     required super.status,
     super.prescriptionRequired,
-    super.assignedToCurrentCourier,
+    required super.assignedToCurrentCourier,
   });
 
   factory CourierDeliveryModel.fromJson(Map<String, dynamic> json) {
