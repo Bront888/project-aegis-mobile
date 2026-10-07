@@ -221,6 +221,7 @@ class _CourierDeliveryDetailsPageState
                     _starting ? 'Starting delivery...' : 'Start delivery',
                   ),
                 ),
+              ],
               if (widget.canComplete &&
                   assigned &&
                   delivery.status == 'out_for_delivery') ...[
