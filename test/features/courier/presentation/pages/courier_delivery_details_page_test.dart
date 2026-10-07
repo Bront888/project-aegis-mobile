@@ -22,10 +22,17 @@ class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   }
 
   int? startedOrderId;
+  int? completedOrderId;
 
   @override
   Future<CourierDelivery> startDelivery(int orderId) async {
     startedOrderId = orderId;
+    return delivery;
+  }
+
+  @override
+  Future<CourierDelivery> completeDelivery(int orderId) async {
+    completedOrderId = orderId;
     return delivery;
   }
 }
@@ -88,6 +95,38 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.startedOrderId, 42);
+  });
+
+  testWidgets('completes an active delivery', (tester) async {
+    const activeDelivery = CourierDelivery(
+      id: 42,
+      medicineName: 'Amoxicillin',
+      quantity: 2,
+      status: 'out_for_delivery',
+      prescriptionRequired: true,
+      assignedToCurrentCourier: true,
+    );
+    final repository = _FakeCourierDeliveriesRepository(activeDelivery);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CourierDeliveryDetailsPage(
+          orderId: 42,
+          repository: repository,
+          canComplete: true,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Complete delivery'), findsOneWidget);
+    expect(find.text('Start delivery'), findsNothing);
+    expect(find.text('Accept delivery'), findsNothing);
+
+    await tester.tap(find.text('Complete delivery'));
+    await tester.pumpAndSettle();
+
+    expect(repository.completedOrderId, 42);
   });
 
   testWidgets('accepts a ready delivery', (tester) async {
