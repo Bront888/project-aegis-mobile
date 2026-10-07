@@ -13,6 +13,9 @@ class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   Future<List<CourierDelivery>> getDeliveries() async => [delivery];
 
   @override
+  Future<List<CourierDelivery>> getDeliveryHistory() async => [delivery];
+
+  @override
   Future<CourierDelivery> getDelivery(int orderId) async => delivery;
 
   @override
