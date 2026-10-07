@@ -26,12 +26,18 @@ class CourierDeliveryDetailsPage extends StatefulWidget {
 
 class _CourierDeliveryDetailsPageState
     extends State<CourierDeliveryDetailsPage> {
-  late final CourierDeliveriesRepository _repository =
-      widget.repository ?? CourierDeliveriesRepositoryImpl(ApiClient());
-  final Future<CourierDelivery> _deliveryFuture =
-      _repository.getDelivery(widget.orderId);
+  late final CourierDeliveriesRepository _repository;
+  late final Future<CourierDelivery> _deliveryFuture;
   bool _accepting = false;
   bool _starting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository =
+        widget.repository ?? CourierDeliveriesRepositoryImpl(ApiClient());
+    _deliveryFuture = _repository.getDelivery(widget.orderId);
+  }
 
   Future<void> _acceptDelivery() async {
     setState(() => _accepting = true);
