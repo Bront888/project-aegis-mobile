@@ -16,6 +16,9 @@ class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   }
 
   @override
+  Future<List<CourierDelivery>> getDeliveryHistory() async => const [];
+
+  @override
   Future<CourierDelivery> getDelivery(int orderId) async => deliveries.firstWhere((delivery) => delivery.id == orderId);
   @override
   Future<CourierDelivery> acceptDelivery(int orderId) async =>
