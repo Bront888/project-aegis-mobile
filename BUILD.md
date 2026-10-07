@@ -447,7 +447,7 @@ Mobile implementation:
 
 ## M5.6 — Start Delivery
 
-**Status: IMPLEMENTED — TEST VERIFICATION PENDING**
+**Status: COMPLETE**
 
 Planned backend endpoint already exists:
 
@@ -481,14 +481,14 @@ Implemented:
 
 Backend remains authoritative for authorization and state transition.
 
-**Verification:** Implementation is complete; local Flutter test verification is still pending.
+**Verification:** User confirmed the courier test suite is green after implementation.
 
 
 ---
 
 ## M5.7 — Complete Delivery
 
-**Status: PLANNED**
+**Status: COMPLETE**
 
 Existing backend capability:
 
@@ -516,41 +516,48 @@ Requirements:
 
 ---
 
-## M5.8 — Earnings / Balance
+## M5.8 — Delivery History
 
-**Status: PLANNED**
+**Status: COMPLETE**
 
-Courier works for OSBRONT rather than being attached to a pharmacy.
+Implemented:
 
-Planned UI:
+- courier-scoped GET /orders/history;
+- only the authenticated courier's delivered orders are returned;
+- courier delivery-history repository method;
+- dedicated Delivery History page;
+- loading, error, empty, refresh, and detail states;
+- history navigation from the courier Deliveries page;
+- widget-test coverage;
+- updated repository fakes.
 
-- current balance;
-- earnings history;
-- completed delivery earnings;
-- withdrawal information;
-- withdrawal schedule.
-
-Previously defined withdrawal cadence:
-
-- Monday and Friday;
-- or equivalent four-withdrawal-per-month policy if the backend/business rules are finalized differently.
-
-Do not invent financial behavior. Backend payment/finance rules must be inspected before implementing the final UI.
+**Verification:** User confirmed the complete Flutter test suite is green.
 
 ---
 
 ## M5.9 — Courier Profile / Support
 
-**Status: PLANNED**
+**Status: IMPLEMENTED — TEST VERIFICATION PENDING**
 
-Planned:
+Backend:
 
-- courier profile;
-- emergency contact/profile information where supported;
-- account information;
-- verification state where applicable;
-- support entry point;
-- support/contact workflow.
+- added GET /users/me/courier-profile;
+- endpoint is restricted to the authenticated courier;
+- exposes the courier's account, vehicle, coverage, emergency-contact, and verification information;
+- added backend coverage for the self-profile endpoint.
+
+Mobile:
+
+- added courier profile entity/model/repository;
+- added API-backed Courier Profile page;
+- added account, vehicle, coverage, emergency-contact, and verification sections;
+- added loading/error/retry states;
+- connected the courier Profile destination to the dedicated profile page;
+- added dedicated Courier Support page;
+- connected the dashboard Support quick action to the support page;
+- added widget-test coverage for profile and support.
+
+Backend remains authoritative for the courier's profile and verification state.
 
 ---
 
@@ -704,14 +711,14 @@ M5.2 ██████████ COMPLETE
 M5.3 ██████████ COMPLETE
 M5.4 ██████████ COMPLETE
 M5.5 ██████████ COMPLETE
-M5.6 █████████░ IMPLEMENTED / VERIFY
-M5.7 ░░░░░░░░░░ PLANNED
-M5.8 ░░░░░░░░░░ PLANNED
-M5.9 ░░░░░░░░░░ PLANNED
+M5.6 ██████████ COMPLETE
+M5.7 ██████████ COMPLETE
+M5.8 ██████████ COMPLETE
+M5.9 █████████░ IMPLEMENTED / VERIFY
 M5.10░░░░░░░░░░ PLANNED
 ```
 
-**Immediate next action:** verify M5.6 locally. Once clean, proceed to M5.7 — Complete Delivery.
+**Immediate next action:** verify M5.9 locally. Once clean, proceed to M5.10 — Courier Integration & Hardening.
 
 ---
 
