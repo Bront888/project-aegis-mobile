@@ -11,6 +11,7 @@ class CourierDeliveryDetailsPage extends StatefulWidget {
     this.repository,
     this.canAccept = false,
     this.canStart = false,
+    this.canComplete = false,
     super.key,
   });
 
@@ -18,6 +19,7 @@ class CourierDeliveryDetailsPage extends StatefulWidget {
   final CourierDeliveriesRepository? repository;
   final bool canAccept;
   final bool canStart;
+  final bool canComplete;
 
   @override
   State<CourierDeliveryDetailsPage> createState() =>
@@ -30,6 +32,7 @@ class _CourierDeliveryDetailsPageState
   late final Future<CourierDelivery> _deliveryFuture;
   bool _accepting = false;
   bool _starting = false;
+  bool _completing = false;
 
   @override
   void initState() {
@@ -65,6 +68,21 @@ class _CourierDeliveryDetailsPageState
       setState(() => _starting = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('We couldn’t start this delivery.')),
+      );
+    }
+  }
+
+  Future<void> _completeDelivery() async {
+    setState(() => _completing = true);
+    try {
+      await _repository.completeDelivery(widget.orderId);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _completing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('We couldn’t complete this delivery.')),
       );
     }
   }
