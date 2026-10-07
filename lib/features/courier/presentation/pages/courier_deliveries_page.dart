@@ -144,7 +144,12 @@ class _CourierDeliveriesPageState extends State<CourierDeliveriesPage> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: _CourierDeliveryCard(
                             delivery: d,
-                            onTap: () => _openDetails(d, canAccept: false, canStart: true),
+                            onTap: () => _openDetails(
+                              d,
+                              canAccept: false,
+                              canStart: true,
+                              canComplete: true,
+                            ),
                           ),
                         )),
                     const SizedBox(height: 14),
