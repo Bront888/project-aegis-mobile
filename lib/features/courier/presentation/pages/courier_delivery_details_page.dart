@@ -242,7 +242,6 @@ class _CourierDeliveryDetailsPageState
                   ),
                 ),
               ],
-              ],
             ],
           ),
         );
