@@ -221,6 +221,26 @@ class _CourierDeliveryDetailsPageState
                     _starting ? 'Starting delivery...' : 'Start delivery',
                   ),
                 ),
+              if (widget.canComplete &&
+                  assigned &&
+                  delivery.status == 'out_for_delivery') ...[
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: _completing ? null : _completeDelivery,
+                  icon: _completing
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.check_circle_outline),
+                  label: Text(
+                    _completing
+                        ? 'Completing delivery...'
+                        : 'Complete delivery',
+                  ),
+                ),
+              ],
               ],
             ],
           ),
