@@ -4,6 +4,8 @@ import '../../../features/admin/presentation/pages/admin_verification_page.dart'
 import '../../../features/auth/domain/entities/authenticated_user.dart';
 import '../../../features/courier/domain/repositories/courier_deliveries_repository.dart';
 import '../../../features/courier/domain/repositories/courier_profile_repository.dart';
+import '../../../features/courier/domain/repositories/courier_earnings_repository.dart';
+import '../../../features/courier/presentation/pages/courier_earnings_page.dart';
 import '../../../features/courier/presentation/pages/courier_deliveries_page.dart';
 import '../../../features/courier/presentation/pages/courier_home_page.dart';
 import '../../../features/courier/presentation/pages/courier_profile_page.dart';
@@ -31,6 +33,7 @@ class AuthenticatedShell extends StatefulWidget {
     this.pharmacistOrdersRepository,
     this.courierDeliveriesRepository,
     this.courierProfileRepository,
+    this.courierEarningsRepository,
     this.adminVerificationPage,
     super.key,
   });
@@ -42,6 +45,7 @@ class AuthenticatedShell extends StatefulWidget {
   final PharmacistOrdersRepository? pharmacistOrdersRepository;
   final CourierDeliveriesRepository? courierDeliveriesRepository;
   final CourierProfileRepository? courierProfileRepository;
+  final CourierEarningsRepository? courierEarningsRepository;
   final Widget? adminVerificationPage;
 
   @override
@@ -108,11 +112,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               ),
             ),
             CourierDeliveriesPage(repository: widget.courierDeliveriesRepository),
-            const AuthenticatedSectionPage(
-              title: 'Earnings',
-              subtitle: 'Your courier earnings will appear here.',
-              icon: Icons.account_balance_wallet_outlined,
-            ),
+            CourierEarningsPage(repository: widget.courierEarningsRepository),
             CourierProfilePage(
               onLogout: widget.onLogout,
               repository: widget.courierProfileRepository,
