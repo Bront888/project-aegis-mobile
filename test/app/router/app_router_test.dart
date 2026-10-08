@@ -5,8 +5,10 @@ import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_delivery.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_profile.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_earnings.dart';
 import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_deliveries_repository.dart';
 import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_profile_repository.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_earnings_repository.dart';
 import 'package:project_aegis_mobile/features/courier/presentation/pages/courier_home_page.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
@@ -83,6 +85,21 @@ class _FakeCourierProfileRepository implements CourierProfileRepository {
       );
 }
 
+class _FakeCourierEarningsRepository implements CourierEarningsRepository {
+  @override
+  Future<CourierEarningsSummary> getSummary() async =>
+      const CourierEarningsSummary(
+        availableBalanceKobo: 0,
+        pendingEarningsKobo: 0,
+        totalEarnedKobo: 0,
+        currency: 'NGN',
+        recentEarnings: [],
+      );
+
+  @override
+  Future<List<CourierEarning>> getHistory() async => const [];
+}
+
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<List<PharmacistOrder>> getOrders() async => const [];
@@ -141,6 +158,9 @@ void main() {
               : null,
           courierProfileRepository: role == UserRole.courier
               ? _FakeCourierProfileRepository()
+              : null,
+          courierEarningsRepository: role == UserRole.courier
+              ? _FakeCourierEarningsRepository()
               : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
