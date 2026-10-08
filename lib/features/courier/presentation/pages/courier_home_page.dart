@@ -6,10 +6,11 @@ import '../../domain/entities/courier_delivery.dart';
 import '../../domain/repositories/courier_deliveries_repository.dart';
 
 class CourierHomePage extends StatefulWidget {
-  const CourierHomePage({required this.userName, this.repository, this.onOpenDeliveries, super.key});
+  const CourierHomePage({required this.userName, this.repository, this.onOpenDeliveries, this.onOpenSupport, super.key});
   final String userName;
   final CourierDeliveriesRepository? repository;
   final VoidCallback? onOpenDeliveries;
+  final VoidCallback? onOpenSupport;
 
   @override
   State<CourierHomePage> createState() => _CourierHomePageState();
@@ -131,7 +132,7 @@ class _CourierHomePageState extends State<CourierHomePage> {
                             _CourierActionCard(
                               icon: Icons.support_agent_outlined,
                               label: 'Support',
-                              onTap: () {},
+                              onTap: widget.onOpenSupport ?? () {},
                             ),
                           ],
                         ),

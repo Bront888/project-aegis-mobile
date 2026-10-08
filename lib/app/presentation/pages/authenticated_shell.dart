@@ -5,6 +5,8 @@ import '../../../features/auth/domain/entities/authenticated_user.dart';
 import '../../../features/courier/domain/repositories/courier_deliveries_repository.dart';
 import '../../../features/courier/presentation/pages/courier_deliveries_page.dart';
 import '../../../features/courier/presentation/pages/courier_home_page.dart';
+import '../../../features/courier/presentation/pages/courier_profile_page.dart';
+import '../../../features/courier/presentation/pages/courier_support_page.dart';
 import '../../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../../features/patient/domain/repositories/patient_orders_repository.dart';
 import '../../../features/patient/presentation/pages/patient_care_page.dart';
@@ -98,6 +100,9 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             CourierHomePage(
               userName: widget.user.fullName,
               repository: widget.courierDeliveriesRepository,
+              onOpenSupport: () => Navigator.of(context).push<void>(
+                MaterialPageRoute<void>(builder: (_) => const CourierSupportPage()),
+              ),
             ),
             CourierDeliveriesPage(repository: widget.courierDeliveriesRepository),
             const AuthenticatedSectionPage(
@@ -105,7 +110,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               subtitle: 'Your courier earnings will appear here.',
               icon: Icons.account_balance_wallet_outlined,
             ),
-            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+            CourierProfilePage(onLogout: widget.onLogout),
           ],
         UserRole.admin => [
             RoleHomePage(
