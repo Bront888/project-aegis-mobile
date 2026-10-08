@@ -47,7 +47,9 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
               title: 'We couldn’t load your earnings',
               message: 'Check your connection and try again.',
               actionLabel: 'Try again',
-              onAction: _refresh,
+              onAction: () {
+                _refresh();
+              },
             );
           }
           final summary = snapshot.data;
@@ -203,7 +205,7 @@ class _Message extends StatelessWidget {
   final String title;
   final String message;
   final String? actionLabel;
-  final Future<void> Function()? onAction;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) => Center(
