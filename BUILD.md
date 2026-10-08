@@ -537,7 +537,7 @@ Implemented:
 
 ## M5.9 — Courier Profile / Support
 
-**Status: IMPLEMENTED — TEST VERIFICATION PENDING**
+**Status: COMPLETE — TESTS GREEN**
 
 Backend:
 
@@ -714,11 +714,54 @@ M5.5 ██████████ COMPLETE
 M5.6 ██████████ COMPLETE
 M5.7 ██████████ COMPLETE
 M5.8 ██████████ COMPLETE
-M5.9 █████████░ IMPLEMENTED / VERIFY
-M5.10░░░░░░░░░░ PLANNED
+M5.9 ██████████ COMPLETE
+M5.10 █████████░ IMPLEMENTED / VERIFY
 ```
 
-**Immediate next action:** verify M5.9 locally. Once clean, proceed to M5.10 — Courier Integration & Hardening.
+**Verification:** User confirmed the complete Flutter test suite is green.
+
+---
+
+## M5.10 — Courier Earnings
+
+**Status: IMPLEMENTED — TEST VERIFICATION PENDING**
+
+Financial architecture decision:
+
+- courier finance is ledger-first;
+- CourierProfile does not store authoritative balance fields;
+- completed deliveries create one fixed courier earning;
+- earning amount is stored in integer kobo with NGN currency;
+- earning creation is tied to successful delivery completion;
+- earning creation is idempotent at the order level;
+- courier balance is derived from ledger entries;
+- mobile reads authoritative financial values from the backend;
+- withdrawals are not executed in M5.10 and remain part of S9 Payments & Finance;
+- initial earning policy is a configurable backend record seeded at ₦500 per completed delivery.
+
+Backend:
+
+- added courier earning policy, courier earning, and courier ledger structures;
+- added migration;
+- completed delivery now creates one earning and corresponding ledger credit;
+- added courier-scoped earnings summary endpoint;
+- added courier-scoped earnings history endpoint;
+- added authorization and ownership coverage.
+
+Mobile:
+
+- added courier earnings entity/model/repository;
+- added API-backed Courier Earnings page;
+- added available balance, total earned, pending earnings, recent earnings, and withdrawal schedule messaging;
+- connected the courier Earnings navigation destination;
+- added widget-test coverage;
+- injected the earnings repository through the router/shell for deterministic tests.
+
+**Verification:** Pending local backend/mobile test execution.
+
+---
+
+## 9. Overall Future Roadmap
 
 ---
 
