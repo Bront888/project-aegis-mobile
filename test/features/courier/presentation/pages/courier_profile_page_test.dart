@@ -52,6 +52,11 @@ void main() {
     expect(find.text('Motorcycle'), findsOneWidget);
     expect(find.text('ABC-123-XY'), findsOneWidget);
     expect(find.text('Lagos Mainland'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Ada Hopper'),
+      300,
+      scrollable: find.byType(Scrollable),
+    );
     expect(find.text('Ada Hopper'), findsOneWidget);
     expect(find.text('Verified'), findsOneWidget);
   });

@@ -148,6 +148,7 @@ void main() {
 
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
+    await tester.pumpAndSettle();
 
     expect(find.byType(CourierHomePage), findsOneWidget);
     expect(find.text('Welcome Test'), findsOneWidget);
