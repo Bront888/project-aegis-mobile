@@ -126,7 +126,7 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
         leading: const Icon(Icons.local_shipping_outlined),
         title: Text('+ ' + _formatMoney(earning.amountKobo, earning.currency)),
         subtitle: Text(
-          'Delivery #' + earning.orderId.toString() + ' · ' + earning.medicineName,
+          'Delivery #${earning.orderId} · ${earning.medicineName},
         ),
         trailing: Text(_formatDate(earning.createdAt)),
       ),
@@ -135,13 +135,11 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
 
   String _formatMoney(int kobo, String currency) {
     final amount = (kobo / 100).toStringAsFixed(2);
-    return currency == 'NGN' ? '₦' + amount : currency + ' ' + amount;
+    return currency == 'NGN' ? '₦' + amount : ${currency} $amount;
   }
 
   String _formatDate(DateTime value) =>
-      value.year.toString().padLeft(4, '0') + '-' +
-      value.month.toString().padLeft(2, '0') + '-' +
-      value.day.toString().padLeft(2, '0');
+      ${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')};
 }
 
 class _BalanceCard extends StatelessWidget {
@@ -152,7 +150,7 @@ class _BalanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final amount = (summary.availableBalanceKobo / 100).toStringAsFixed(2);
     final value =
-        summary.currency == 'NGN' ? '₦' + amount : summary.currency + ' ' + amount;
+        summary.currency == 'NGN' ? '₦' + amount : ${summary.currency} $amount;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(24),
