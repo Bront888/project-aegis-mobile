@@ -4,7 +4,9 @@ import 'package:project_aegis_mobile/app/presentation/pages/authenticated_sectio
 import 'package:project_aegis_mobile/app/router/app.router.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_delivery.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_profile.dart';
 import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_deliveries_repository.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_profile_repository.dart';
 import 'package:project_aegis_mobile/features/courier/presentation/pages/courier_home_page.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_care_update.dart';
@@ -58,6 +60,27 @@ class _FakeCourierDeliveriesRepository implements CourierDeliveriesRepository {
   @override
   Future<CourierDelivery> completeDelivery(int orderId) async =>
       throw UnimplementedError('completeDelivery is not used by this test');
+}
+
+
+class _FakeCourierProfileRepository implements CourierProfileRepository {
+  @override
+  Future<CourierProfile> getMyProfile() async => const CourierProfile(
+        userId: 1,
+        fullName: 'Test User',
+        email: 'test@example.com',
+        phoneNumber: '08000000000',
+        governmentIdType: 'National ID',
+        vehicleType: 'Motorcycle',
+        vehicleRegistrationNumber: 'TEST-123',
+        driverLicenseNumber: 'DL-123',
+        driverLicenseExpiryDate: '2030-01-01',
+        deliveryCoverageArea: 'Test Area',
+        emergencyContactName: 'Test Contact',
+        emergencyContactRelationship: 'Sibling',
+        emergencyContactPhone: '08000000001',
+        verificationStatus: 'verified',
+      );
 }
 
 class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
@@ -116,6 +139,9 @@ void main() {
           courierDeliveriesRepository: role == UserRole.courier
               ? _FakeCourierDeliveriesRepository()
               : null,
+          courierProfileRepository: role == UserRole.courier
+              ? _FakeCourierProfileRepository()
+              : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
                   title: 'Professional Verification',
@@ -148,7 +174,6 @@ void main() {
 
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
-    await tester.pumpAndSettle();
 
     expect(find.byType(CourierHomePage), findsOneWidget);
     expect(find.text('Welcome Test'), findsOneWidget);
