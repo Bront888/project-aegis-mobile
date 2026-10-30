@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/presentation/widgets/edit_profile_dialog.dart';
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
+import '../../../../app/presentation/widgets/osbront_dialogs.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../data/repositories/patient_profile_repository_impl.dart';
 import '../../domain/entities/patient_profile.dart';
 import '../../domain/repositories/patient_profile_repository.dart';
+import 'medicine_search_page.dart';
+import 'patient_orders_page.dart';
 
 class PatientProfilePage extends StatefulWidget {
   const PatientProfilePage({
@@ -42,108 +46,49 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
   }
 
   Future<void> _editProfile() async {
-    final nameController = TextEditingController(text: _fullName);
-    final phoneController = TextEditingController(text: _phoneNumber);
-    final addressController = TextEditingController(text: _address);
-    final pictureController = TextEditingController(
-      text: _profilePicture ?? '',
+    final result = await showEditProfileDialog(
+      context,
+      repository: _repository,
+      fullName: _fullName,
+      phoneNumber: _phoneNumber,
+      address: _address,
+      profilePicture: _profilePicture,
     );
-
-    final result = await showDialog<PatientProfile>(
-      context: context,
-      builder: (context) {
-        var isSaving = false;
-        String? error;
-
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            Future<void> save() async {
-              setDialogState(() {
-                isSaving = true;
-                error = null;
-              });
-              try {
-                final profile = await _repository.updateProfile(
-                  fullName: nameController.text.trim(),
-                  phoneNumber: phoneController.text.trim(),
-                  residentialAddress: addressController.text.trim(),
-                  profilePicture: pictureController.text.trim().isEmpty
-                      ? null
-                      : pictureController.text.trim(),
-                );
-                if (context.mounted) Navigator.of(context).pop(profile);
-              } catch (_) {
-                setDialogState(() {
-                  isSaving = false;
-                  error = 'We couldn’t save your profile. Try again.';
-                });
-              }
-            }
-
-            return AlertDialog(
-              title: const Text('Edit profile'),
-              content: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: nameController,
-                      decoration: const InputDecoration(labelText: 'Full name'),
-                    ),
-                    TextField(
-                      controller: phoneController,
-                      decoration:
-                          const InputDecoration(labelText: 'Phone number'),
-                    ),
-                    TextField(
-                      controller: addressController,
-                      decoration:
-                          const InputDecoration(labelText: 'Address'),
-                    ),
-                    TextField(
-                      controller: pictureController,
-                      decoration: const InputDecoration(
-                        labelText: 'Profile photo reference',
-                      ),
-                    ),
-                    if (error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(
-                        error!,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed:
-                      isSaving ? null : () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
-                ),
-                FilledButton(
-                  onPressed: isSaving ? null : save,
-                  child: Text(isSaving ? 'Saving…' : 'Save'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-
-    nameController.dispose();
-    phoneController.dispose();
-    addressController.dispose();
-    pictureController.dispose();
 
     if (result == null || !mounted) return;
     setState(() {
       _applyProfile(result);
     });
+  }
+
+  void _openOrders() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const PatientOrdersPage()),
+    );
+  }
+
+  /// Bottom navigation shown when this page is pushed over the shell.
+  void _selectNavigation(int index) {
+    switch (index) {
+      case 0:
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      case 1:
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(builder: (_) => const MedicineSearchPage()),
+        );
+      case 2:
+        showComingSoonSheet(
+          context,
+          feature: 'Appointments',
+          icon: Icons.calendar_month_outlined,
+        );
+      case 3:
+        showComingSoonSheet(
+          context,
+          feature: 'Lab reports',
+          icon: Icons.assignment_outlined,
+        );
+    }
   }
 
   void _applyProfile(PatientProfile profile) {
@@ -252,40 +197,57 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
           const SizedBox(height: 20),
           Card(
             child: Column(
-              children: const [
+              children: [
                 _ProfileAction(
                   icon: Icons.receipt_long_outlined,
                   title: 'My orders',
+                  onTap: _openOrders,
                 ),
                 _ProfileAction(
                   icon: Icons.science_outlined,
                   title: 'My lab tests',
+                  onTap: () => showComingSoonSheet(
+                    context,
+                    feature: 'Lab tests',
+                    icon: Icons.science_outlined,
+                  ),
                 ),
                 _ProfileAction(
                   icon: Icons.medical_services_outlined,
                   title: 'My consultation',
+                  onTap: () => showComingSoonSheet(
+                    context,
+                    feature: 'Consultations',
+                    icon: Icons.medical_services_outlined,
+                  ),
                 ),
                 _ProfileAction(
                   icon: Icons.payments_outlined,
                   title: 'Payment history',
+                  onTap: () => showComingSoonSheet(
+                    context,
+                    feature: 'Payment history',
+                    icon: Icons.payments_outlined,
+                  ),
                 ),
                 _ProfileAction(
                   icon: Icons.settings_outlined,
                   title: 'Settings',
+                  onTap: () => showSettingsSheet(context),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 18),
           OutlinedButton(
-            onPressed: widget.onLogout,
+            onPressed: () => requestLogout(context, widget.onLogout),
             child: const Text('Log out'),
           ),
         ],
       ),
       bottomNavigationBar: OsbrontBottomNav(
         currentIndex: 4,
-        onSelected: (_) {},
+        onSelected: _selectNavigation,
         items: const [
           OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
           OsbrontNavItem(
@@ -345,10 +307,15 @@ class _Metric extends StatelessWidget {
 }
 
 class _ProfileAction extends StatelessWidget {
-  const _ProfileAction({required this.icon, required this.title});
+  const _ProfileAction({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String title;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -357,6 +324,7 @@ class _ProfileAction extends StatelessWidget {
       leading: Icon(icon, color: colors.primary),
       title: Text(title),
       trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
     );
   }
 }

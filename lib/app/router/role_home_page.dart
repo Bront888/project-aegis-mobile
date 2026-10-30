@@ -1,16 +1,26 @@
 import 'package:flutter/material.dart';
 
-import '../presentation/widgets/osbront_bottom_nav.dart';
-import '../presentation/widgets/osbront_brand_header.dart';
 import '../../features/auth/domain/entities/authenticated_user.dart';
+import '../presentation/widgets/osbront_action_card.dart';
+import '../presentation/widgets/osbront_brand_header.dart';
+import '../presentation/widgets/osbront_dialogs.dart';
+import '../presentation/widgets/osbront_entrance.dart';
+import '../presentation/widgets/osbront_hero_header.dart';
+import '../theme/app_tokens.dart';
 import 'role_profile_page.dart';
 
-class RoleHomePage extends StatefulWidget {
+/// Home page for courier and admin accounts.
+///
+/// Inside the authenticated shell, [onOpenTab] switches the shell's bottom
+/// navigation so every action lands on a real screen. Without it (for example
+/// when the page is shown on its own) actions fall back to pushing pages.
+class RoleHomePage extends StatelessWidget {
   const RoleHomePage({
     required this.user,
     required this.onLogout,
     required this.title,
     required this.route,
+    this.onOpenTab,
     super.key,
   });
 
@@ -18,16 +28,13 @@ class RoleHomePage extends StatefulWidget {
   final VoidCallback onLogout;
   final String title;
   final String route;
+  final ValueChanged<int>? onOpenTab;
 
-  @override
-  State<RoleHomePage> createState() => _RoleHomePageState();
-}
-
-class _RoleHomePageState extends State<RoleHomePage> {
-  int _currentIndex = 0;
+  /// Index of the Profile tab in the shell for courier and admin accounts.
+  static const int _profileTab = 3;
 
   String get _roleName {
-    switch (widget.user.role) {
+    switch (user.role) {
       case UserRole.pharmacist:
         return 'Pharmacist';
       case UserRole.courier:
@@ -39,180 +46,208 @@ class _RoleHomePageState extends State<RoleHomePage> {
     }
   }
 
-  List<OsbrontNavItem> get _navItems {
-    switch (widget.user.role) {
-      case UserRole.pharmacist:
-        return const [
-          OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-          OsbrontNavItem(icon: Icons.inventory_2_outlined, label: 'Inventory'),
-          OsbrontNavItem(icon: Icons.bar_chart_outlined, label: 'Reports'),
-          OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-        ];
+  /// Tab used by the primary hero button, with its label.
+  ({String label, int tab}) get _primaryAction {
+    switch (user.role) {
       case UserRole.courier:
-        return const [
-          OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.local_shipping_outlined, label: 'Deliveries'),
-          OsbrontNavItem(icon: Icons.account_balance_wallet_outlined, label: 'Earnings'),
-          OsbrontNavItem(icon: Icons.support_agent_outlined, label: 'Support'),
-          OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-        ];
+        return (label: 'View deliveries', tab: 1);
       case UserRole.admin:
-        return const [
-          OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.people_outline, label: 'Users'),
-          OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacies'),
-          OsbrontNavItem(icon: Icons.bar_chart_outlined, label: 'Reports'),
-          OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-        ];
+        return (label: 'Review verifications', tab: 1);
+      case UserRole.pharmacist:
       case UserRole.patient:
-        return const [];
+        return (label: 'View orders', tab: 1);
     }
-  }
-
-  void _selectNavigation(int index) {
-    if (index == _navItems.length - 1) {
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
-        ),
-      );
-      return;
-    }
-    setState(() => _currentIndex = index);
   }
 
   List<_ActionData> get _actions {
-    switch (widget.user.role) {
+    switch (user.role) {
       case UserRole.pharmacist:
         return const [
-          _ActionData(Icons.inventory_2_outlined, 'Manage orders'),
-          _ActionData(Icons.medication_outlined, 'Update inventory'),
-          _ActionData(Icons.people_outline, 'View customers'),
-          _ActionData(Icons.storefront_outlined, 'Pharmacy profile'),
+          _ActionData(Icons.inventory_2_outlined, 'Manage orders', tab: 1),
+          _ActionData(Icons.medication_outlined, 'Update inventory', tab: 2),
+          _ActionData(
+            Icons.people_outline,
+            'View customers',
+            comingSoon: 'Customers',
+          ),
+          _ActionData(Icons.storefront_outlined, 'Pharmacy profile', tab: 3),
         ];
       case UserRole.courier:
         return const [
-          _ActionData(Icons.local_shipping_outlined, 'My deliveries'),
-          _ActionData(Icons.qr_code_scanner_outlined, 'Scan package'),
-          _ActionData(Icons.account_balance_wallet_outlined, 'Earnings'),
-          _ActionData(Icons.support_agent_outlined, 'Support'),
+          _ActionData(Icons.local_shipping_outlined, 'My deliveries', tab: 1),
+          _ActionData(
+            Icons.qr_code_scanner_outlined,
+            'Scan package',
+            comingSoon: 'Package scanning',
+          ),
+          _ActionData(
+            Icons.account_balance_wallet_outlined,
+            'Earnings',
+            tab: 2,
+          ),
+          _ActionData(
+            Icons.support_agent_outlined,
+            'Support',
+            opensSupport: true,
+          ),
         ];
       case UserRole.admin:
         return const [
-          _ActionData(Icons.people_outline, 'Manage users'),
-          _ActionData(Icons.local_pharmacy_outlined, 'Manage pharmacies'),
-          _ActionData(Icons.inventory_2_outlined, 'View orders'),
-          _ActionData(Icons.bar_chart_outlined, 'Platform reports'),
+          _ActionData(Icons.people_outline, 'Manage users', tab: 1),
+          _ActionData(Icons.local_pharmacy_outlined, 'Manage pharmacies', tab: 2),
+          _ActionData(
+            Icons.inventory_2_outlined,
+            'View orders',
+            comingSoon: 'Order oversight',
+            message: 'Order oversight lives in the OSBRONT admin app.',
+          ),
+          _ActionData(
+            Icons.bar_chart_outlined,
+            'Platform reports',
+            comingSoon: 'Platform reports',
+            message: 'Platform reports live in the OSBRONT admin app.',
+          ),
         ];
       case UserRole.patient:
         return const [];
     }
+  }
+
+  void _openProfile(BuildContext context) {
+    if (onOpenTab != null) {
+      onOpenTab!(_profileTab);
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => RoleProfilePage(user: user, onLogout: onLogout),
+      ),
+    );
+  }
+
+  void _openTab(BuildContext context, int tab) {
+    if (onOpenTab != null) {
+      onOpenTab!(tab);
+      return;
+    }
+    // Standalone fallback: only the profile has a page of its own here.
+    if (tab == _profileTab) {
+      _openProfile(context);
+    }
+  }
+
+  void _runAction(BuildContext context, _ActionData action) {
+    if (action.opensSupport) {
+      showSupportSheet(context, user);
+      return;
+    }
+    final tab = action.tab;
+    if (tab != null && onOpenTab != null) {
+      onOpenTab!(tab);
+      return;
+    }
+    showComingSoonSheet(
+      context,
+      feature: action.comingSoon ?? action.title,
+      icon: action.icon,
+      message: action.message,
+    );
+  }
+
+  void _showNotifications(BuildContext context) {
+    showOsbrontSheet(
+      context,
+      icon: Icons.notifications_none_rounded,
+      title: 'Notifications',
+      message: 'You are all caught up. Updates about your work will appear '
+          'here as they happen.',
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final firstName = widget.user.fullName.trim().split(' ').first;
+    final firstName = user.fullName.trim().split(' ').first;
+    final actions = _actions;
+    final primary = _primaryAction;
 
     return Scaffold(
       backgroundColor: colors.surface,
-      body: SafeArea(
-        bottom: false,
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 26),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      colors.surface,
-                      colors.primary.withValues(alpha: 0.16),
-                      colors.primary.withValues(alpha: 0.82),
-                    ],
-                    stops: const [0, 0.38, 1],
-                  ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(32),
-                    bottomRight: Radius.circular(32),
-                  ),
-                ),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: OsbrontHeroHeader(
+              child: SafeArea(
+                bottom: false,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const OsbrontBrandHeader(),
+                        const OsbrontBrandHeader(onDark: true),
                         const Spacer(),
                         IconButton(
-                          onPressed: () {},
+                          onPressed: () => _showNotifications(context),
+                          tooltip: 'Notifications',
+                          color: Colors.white,
                           icon: const Icon(Icons.notifications_none_rounded),
                         ),
                       ],
                     ),
                     const SizedBox(height: 28),
-                    Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 25,
-                          backgroundColor: colors.surface,
-                          child: Icon(Icons.person, color: colors.primary),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Welcome $firstName',
-                            style: theme.textTheme.headlineSmall?.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
+                    OsbrontEntrance(
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 25,
+                            backgroundColor: Colors.white,
+                            child: Icon(Icons.person, color: colors.primary),
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _roleName,
-                      style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
-                    ),
-                    const SizedBox(height: 20),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () {},
-                            style: FilledButton.styleFrom(
-                              backgroundColor: colors.primary,
-                              foregroundColor: Colors.white,
-                              side: const BorderSide(color: Colors.white, width: 1.5),
-                            ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
                             child: Text(
-                              widget.user.role == UserRole.courier
-                                  ? 'View deliveries'
-                                  : widget.user.role == UserRole.admin
-                                      ? 'View reports'
-                                      : 'View orders',
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => RoleProfilePage(
-                                  user: widget.user,
-                                  onLogout: widget.onLogout,
-                                ),
+                              'Welcome $firstName',
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
                               ),
                             ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    Text(
+                      _roleName,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: Colors.white70,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () => _openTab(context, primary.tab),
                             style: FilledButton.styleFrom(
-                              backgroundColor: colors.surface,
+                              backgroundColor: Colors.white,
                               foregroundColor: colors.primary,
+                            ),
+                            child: Text(primary.label),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => _openProfile(context),
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              side: const BorderSide(
+                                color: Colors.white70,
+                                width: 1.5,
+                              ),
                             ),
                             child: const Text('View profile'),
                           ),
@@ -223,97 +258,73 @@ class _RoleHomePageState extends State<RoleHomePage> {
                 ),
               ),
             ),
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 30),
-              sliver: SliverList(
-                delegate: SliverChildListDelegate([
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: const Row(
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 30),
+            sliver: SliverList(
+              delegate: SliverChildListDelegate([
+                Text(
+                  'Quick Actions',
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                for (var row = 0; row + 1 < actions.length; row += 2) ...[
+                  if (row > 0) const SizedBox(height: AppSpacing.md),
+                  OsbrontEntrance(
+                    delay: Duration(milliseconds: 80 * (row ~/ 2 + 1)),
+                    child: Row(
                       children: [
-                        Expanded(child: Text('OSBRONT workspace')),
-                        Icon(Icons.arrow_forward_rounded, size: 20),
+                        Expanded(
+                          child: OsbrontActionCard(
+                            icon: actions[row].icon,
+                            title: actions[row].title,
+                            onTap: () => _runAction(context, actions[row]),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: OsbrontActionCard(
+                            icon: actions[row + 1].icon,
+                            title: actions[row + 1].title,
+                            onTap: () => _runAction(context, actions[row + 1]),
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
-                  Text(
-                    'Quick Actions',
-                    style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(child: _ActionCard(data: _actions[0])),
-                      const SizedBox(width: 12),
-                      Expanded(child: _ActionCard(data: _actions[1])),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(child: _ActionCard(data: _actions[2])),
-                      const SizedBox(width: 12),
-                      Expanded(child: _ActionCard(data: _actions[3])),
-                    ],
-                  ),
-                ]),
-              ),
+                ],
+              ]),
             ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: OsbrontBottomNav(
-        currentIndex: _currentIndex,
-        onSelected: _selectNavigation,
-        items: _navItems,
+          ),
+        ],
       ),
     );
   }
 }
 
 class _ActionData {
-  const _ActionData(this.icon, this.title);
+  const _ActionData(
+    this.icon,
+    this.title, {
+    this.tab,
+    this.comingSoon,
+    this.message,
+    this.opensSupport = false,
+  });
 
   final IconData icon;
   final String title;
-}
 
-class _ActionCard extends StatelessWidget {
-  const _ActionCard({required this.data});
+  /// Shell tab this action opens, when it has one.
+  final int? tab;
 
-  final _ActionData data;
+  /// Feature name shown in the placeholder sheet when there is no tab.
+  final String? comingSoon;
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Material(
-      color: colors.surface,
-      elevation: 3,
-      borderRadius: BorderRadius.circular(22),
-      child: SizedBox(
-        height: 132,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Container(
-              width: 58,
-              height: 58,
-              decoration: BoxDecoration(
-                color: colors.primary.withValues(alpha: 0.10),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(data.icon, color: colors.primary, size: 28),
-            ),
-            const SizedBox(height: 12),
-            Text(data.title, style: const TextStyle(fontWeight: FontWeight.w700)),
-          ],
-        ),
-      ),
-    );
-  }
+  /// Optional replacement for the default placeholder message.
+  final String? message;
+
+  final bool opensSupport;
 }

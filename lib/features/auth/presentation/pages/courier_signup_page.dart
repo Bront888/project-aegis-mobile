@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
+import '../../data/repositories/mock_document_upload_repository.dart';
+import '../../data/repositories/signup_draft_store.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/document_upload_repository.dart';
+import '../widgets/document_upload_field.dart';
 import '../widgets/signup_navigation.dart';
 import '../widgets/signup_progress_indicator.dart';
 import '../widgets/signup_step.dart';
@@ -28,7 +32,13 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
 
   final _controllers = <String, TextEditingController>{};
   final _stepKeys = List.generate(4, (_) => GlobalKey<FormState>());
+  static const _draftRole = 'courier';
+  static const _neverSaved = {'password', 'confirm_password'};
+
   late final AuthRepository _authRepository;
+  // Swap for the real upload repository once POST /uploads is live.
+  final DocumentUploadRepository _uploads = const MockDocumentUploadRepository();
+  final SignupDraftStore _draftStore = SignupDraftStore();
   int _currentStep = 0;
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -41,7 +51,41 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
   void initState() {
     super.initState();
     _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage());
+    _restoreDraft();
   }
+
+  Future<void> _restoreDraft() async {
+    final draft = await _draftStore.load(_draftRole);
+    if (draft == null || !mounted) return;
+    final hasContent = draft.values.values.any((v) => v.trim().isNotEmpty);
+    if (!hasContent) return;
+    setState(() {
+      draft.values.forEach((key, value) {
+        if (!_neverSaved.contains(key)) _controller(key).text = value;
+      });
+      // Passwords are never saved, so resume on the first step, which asks
+      // for one.
+      _currentStep = 0;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Welcome back. We saved your details. Choose a password to continue.'),
+      ),
+    );
+  }
+
+  Future<void> _saveDraft() => _draftStore.save(
+        _draftRole,
+        SignupDraft(
+          step: _currentStep,
+          values: {
+            for (final entry in _controllers.entries)
+              if (!_neverSaved.contains(entry.key) &&
+                  entry.value.text.trim().isNotEmpty)
+                entry.key: entry.value.text.trim(),
+          },
+        ),
+      );
 
   @override
   void dispose() {
@@ -60,6 +104,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
       if (form == null || !form.validate()) return;
       FocusScope.of(context).unfocus();
       setState(() => _currentStep++);
+      _saveDraft();
       return;
     }
     await _submit();
@@ -73,6 +118,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
     }
     FocusScope.of(context).unfocus();
     setState(() => _currentStep--);
+    _saveDraft();
   }
 
   Future<void> _submit() async {
@@ -90,6 +136,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
 
     try {
       await _authRepository.registerCourier(data: data);
+      await _draftStore.clear(_draftRole);
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -281,7 +328,16 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('phone_number', keyboardType: TextInputType.phone),
               _field('date_of_birth', hint: 'YYYY-MM-DD'),
               _field('residential_address', maxLines: 3),
-              _field('profile_picture', required: false),
+              DocumentUploadField(
+                controller: _controller('profile_picture'),
+                label: 'Profile photo',
+                kind: 'profile_photo',
+                repository: _uploads,
+                required: false,
+                enabled: !_isLoading,
+                icon: Icons.account_circle_outlined,
+                hint: 'Optional. A clear photo of your face.',
+              ),
               _field('password', password: true),
               _field('confirm_password', confirmPassword: true),
             ],
@@ -298,7 +354,15 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
             children: [
               _field('government_id_type', hint: 'e.g. NIN, International Passport'),
               _field('government_id_number'),
-              _field('government_id_document'),
+              DocumentUploadField(
+                controller: _controller('government_id_document'),
+                label: 'Government ID',
+                kind: 'government_id',
+                repository: _uploads,
+                enabled: !_isLoading,
+                icon: Icons.verified_user_outlined,
+                hint: 'Photo or scan of your ID',
+              ),
               const SignupTrustNote(
                 text: 'We use these details to verify your identity and protect patients, pharmacies, and couriers.',
               ),
@@ -318,7 +382,15 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('vehicle_registration_number'),
               _field('driver_license_number'),
               _field('driver_license_expiry_date', hint: 'YYYY-MM-DD'),
-              _field('driver_license_document'),
+              DocumentUploadField(
+                controller: _controller('driver_license_document'),
+                label: "Driver's licence",
+                kind: 'driver_licence',
+                repository: _uploads,
+                enabled: !_isLoading,
+                icon: Icons.badge_outlined,
+                hint: 'Photo of the front of your licence',
+              ),
               _field('delivery_coverage_area', maxLines: 2),
               const SignupTrustNote(
                 text: 'These details help us verify that deliveries are handled by an appropriately licensed courier using an approved vehicle.',
@@ -332,18 +404,23 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
         key: _stepKeys[3],
         child: SignupStep(
           title: 'Supporting Documents',
-          description: 'Provide the remaining references required to complete your courier application.',
+          description: 'Upload the remaining documents required to complete your courier application.',
           child: Column(
             children: [
-              _field('profile_document'),
+              DocumentUploadField(
+                controller: _controller('profile_document'),
+                label: 'Supporting document',
+                kind: 'courier_supporting_document',
+                repository: _uploads,
+                enabled: !_isLoading,
+                icon: Icons.description_outlined,
+                hint: 'For example proof of address or a guarantor letter',
+              ),
               _field('emergency_contact_name'),
               _field('emergency_contact_relationship'),
               _field('emergency_contact_phone', keyboardType: TextInputType.phone),
               const SignupTrustNote(
                 text: 'These references help complete your courier verification and support a safe delivery network.',
-              ),
-              const SignupTrustNote(
-                text: 'The current registration API accepts document references. Secure file upload will be introduced separately.',
               ),
             ],
           ),
@@ -412,7 +489,11 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
             Expanded(
               flex: 2,
               child: Text(
-                _hasValue(key) ? _controller(key).text.trim() : 'Not provided',
+                !_hasValue(key)
+                    ? 'Not provided'
+                    : (key.endsWith('_document') || key == 'profile_picture')
+                        ? 'Uploaded'
+                        : _controller(key).text.trim(),
                 textAlign: TextAlign.end,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),

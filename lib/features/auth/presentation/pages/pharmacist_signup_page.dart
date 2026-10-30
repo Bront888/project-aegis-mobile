@@ -3,8 +3,14 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
+import '../../../patient/data/repositories/patient_pharmacy_repository_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
+import '../../data/repositories/mock_document_upload_repository.dart';
+import '../../data/repositories/signup_draft_store.dart';
 import '../../domain/repositories/auth_repository.dart';
+import '../../domain/repositories/document_upload_repository.dart';
+import '../widgets/document_upload_field.dart';
+import '../widgets/pharmacy_picker_field.dart';
 import '../widgets/signup_navigation.dart';
 import '../widgets/signup_progress_indicator.dart';
 import '../widgets/signup_step.dart';
@@ -29,7 +35,14 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
 
   final _controllers = <String, TextEditingController>{};
   final _stepKeys = List.generate(5, (_) => GlobalKey<FormState>());
+  static const _draftRole = 'pharmacist';
+  static const _neverSaved = {'password', 'confirm_password'};
+
   late final AuthRepository _authRepository;
+  late final PatientPharmacyRepositoryImpl _pharmacyRepository;
+  // Swap for the real upload repository once POST /uploads is live.
+  final DocumentUploadRepository _uploads = const MockDocumentUploadRepository();
+  final SignupDraftStore _draftStore = SignupDraftStore();
   int _currentStep = 0;
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -42,7 +55,42 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
   void initState() {
     super.initState();
     _authRepository = AuthRepositoryImpl(ApiClient(), SecureStorage());
+    _pharmacyRepository = PatientPharmacyRepositoryImpl(ApiClient());
+    _restoreDraft();
   }
+
+  Future<void> _restoreDraft() async {
+    final draft = await _draftStore.load(_draftRole);
+    if (draft == null || !mounted) return;
+    final hasContent = draft.values.values.any((v) => v.trim().isNotEmpty);
+    if (!hasContent) return;
+    setState(() {
+      draft.values.forEach((key, value) {
+        if (!_neverSaved.contains(key)) _controller(key).text = value;
+      });
+      // Passwords are never saved, so resume no later than the step that asks
+      // for one (Professional Details, index 1).
+      _currentStep = draft.step.clamp(0, 1).toInt();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Welcome back. We saved your details. Choose a password to continue.'),
+      ),
+    );
+  }
+
+  Future<void> _saveDraft() => _draftStore.save(
+        _draftRole,
+        SignupDraft(
+          step: _currentStep,
+          values: {
+            for (final entry in _controllers.entries)
+              if (!_neverSaved.contains(entry.key) &&
+                  entry.value.text.trim().isNotEmpty)
+                entry.key: entry.value.text.trim(),
+          },
+        ),
+      );
 
   @override
   void dispose() {
@@ -61,6 +109,7 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
       if (form == null || !form.validate()) return;
       FocusScope.of(context).unfocus();
       setState(() => _currentStep++);
+      _saveDraft();
       return;
     }
     await _submit();
@@ -74,6 +123,7 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
     }
     FocusScope.of(context).unfocus();
     setState(() => _currentStep--);
+    _saveDraft();
   }
 
   Future<void> _submit() async {
@@ -96,6 +146,7 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
 
     try {
       await _authRepository.registerPharmacist(data: data);
+      await _draftStore.clear(_draftRole);
       if (!mounted) return;
       await showDialog<void>(
         context: context,
@@ -289,7 +340,16 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
               _field('phone_number', keyboardType: TextInputType.phone),
               _field('date_of_birth', hint: 'YYYY-MM-DD'),
               _field('residential_address', maxLines: 3),
-              _field('profile_picture', required: false),
+              DocumentUploadField(
+                controller: _controller('profile_picture'),
+                label: 'Profile photo',
+                kind: 'profile_photo',
+                repository: _uploads,
+                required: false,
+                enabled: !_isLoading,
+                icon: Icons.account_circle_outlined,
+                hint: 'Optional. A clear photo of your face.',
+              ),
             ],
           ),
         ),
@@ -323,7 +383,11 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
           description: 'Link your professional account to the pharmacy you work with.',
           child: Column(
             children: [
-              _field('pharmacy_id', keyboardType: TextInputType.number),
+              PharmacyPickerField(
+                controller: _controller('pharmacy_id'),
+                repository: _pharmacyRepository,
+                enabled: !_isLoading,
+              ),
               _info('We use your pharmacy association to route professional activity correctly.'),
             ],
           ),
@@ -339,7 +403,15 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
             children: [
               _field('government_id_type', hint: 'e.g. NIN, International Passport'),
               _field('government_id_number'),
-              _field('government_id_document'),
+              DocumentUploadField(
+                controller: _controller('government_id_document'),
+                label: 'Government ID',
+                kind: 'government_id',
+                repository: _uploads,
+                enabled: !_isLoading,
+                icon: Icons.verified_user_outlined,
+                hint: 'Photo or scan of your ID',
+              ),
               const SignupTrustNote(
                 text: 'We use these details to verify your identity and protect patients, pharmacies, and the OSBRONT network.',
               ),
@@ -352,17 +424,24 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
         key: _stepKeys[4],
         child: SignupStep(
           title: 'Supporting Documents',
-          description: 'Provide the references for documents required to complete your application.',
+          description: 'Upload the documents required to complete your application.',
           child: Column(
             children: [
-              _field('professional_document'),
+              DocumentUploadField(
+                controller: _controller('professional_document'),
+                label: 'Practice licence',
+                kind: 'professional_licence',
+                repository: _uploads,
+                enabled: !_isLoading,
+                icon: Icons.description_outlined,
+                hint: 'Your PCN or practice licence',
+              ),
               _field('emergency_contact_name'),
               _field('emergency_contact_relationship'),
               _field('emergency_contact_phone', keyboardType: TextInputType.phone),
               const SignupTrustNote(
                 text: 'These references support verification of your professional status and help us keep the OSBRONT network trustworthy.',
               ),
-              _info('Document references are used for the current registration API. Secure file upload will be introduced separately.'),
             ],
           ),
         ),
@@ -428,7 +507,11 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
             Expanded(
               flex: 2,
               child: Text(
-                _hasValue(key) ? _controller(key).text.trim() : 'Not provided',
+                !_hasValue(key)
+                    ? 'Not provided'
+                    : (key.endsWith('_document') || key == 'profile_picture')
+                        ? 'Uploaded'
+                        : _controller(key).text.trim(),
                 textAlign: TextAlign.end,
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
               ),

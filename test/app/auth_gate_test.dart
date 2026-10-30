@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/auth_gate.dart';
 import 'package:project_aegis_mobile/app/theme/app_theme.dart';
+import 'package:project_aegis_mobile/core/network/session_events.dart';
 import 'package:project_aegis_mobile/core/storage/secure_storage.dart';
 import 'package:project_aegis_mobile/features/auth/data/models/authenticated_user_model.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
@@ -68,9 +69,47 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(find.text('Log out'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // Logging out asks for confirmation first.
+    expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
+    await tester.pumpAndSettle();
 
     expect(find.byType(GuestEntryPage), findsOneWidget);
+  });
+
+  testWidgets('an expired session returns to sign-in with an explanation',
+      (tester) async {
+    final events = SessionEvents();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AuthGate(
+          secureStorage: secureStorage,
+          sessionEvents: events,
+          patientOrdersRepository: patientOrdersRepository,
+          patientCareRepository: patientCareRepository,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(PatientHomePage), findsOneWidget);
+
+    events.notifySessionExpired();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PatientHomePage), findsNothing);
+    expect(find.byType(GuestEntryPage), findsOneWidget);
+    expect(secureStorage.session, isNull);
+    expect(
+      find.text('Your session expired. Please sign in again.'),
+      findsOneWidget,
+    );
+    // Sign-in opens straight away.
+    expect(find.text('Sign in as'), findsOneWidget);
   });
 }
 

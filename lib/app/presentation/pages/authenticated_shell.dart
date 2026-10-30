@@ -41,6 +41,8 @@ class AuthenticatedShell extends StatefulWidget {
 class _AuthenticatedShellState extends State<AuthenticatedShell> {
   int _currentIndex = 0;
 
+  void _openTab(int index) => setState(() => _currentIndex = index);
+
   List<OsbrontNavItem> get _items => switch (widget.user.role) {
         UserRole.patient => const [
             OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
@@ -95,6 +97,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               onLogout: widget.onLogout,
               title: 'Courier Home',
               route: '/courier',
+              onOpenTab: _openTab,
             ),
             const AuthenticatedSectionPage(
               title: 'Deliveries',
@@ -114,6 +117,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               onLogout: widget.onLogout,
               title: 'Admin Console',
               route: '/admin',
+              onOpenTab: _openTab,
             ),
             widget.adminVerificationPage ?? const AdminVerificationPage(),
             const AuthenticatedSectionPage(
@@ -133,7 +137,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
         bottomNavigationBar: OsbrontBottomNav(
           items: _items,
           currentIndex: _currentIndex,
-          onSelected: (index) => setState(() => _currentIndex = index),
+          onSelected: _openTab,
         ),
       );
 }

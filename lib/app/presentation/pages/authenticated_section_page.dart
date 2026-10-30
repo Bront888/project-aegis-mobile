@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/app_tokens.dart';
 import '../widgets/osbront_brand_header.dart';
+import '../widgets/osbront_entrance.dart';
+import '../widgets/osbront_hero_header.dart';
 
 class AuthenticatedSectionPage extends StatelessWidget {
   const AuthenticatedSectionPage({
@@ -21,51 +24,63 @@ class AuthenticatedSectionPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.surface,
-      body: SafeArea(
-        child: CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      colors.surface,
-                      colors.primary.withValues(alpha: 0.16),
-                      colors.primary.withValues(alpha: 0.82),
-                    ],
-                    stops: const [0, 0.38, 1],
-                  ),
-                  borderRadius: const BorderRadius.only(
-                    bottomLeft: Radius.circular(32),
-                    bottomRight: Radius.circular(32),
-                  ),
+      body: CustomScrollView(
+        slivers: [
+          SliverToBoxAdapter(
+            child: OsbrontHeroHeader(
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const OsbrontBrandHeader(onDark: true),
+                    const SizedBox(height: AppSpacing.xxl),
+                    Text(
+                      title,
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
                 ),
-                child: const OsbrontBrandHeader(),
               ),
             ),
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(28),
+          ),
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: OsbrontEntrance(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(icon, size: 56, color: colors.primary),
+                      Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.10),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(icon, size: 44, color: colors.primary),
+                      ),
                       const SizedBox(height: 20),
-                      Text(title, style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800), textAlign: TextAlign.center),
-                      const SizedBox(height: 8),
-                      Text(subtitle, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant, height: 1.45), textAlign: TextAlign.center),
+                      Text(
+                        subtitle,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
+                          height: 1.45,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ],
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
