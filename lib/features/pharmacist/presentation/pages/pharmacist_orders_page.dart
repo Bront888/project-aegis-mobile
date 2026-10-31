@@ -6,6 +6,7 @@ import '../../domain/entities/pharmacist_order.dart';
 import '../../../prescription/domain/repositories/prescription_repository.dart';
 import 'pharmacist_order_detail_page.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PharmacistOrdersPage extends StatefulWidget {
   const PharmacistOrdersPage({
@@ -79,7 +80,7 @@ class _PharmacistOrdersPageState extends State<PharmacistOrdersPage> {
         future: _ordersFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonList();
           }
 
           if (snapshot.hasError) {

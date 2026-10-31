@@ -7,6 +7,7 @@ import '../../domain/entities/patient_order.dart';
 import '../../domain/entities/patient_prescription.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
 import '../../domain/repositories/patient_prescriptions_repository.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PatientOrderDetailPage extends StatefulWidget {
   const PatientOrderDetailPage({
@@ -121,7 +122,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
         future: _orderFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonDetail();
           }
 
           if (snapshot.hasError) {
@@ -311,7 +312,16 @@ class _PrescriptionCardState extends State<_PrescriptionCard> {
                 ),
                 const SizedBox(height: 8),
                 if (snapshot.connectionState == ConnectionState.waiting)
-                  const LinearProgressIndicator()
+                  const SkeletonShimmer(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonLine(widthFactor: 0.4),
+                        SizedBox(height: 8),
+                        SkeletonLine(widthFactor: 0.7),
+                      ],
+                    ),
+                  )
                 else if (snapshot.hasError)
                   const Text('We couldn’t load prescription status.')
                 else if (prescription != null) ...[

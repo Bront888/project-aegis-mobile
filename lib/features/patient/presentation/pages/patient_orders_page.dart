@@ -5,6 +5,7 @@ import '../../data/repositories/patient_orders_repository_impl.dart';
 import '../../domain/entities/patient_order.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
 import 'patient_order_detail_page.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PatientOrdersPage extends StatefulWidget {
   const PatientOrdersPage({super.key, this.repository});
@@ -86,7 +87,7 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
           future: _ordersFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const SkeletonList();
             }
 
             if (snapshot.hasError) {

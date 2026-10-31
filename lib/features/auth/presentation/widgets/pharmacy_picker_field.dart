@@ -4,6 +4,7 @@ import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../patient/domain/entities/pharmacy.dart';
 import '../../../patient/domain/repositories/patient_pharmacy_repository.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 /// Searchable pharmacy chooser that replaces typing a raw pharmacy ID.
 ///
@@ -155,7 +156,7 @@ class _PharmacySheetState extends State<_PharmacySheet> {
                 future: _future,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const SkeletonList();
                   }
                   if (snapshot.hasError) {
                     return Center(

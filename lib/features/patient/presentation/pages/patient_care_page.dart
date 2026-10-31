@@ -4,6 +4,7 @@ import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_care_repository_impl.dart';
 import '../../domain/entities/patient_care_update.dart';
 import '../../domain/repositories/patient_care_repository.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PatientCarePage extends StatefulWidget {
   const PatientCarePage({
@@ -51,7 +52,7 @@ class _PatientCarePageState extends State<PatientCarePage> {
         future: _updatesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonList();
           }
 
           if (snapshot.hasError) {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
 import 'package:project_aegis_mobile/core/network/api_client.dart';
 import 'package:project_aegis_mobile/features/patient/data/repositories/patient_orders_repository_impl.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_order.dart';
@@ -22,7 +23,8 @@ void main() {
     );
 
     expect(find.text('My orders'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(SkeletonList), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   test('repository rejects an invalid orders response', () async {

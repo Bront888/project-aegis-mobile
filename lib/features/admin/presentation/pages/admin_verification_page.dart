@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class AdminVerificationPage extends StatefulWidget {
   const AdminVerificationPage({super.key, this.apiClient});
@@ -141,7 +142,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
 
   Widget _buildBody(ThemeData theme, ColorScheme colors) {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator());
+      return const SkeletonList();
     }
 
     if (_error != null) {
@@ -817,7 +818,7 @@ class _HistorySection extends StatelessWidget {
   Widget build(BuildContext context) {
     if (loading) {
       return const _Section(title: 'Verification history', children: [
-        Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Center(child: CircularProgressIndicator())),
+        Padding(padding: EdgeInsets.symmetric(vertical: 14), child: SkeletonRows(count: 2)),
       ]);
     }
     if (error != null) {

@@ -5,6 +5,7 @@ import '../../data/repositories/patient_pharmacy_repository_impl.dart';
 import '../../domain/entities/pharmacy.dart';
 import '../../domain/repositories/patient_pharmacy_repository.dart';
 import 'patient_order_entry_page.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PatientPharmacySelectionPage extends StatefulWidget {
   const PatientPharmacySelectionPage({
@@ -63,7 +64,7 @@ class _PatientPharmacySelectionPageState
           future: _pharmaciesFuture,
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
-              return const Center(child: CircularProgressIndicator());
+              return const SkeletonList();
             }
 
             if (snapshot.hasError) {

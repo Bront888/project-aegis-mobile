@@ -9,7 +9,7 @@ import '../features/guest/presentation/pages/guest_entry_page.dart';
 import '../features/patient/domain/repositories/patient_care_repository.dart';
 import '../features/patient/domain/repositories/patient_orders_repository.dart';
 import 'router/app.router.dart';
-import 'theme/app_theme.dart';
+import 'presentation/widgets/skeleton.dart';
 
 class AuthGate extends StatefulWidget {
   AuthGate({
@@ -121,11 +121,6 @@ class _SessionLoadingPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(
-            color: AppTheme.osbrontBlue,
-            semanticsLabel: 'Restoring session',
-          ),
-        ),
+        body: SafeArea(child: SkeletonHome()),
       );
 }
