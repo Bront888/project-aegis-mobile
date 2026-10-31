@@ -1,7 +1,16 @@
 import 'package:flutter/material.dart';
 
 import '../../../features/admin/presentation/pages/admin_verification_page.dart';
+import '../../../core/network/api_client.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
+import '../../../features/courier/data/repositories/courier_stats_repository_impl.dart';
+import '../../../features/courier/data/repositories/mock_courier_jobs_repository.dart';
+import '../../../features/courier/data/repositories/unconnected_courier_jobs_repository.dart';
+import '../../../features/courier/domain/repositories/courier_jobs_repository.dart';
+import '../../../features/courier/domain/repositories/courier_stats_repository.dart';
+import '../../../features/courier/presentation/pages/courier_earnings_page.dart';
+import '../../../features/courier/presentation/pages/courier_home_page.dart';
+import '../../../features/courier/presentation/pages/courier_jobs_page.dart';
 import '../../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../../features/patient/domain/repositories/patient_orders_repository.dart';
 import '../../../features/patient/presentation/pages/patient_care_page.dart';
@@ -23,6 +32,8 @@ class AuthenticatedShell extends StatefulWidget {
     this.patientOrdersRepository,
     this.patientCareRepository,
     this.pharmacistOrdersRepository,
+    this.courierStatsRepository,
+    this.courierJobsRepository,
     this.adminVerificationPage,
     super.key,
   });
@@ -32,6 +43,8 @@ class AuthenticatedShell extends StatefulWidget {
   final PatientOrdersRepository? patientOrdersRepository;
   final PatientCareRepository? patientCareRepository;
   final PharmacistOrdersRepository? pharmacistOrdersRepository;
+  final CourierStatsRepository? courierStatsRepository;
+  final CourierJobsRepository? courierJobsRepository;
   final Widget? adminVerificationPage;
 
   @override
@@ -40,6 +53,18 @@ class AuthenticatedShell extends StatefulWidget {
 
 class _AuthenticatedShellState extends State<AuthenticatedShell> {
   int _currentIndex = 0;
+
+  // Created on first use, so only couriers build them.
+  late final CourierStatsRepository _courierStats =
+      widget.courierStatsRepository ?? CourierStatsRepositoryImpl(ApiClient());
+
+  /// Real builds show an honest "not connected yet" board until the job
+  /// endpoints are in the API contract. Demo builds can opt in to sample jobs
+  /// with `--dart-define=OSBRONT_MOCK_JOBS=true`.
+  late final CourierJobsRepository _courierJobs = widget.courierJobsRepository ??
+      (const bool.fromEnvironment('OSBRONT_MOCK_JOBS')
+          ? MockCourierJobsRepository()
+          : const UnconnectedCourierJobsRepository());
 
   void _openTab(int index) => setState(() => _currentIndex = index);
 
@@ -92,23 +117,13 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.courier => [
-            RoleHomePage(
+            CourierHomePage(
               user: widget.user,
-              onLogout: widget.onLogout,
-              title: 'Courier Home',
-              route: '/courier',
+              statsRepository: _courierStats,
               onOpenTab: _openTab,
             ),
-            const AuthenticatedSectionPage(
-              title: 'Deliveries',
-              subtitle: 'Your assigned deliveries will appear here.',
-              icon: Icons.local_shipping_outlined,
-            ),
-            const AuthenticatedSectionPage(
-              title: 'Earnings',
-              subtitle: 'Your courier earnings will appear here.',
-              icon: Icons.account_balance_wallet_outlined,
-            ),
+            CourierJobsPage(repository: _courierJobs),
+            CourierEarningsPage(repository: _courierStats),
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.admin => [

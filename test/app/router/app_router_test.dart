@@ -11,6 +11,11 @@ import 'package:project_aegis_mobile/features/patient/presentation/pages/patient
 import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_job.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_stats.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_jobs_repository.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_stats_repository.dart';
+import 'package:project_aegis_mobile/features/courier/presentation/pages/courier_home_page.dart';
 
 class _FakePatientOrdersRepository implements PatientOrdersRepository {
   @override
@@ -41,6 +46,33 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
       throw UnimplementedError('reviewOrder is not used by router tests');
+}
+
+class _FakeCourierStatsRepository implements CourierStatsRepository {
+  @override
+  Future<CourierStats> getStats({int days = 7}) async => const CourierStats(
+        rangeDays: 7,
+        deliveries: 0,
+        earningsKobo: 0,
+        averageEarningKobo: 0,
+        activeDeliveries: 0,
+        availableJobs: 0,
+        deliveriesPerDay: [],
+      );
+}
+
+class _FakeCourierJobsRepository implements CourierJobsRepository {
+  @override
+  Future<CourierJobsSnapshot> getJobs() async => const CourierJobsSnapshot();
+
+  @override
+  Future<void> acceptJob(int orderId) async {}
+
+  @override
+  Future<void> startDelivery(int orderId) async {}
+
+  @override
+  Future<void> completeDelivery(int orderId) async {}
 }
 
 void main() {
@@ -79,6 +111,10 @@ void main() {
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
               : null,
+          courierStatsRepository:
+              role == UserRole.courier ? _FakeCourierStatsRepository() : null,
+          courierJobsRepository:
+              role == UserRole.courier ? _FakeCourierJobsRepository() : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
                   title: 'Professional Verification',
@@ -112,9 +148,10 @@ void main() {
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
 
-    expect(find.text('Welcome Test'), findsOneWidget);
-    expect(find.text('Courier'), findsOneWidget);
-    expect(find.text('My deliveries'), findsOneWidget);
+    expect(find.byType(CourierHomePage), findsOneWidget);
+    expect(find.text('Hello, Test'), findsOneWidget);
+    expect(find.text('Deliveries'), findsOneWidget);
+    expect(find.text('Earnings'), findsOneWidget);
   });
 
   testWidgets('routes admin to admin console', (tester) async {

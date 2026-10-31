@@ -6,6 +6,8 @@ import '../../features/patient/domain/repositories/patient_orders_repository.dar
 import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import '../presentation/pages/authenticated_shell.dart';
 import 'role_route_guard.dart';
+import '../../features/courier/domain/repositories/courier_jobs_repository.dart';
+import '../../features/courier/domain/repositories/courier_stats_repository.dart';
 
 class AppRouter {
   const AppRouter._();
@@ -16,6 +18,8 @@ class AppRouter {
     PatientOrdersRepository? patientOrdersRepository,
     PatientCareRepository? patientCareRepository,
     PharmacistOrdersRepository? pharmacistOrdersRepository,
+    CourierStatsRepository? courierStatsRepository,
+    CourierJobsRepository? courierJobsRepository,
     Widget? adminVerificationPage,
   }) {
     return AuthenticatedShell(
@@ -24,6 +28,8 @@ class AppRouter {
       patientOrdersRepository: patientOrdersRepository,
       patientCareRepository: patientCareRepository,
       pharmacistOrdersRepository: pharmacistOrdersRepository,
+      courierStatsRepository: courierStatsRepository,
+      courierJobsRepository: courierJobsRepository,
       adminVerificationPage: adminVerificationPage,
     );
   }
