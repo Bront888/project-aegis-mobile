@@ -33,7 +33,10 @@ Future<bool> confirmLogout(BuildContext context) async {
 
 /// Confirms, then runs [onLogout]. Use this for every "Log out" button so the
 /// behaviour stays identical across roles.
-Future<void> requestLogout(BuildContext context, VoidCallback? onLogout) async {
+Future<void> requestLogout(
+  BuildContext context,
+  VoidCallback? onLogout,
+) async {
   if (onLogout == null) return;
   final confirmed = await confirmLogout(context);
   if (confirmed) onLogout();
@@ -116,8 +119,7 @@ Future<void> showComingSoonSheet(
     context,
     icon: icon,
     title: feature,
-    message:
-        message ??
+    message: message ??
         '$feature is not available in the app yet. We will let you know '
             'when it is ready.',
   );
@@ -162,11 +164,11 @@ class OsbrontDetailRow extends StatelessWidget {
 }
 
 String roleLabelFor(UserRole role) => switch (role) {
-  UserRole.patient => 'Patient',
-  UserRole.pharmacist => 'Pharmacist',
-  UserRole.courier => 'Courier',
-  UserRole.admin => 'Administrator',
-};
+      UserRole.patient => 'Patient',
+      UserRole.pharmacist => 'Pharmacist',
+      UserRole.courier => 'Courier',
+      UserRole.admin => 'Administrator',
+    };
 
 /// Shows the signed-in person's account details.
 Future<void> showAccountDetailsSheet(
@@ -189,13 +191,15 @@ Future<void> showAccountDetailsSheet(
 
 /// Explains how to get help and lets the person copy their account ID to
 /// quote to support.
-Future<void> showSupportSheet(BuildContext context, AuthenticatedUser user) {
+Future<void> showSupportSheet(
+  BuildContext context,
+  AuthenticatedUser user,
+) {
   return showOsbrontSheet(
     context,
     icon: Icons.support_agent_outlined,
     title: 'Support',
-    message:
-        'Need help with an order or your account? Quote your account ID '
+    message: 'Need help with an order or your account? Quote your account ID '
         'when you contact OSBRONT support so we can find you quickly.',
     children: [
       OsbrontDetailRow(label: 'Account ID', value: user.id.toString()),
@@ -226,8 +230,7 @@ Future<void> showSettingsSheet(BuildContext context) {
     context,
     icon: Icons.settings_outlined,
     title: 'Settings',
-    message:
-        'OSBRONT follows your device appearance, so light and dark mode '
+    message: 'OSBRONT follows your device appearance, so light and dark mode '
         'switch automatically. More options are on the way.',
   );
 }

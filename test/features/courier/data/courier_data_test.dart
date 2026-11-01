@@ -86,17 +86,12 @@ void main() {
     });
   });
 
-  test(
-    'UnconnectedCourierJobsRepository reports unavailable, never fake jobs',
-    () async {
-      const r = UnconnectedCourierJobsRepository();
-      expect(r.getJobs, throwsA(isA<CourierJobsUnavailable>()));
-      expect(() => r.acceptJob(1), throwsA(isA<CourierJobsUnavailable>()));
-      expect(() => r.startDelivery(1), throwsA(isA<CourierJobsUnavailable>()));
-      expect(
-        () => r.completeDelivery(1),
-        throwsA(isA<CourierJobsUnavailable>()),
-      );
-    },
-  );
+  test('UnconnectedCourierJobsRepository reports unavailable, never fake jobs',
+      () async {
+    const r = UnconnectedCourierJobsRepository();
+    expect(r.getJobs, throwsA(isA<CourierJobsUnavailable>()));
+    expect(() => r.acceptJob(1), throwsA(isA<CourierJobsUnavailable>()));
+    expect(() => r.startDelivery(1), throwsA(isA<CourierJobsUnavailable>()));
+    expect(() => r.completeDelivery(1), throwsA(isA<CourierJobsUnavailable>()));
+  });
 }

@@ -76,8 +76,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
   /// Real builds show an honest "not connected yet" board until the job
   /// endpoints are in the API contract. Demo builds can opt in to sample jobs
   /// with `--dart-define=OSBRONT_MOCK_JOBS=true`.
-  late final CourierJobsRepository _courierJobs =
-      widget.courierJobsRepository ??
+  late final CourierJobsRepository _courierJobs = widget.courierJobsRepository ??
       (const bool.fromEnvironment('OSBRONT_MOCK_JOBS')
           ? MockCourierJobsRepository()
           : const UnconnectedCourierJobsRepository());
@@ -85,98 +84,95 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
   void _openTab(int index) => setState(() => _currentIndex = index);
 
   List<OsbrontNavItem> get _items => switch (widget.user.role) {
-    UserRole.patient => const [
-      OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-      OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-      OsbrontNavItem(icon: Icons.favorite_border_rounded, label: 'Care'),
-      OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-    ],
-    UserRole.pharmacist => const [
-      OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-      OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-      OsbrontNavItem(icon: Icons.inventory_2_outlined, label: 'Inventory'),
-      OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-    ],
-    UserRole.courier => const [
-      OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-      OsbrontNavItem(icon: Icons.local_shipping_outlined, label: 'Deliveries'),
-      OsbrontNavItem(
-        icon: Icons.account_balance_wallet_outlined,
-        label: 'Earnings',
-      ),
-      OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-    ],
-    UserRole.admin => const [
-      OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-      OsbrontNavItem(icon: Icons.people_outline, label: 'Users'),
-      OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacies'),
-      OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
-    ],
-  };
+        UserRole.patient => const [
+            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
+            OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+            OsbrontNavItem(icon: Icons.favorite_border_rounded, label: 'Care'),
+            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+          ],
+        UserRole.pharmacist => const [
+            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
+            OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+            OsbrontNavItem(icon: Icons.inventory_2_outlined, label: 'Inventory'),
+            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+          ],
+        UserRole.courier => const [
+            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
+            OsbrontNavItem(icon: Icons.local_shipping_outlined, label: 'Deliveries'),
+            OsbrontNavItem(icon: Icons.account_balance_wallet_outlined, label: 'Earnings'),
+            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+          ],
+        UserRole.admin => const [
+            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
+            OsbrontNavItem(icon: Icons.people_outline, label: 'Users'),
+            OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacies'),
+            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+          ],
+      };
 
   List<Widget> get _pages => switch (widget.user.role) {
-    UserRole.patient => [
-      PatientHomePage(
-        user: widget.user,
-        onLogout: widget.onLogout,
-        shopDependencies: _shop,
-        cart: _cart,
-      ),
-      PatientOrdersPage(repository: widget.patientOrdersRepository),
-      PatientCarePage(repository: widget.patientCareRepository),
-      PatientProfilePage(user: widget.user, onLogout: widget.onLogout),
-    ],
-    UserRole.pharmacist => [
-      PharmacistHomePage(
-        user: widget.user,
-        onLogout: widget.onLogout,
-        ordersRepository: widget.pharmacistOrdersRepository,
-      ),
-      PharmacistOrdersPage(repository: widget.pharmacistOrdersRepository),
-      const AuthenticatedSectionPage(
-        title: 'Inventory',
-        subtitle: 'Inventory management is not connected yet.',
-        icon: Icons.inventory_2_outlined,
-      ),
-      RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
-    ],
-    UserRole.courier => [
-      CourierHomePage(
-        user: widget.user,
-        statsRepository: _courierStats,
-        onOpenTab: _openTab,
-      ),
-      CourierJobsPage(repository: _courierJobs),
-      CourierEarningsPage(repository: _courierStats),
-      RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
-    ],
-    UserRole.admin => [
-      RoleHomePage(
-        user: widget.user,
-        onLogout: widget.onLogout,
-        title: 'Admin Console',
-        route: '/admin',
-        onOpenTab: _openTab,
-      ),
-      widget.adminVerificationPage ?? const AdminVerificationPage(),
-      const AuthenticatedSectionPage(
-        title: 'Pharmacies',
-        subtitle: 'Pharmacy administration will appear here.',
-        icon: Icons.local_pharmacy_outlined,
-      ),
-      RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
-    ],
-  };
+        UserRole.patient => [
+            PatientHomePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              shopDependencies: _shop,
+              cart: _cart,
+            ),
+            PatientOrdersPage(repository: widget.patientOrdersRepository),
+            PatientCarePage(repository: widget.patientCareRepository),
+            PatientProfilePage(user: widget.user, onLogout: widget.onLogout),
+          ],
+        UserRole.pharmacist => [
+            PharmacistHomePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              ordersRepository: widget.pharmacistOrdersRepository,
+            ),
+            PharmacistOrdersPage(repository: widget.pharmacistOrdersRepository),
+            const AuthenticatedSectionPage(
+              title: 'Inventory',
+              subtitle: 'Inventory management is not connected yet.',
+              icon: Icons.inventory_2_outlined,
+            ),
+            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+          ],
+        UserRole.courier => [
+            CourierHomePage(
+              user: widget.user,
+              statsRepository: _courierStats,
+              onOpenTab: _openTab,
+            ),
+            CourierJobsPage(repository: _courierJobs),
+            CourierEarningsPage(repository: _courierStats),
+            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+          ],
+        UserRole.admin => [
+            RoleHomePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              title: 'Admin Console',
+              route: '/admin',
+              onOpenTab: _openTab,
+            ),
+            widget.adminVerificationPage ?? const AdminVerificationPage(),
+            const AuthenticatedSectionPage(
+              title: 'Pharmacies',
+              subtitle: 'Pharmacy administration will appear here.',
+              icon: Icons.local_pharmacy_outlined,
+            ),
+            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+          ],
+      };
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: AuthenticatedShellScope(
-      child: IndexedStack(index: _currentIndex, children: _pages),
-    ),
-    bottomNavigationBar: OsbrontBottomNav(
-      items: _items,
-      currentIndex: _currentIndex,
-      onSelected: _openTab,
-    ),
-  );
+        body: AuthenticatedShellScope(
+          child: IndexedStack(index: _currentIndex, children: _pages),
+        ),
+        bottomNavigationBar: OsbrontBottomNav(
+          items: _items,
+          currentIndex: _currentIndex,
+          onSelected: _openTab,
+        ),
+      );
 }

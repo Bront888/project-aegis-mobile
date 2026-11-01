@@ -10,9 +10,7 @@ import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
 Widget _host(Widget child) => MaterialApp(home: Scaffold(body: child));
 
 void main() {
-  testWidgets('ErrorState offers retry and is not an empty list', (
-    tester,
-  ) async {
+  testWidgets('ErrorState offers retry and is not an empty list', (tester) async {
     var retried = 0;
     await tester.pumpWidget(_host(ErrorState(onRetry: () => retried++)));
     await tester.pump(const Duration(seconds: 1));
@@ -49,11 +47,11 @@ void main() {
     );
 
     AnimatedOpacity hint() => tester.widget<AnimatedOpacity>(
-      find.ancestor(
-        of: find.textContaining('Waking things up'),
-        matching: find.byType(AnimatedOpacity),
-      ),
-    );
+          find.ancestor(
+            of: find.textContaining('Waking things up'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        );
 
     expect(hint().opacity, 0);
     await tester.pump(const Duration(seconds: 7));
@@ -76,9 +74,8 @@ void main() {
     expect(find.text('5 items'), findsOneWidget);
   });
 
-  testWidgets('MiniBarChart shows one label per bar and handles zeros', (
-    tester,
-  ) async {
+  testWidgets('MiniBarChart shows one label per bar and handles zeros',
+      (tester) async {
     await tester.pumpWidget(
       _host(
         const MiniBarChart(
@@ -100,10 +97,7 @@ void main() {
 
   test('status labels cover every backend status', () {
     expect(OrderStatusChip.labelFor('pending'), 'Pending');
-    expect(
-      OrderStatusChip.labelFor('ready_for_delivery'),
-      'Ready for delivery',
-    );
+    expect(OrderStatusChip.labelFor('ready_for_delivery'), 'Ready for delivery');
     expect(OrderStatusChip.labelFor('out_for_delivery'), 'Out for delivery');
     expect(OrderStatusChip.labelFor('delivered'), 'Delivered');
     expect(OrderStatusChip.labelFor('rejected'), 'Rejected');

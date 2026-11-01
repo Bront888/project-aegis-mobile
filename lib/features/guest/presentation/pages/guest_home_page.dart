@@ -9,9 +9,9 @@ class GuestHomePage extends StatelessWidget {
   const GuestHomePage({super.key});
 
   void _openSignIn(BuildContext context) {
-    Navigator.of(
-      context,
-    ).push(MaterialPageRoute<void>(builder: (_) => const LoginRolePage()));
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const LoginRolePage()),
+    );
   }
 
   void _startOrder(BuildContext context) {
@@ -89,22 +89,19 @@ class GuestHomePage extends StatelessWidget {
                   const _GuestFeature(
                     icon: Icons.search_outlined,
                     title: 'Search medicines',
-                    description:
-                        'Explore publicly available medicine information.',
+                    description: 'Explore publicly available medicine information.',
                   ),
                   const SizedBox(height: 10),
                   const _GuestFeature(
                     icon: Icons.local_pharmacy_outlined,
                     title: 'Explore pharmacies',
-                    description:
-                        'Discover pharmacies available through OSBRONT.',
+                    description: 'Discover pharmacies available through OSBRONT.',
                   ),
                   const SizedBox(height: 10),
                   const _GuestFeature(
                     icon: Icons.info_outline,
                     title: 'Learn about OSBRONT',
-                    description:
-                        'Understand how OSBRONT connects healthcare within reach.',
+                    description: 'Understand how OSBRONT connects healthcare within reach.',
                   ),
                   const SizedBox(height: 28),
                   FilledButton.icon(

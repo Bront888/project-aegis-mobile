@@ -4,7 +4,10 @@ import 'role_destination.dart';
 class RoleRouteGuard {
   const RoleRouteGuard._();
 
-  static bool canAccess({required UserRole role, required String route}) {
+  static bool canAccess({
+    required UserRole role,
+    required String route,
+  }) {
     return RoleDestination.forRole(role) == route;
   }
 

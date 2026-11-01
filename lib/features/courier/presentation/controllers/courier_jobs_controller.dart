@@ -13,11 +13,11 @@ class CourierJobsController extends ChangeNotifier {
   CourierJobsController(
     CourierJobsRepository repository, {
     Duration interval = const Duration(seconds: 10),
-  }) : _repository = repository,
-       poller = LivePoller<CourierJobsSnapshot>(
-         fetch: repository.getJobs,
-         interval: interval,
-       ) {
+  })  : _repository = repository,
+        poller = LivePoller<CourierJobsSnapshot>(
+          fetch: repository.getJobs,
+          interval: interval,
+        ) {
     poller.addListener(notifyListeners);
   }
 

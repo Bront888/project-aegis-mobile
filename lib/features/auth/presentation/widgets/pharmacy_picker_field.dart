@@ -55,12 +55,10 @@ class _PharmacyPickerFieldState extends State<PharmacyPickerField> {
       padding: const EdgeInsets.only(bottom: AppSpacing.lg),
       child: FormField<String>(
         initialValue: widget.controller.text,
-        validator: (_) => widget.controller.text.trim().isEmpty
-            ? 'Choose your pharmacy'
-            : null,
+        validator: (_) =>
+            widget.controller.text.trim().isEmpty ? 'Choose your pharmacy' : null,
         builder: (field) {
-          final title =
-              _selected?.name ??
+          final title = _selected?.name ??
               (hasId ? 'Pharmacy #${widget.controller.text.trim()}' : null);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,9 +202,8 @@ class _PharmacySheetState extends State<_PharmacySheet> {
                       final pharmacy = items[index];
                       return ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: AppTheme.osbrontBlue.withValues(
-                            alpha: 0.1,
-                          ),
+                          backgroundColor:
+                              AppTheme.osbrontBlue.withValues(alpha: 0.1),
                           child: const Icon(
                             Icons.local_pharmacy_outlined,
                             color: AppTheme.osbrontBlue,

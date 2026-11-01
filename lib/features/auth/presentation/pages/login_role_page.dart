@@ -12,7 +12,10 @@ class LoginRolePage extends StatelessWidget {
   void _openLogin(BuildContext context, UserRole role) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LoginPage(role: role, onAuthenticated: onAuthenticated),
+        builder: (_) => LoginPage(
+          role: role,
+          onAuthenticated: onAuthenticated,
+        ),
       ),
     );
   }
@@ -128,9 +131,9 @@ class _RoleButton extends StatelessWidget {
             Expanded(
               child: Text(
                 label,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
             const Icon(Icons.arrow_forward, color: AppTheme.osbrontBlue),

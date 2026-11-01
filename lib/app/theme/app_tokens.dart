@@ -32,7 +32,11 @@ class AppGradients {
   static const LinearGradient hero = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [AppTheme.deepNavy, Color(0xFF0A3A9E), AppTheme.osbrontBlue],
+    colors: [
+      AppTheme.deepNavy,
+      Color(0xFF0A3A9E),
+      AppTheme.osbrontBlue,
+    ],
     stops: [0, 0.55, 1],
   );
 }

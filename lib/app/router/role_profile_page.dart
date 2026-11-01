@@ -51,17 +51,17 @@ class _RoleProfilePageState extends State<RoleProfilePage> {
   /// The details sheet and support sheet read from this snapshot so they
   /// reflect edits made on this page.
   AuthenticatedUser get _currentUser => AuthenticatedUser(
-    id: widget.user.id,
-    fullName: _fullName,
-    email: widget.user.email,
-    phoneNumber: _phoneNumber,
-    role: widget.user.role,
-    accessToken: widget.user.accessToken,
-    tokenType: widget.user.tokenType,
-    dateOfBirth: widget.user.dateOfBirth,
-    residentialAddress: _address,
-    profilePicture: _profilePicture,
-  );
+        id: widget.user.id,
+        fullName: _fullName,
+        email: widget.user.email,
+        phoneNumber: _phoneNumber,
+        role: widget.user.role,
+        accessToken: widget.user.accessToken,
+        tokenType: widget.user.tokenType,
+        dateOfBirth: widget.user.dateOfBirth,
+        residentialAddress: _address,
+        profilePicture: _profilePicture,
+      );
 
   Future<void> _editProfile() async {
     final result = await showEditProfileDialog(
@@ -109,16 +109,11 @@ class _RoleProfilePageState extends State<RoleProfilePage> {
               CircleAvatar(
                 radius: 32,
                 backgroundColor: colors.primary.withValues(alpha: 0.10),
-                backgroundImage: hasPicture
-                    ? NetworkImage(_profilePicture!)
-                    : null,
+                backgroundImage:
+                    hasPicture ? NetworkImage(_profilePicture!) : null,
                 child: hasPicture
                     ? null
-                    : Icon(
-                        Icons.person_outline,
-                        size: 32,
-                        color: colors.primary,
-                      ),
+                    : Icon(Icons.person_outline, size: 32, color: colors.primary),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -239,16 +234,16 @@ class _Metric extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(
-              context,
-            ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
           ),
           const SizedBox(height: 5),
           Text(
             value,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
           ),
         ],
       ),

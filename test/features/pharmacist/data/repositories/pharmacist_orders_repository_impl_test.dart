@@ -126,7 +126,10 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           handler.resolve(
-            Response<List<dynamic>>(requestOptions: options, data: <dynamic>[]),
+            Response<List<dynamic>>(
+              requestOptions: options,
+              data: <dynamic>[],
+            ),
           );
         },
       ),
@@ -136,4 +139,5 @@ void main() {
 
     expect(repository.getOrder(7), throwsA(isA<FormatException>()));
   });
+
 }

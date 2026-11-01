@@ -19,7 +19,9 @@ class PharmacistOrdersRepositoryImpl implements PharmacistOrdersRepository {
 
     return data
         .map(
-          (item) => PharmacistOrderModel.fromJson(item as Map<String, dynamic>),
+          (item) => PharmacistOrderModel.fromJson(
+            item as Map<String, dynamic>,
+          ),
         )
         .toList(growable: false);
   }

@@ -18,8 +18,8 @@ class AuthGate extends StatefulWidget {
     SessionEvents? sessionEvents,
     this.patientOrdersRepository,
     this.patientCareRepository,
-  }) : secureStorage = secureStorage ?? SecureStorage(),
-       sessionEvents = sessionEvents ?? SessionEvents.instance;
+  })  : secureStorage = secureStorage ?? SecureStorage(),
+        sessionEvents = sessionEvents ?? SessionEvents.instance;
 
   final SecureStorage secureStorage;
   final SessionEvents sessionEvents;
@@ -39,9 +39,8 @@ class _AuthGateState extends State<AuthGate> {
   @override
   void initState() {
     super.initState();
-    _expirySubscription = widget.sessionEvents.onSessionExpired.listen(
-      (_) => _expireSession(),
-    );
+    _expirySubscription =
+        widget.sessionEvents.onSessionExpired.listen((_) => _expireSession());
     _restoreSession();
   }
 
@@ -121,6 +120,7 @@ class _SessionLoadingPage extends StatelessWidget {
   const _SessionLoadingPage();
 
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: SafeArea(child: SkeletonHome()));
+  Widget build(BuildContext context) => const Scaffold(
+        body: SafeArea(child: SkeletonHome()),
+      );
 }

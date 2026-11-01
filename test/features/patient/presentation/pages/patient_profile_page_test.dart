@@ -17,7 +17,9 @@ void main() {
 
   testWidgets('renders patient profile details', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(home: PatientProfilePage(user: user)),
+      const MaterialApp(
+        home: PatientProfilePage(user: user),
+      ),
     );
 
     expect(find.text('Profile'), findsNWidgets(2));
@@ -41,7 +43,10 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: PatientProfilePage(user: user, onLogout: () => loggedOut = true),
+        home: PatientProfilePage(
+          user: user,
+          onLogout: () => loggedOut = true,
+        ),
       ),
     );
 
@@ -62,14 +67,16 @@ void main() {
     expect(loggedOut, isTrue);
   });
 
-  testWidgets('cancelling the logout confirmation keeps the session', (
-    tester,
-  ) async {
+  testWidgets('cancelling the logout confirmation keeps the session',
+      (tester) async {
     var loggedOut = false;
 
     await tester.pumpWidget(
       MaterialApp(
-        home: PatientProfilePage(user: user, onLogout: () => loggedOut = true),
+        home: PatientProfilePage(
+          user: user,
+          onLogout: () => loggedOut = true,
+        ),
       ),
     );
 

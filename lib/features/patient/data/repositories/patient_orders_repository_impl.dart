@@ -18,7 +18,9 @@ class PatientOrdersRepositoryImpl implements PatientOrdersRepository {
     }
 
     return data
-        .map((item) => PatientOrderModel.fromJson(item as Map<String, dynamic>))
+        .map((item) => PatientOrderModel.fromJson(
+              item as Map<String, dynamic>,
+            ))
         .toList(growable: false);
   }
 

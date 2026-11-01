@@ -4,7 +4,7 @@ import '../../features/auth/domain/entities/authenticated_user.dart';
 
 class SecureStorage {
   SecureStorage({FlutterSecureStorage? storage})
-    : _storage = storage ?? const FlutterSecureStorage();
+      : _storage = storage ?? const FlutterSecureStorage();
 
   final FlutterSecureStorage _storage;
 
@@ -83,9 +83,8 @@ class SecureStorage {
       return null;
     }
 
-    final parsedRole = UserRole.values
-        .where((item) => item.name == role)
-        .firstOrNull;
+    final parsedRole =
+        UserRole.values.where((item) => item.name == role).firstOrNull;
     if (parsedRole == null) {
       await clearSession();
       return null;

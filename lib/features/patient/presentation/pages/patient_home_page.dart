@@ -58,7 +58,12 @@ class _PatientHomePageState extends State<PatientHomePage> {
   }
 
   void _openProfile() {
-    _push(PatientProfilePage(user: widget.user, onLogout: widget.onLogout));
+    _push(
+      PatientProfilePage(
+        user: widget.user,
+        onLogout: widget.onLogout,
+      ),
+    );
   }
 
   void _openSearch() => _push(CatalogPage(dependencies: _shop, cart: _cart));
@@ -304,14 +309,8 @@ class _PatientHomePageState extends State<PatientHomePage> {
         onSelected: _selectNavigation,
         items: const [
           OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(
-            icon: Icons.local_pharmacy_outlined,
-            label: 'Pharmacy',
-          ),
-          OsbrontNavItem(
-            icon: Icons.calendar_month_outlined,
-            label: 'Appointments',
-          ),
+          OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacy'),
+          OsbrontNavItem(icon: Icons.calendar_month_outlined, label: 'Appointments'),
           OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
           OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],

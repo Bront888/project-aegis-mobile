@@ -11,7 +11,9 @@ class PatientProfileRepositoryImpl implements PatientProfileRepository {
   @override
   Future<PatientProfile> getProfile() async {
     final response = await _apiClient.dio.get('/users/me');
-    return PatientProfileModel.fromJson(response.data as Map<String, dynamic>);
+    return PatientProfileModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 
   @override
@@ -28,6 +30,8 @@ class PatientProfileRepositoryImpl implements PatientProfileRepository {
       'profile_picture': ?profilePicture,
     };
     final response = await _apiClient.dio.patch('/users/me', data: data);
-    return PatientProfileModel.fromJson(response.data as Map<String, dynamic>);
+    return PatientProfileModel.fromJson(
+      response.data as Map<String, dynamic>,
+    );
   }
 }

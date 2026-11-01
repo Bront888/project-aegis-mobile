@@ -124,15 +124,9 @@ class _PharmacistHomePageState extends State<PharmacistHomePage> {
                     }
 
                     final orders = snapshot.data ?? const <PharmacistOrder>[];
-                    final pending = orders
-                        .where((order) => order.status == 'pending')
-                        .length;
-                    final processing = orders
-                        .where((order) => order.status == 'processing')
-                        .length;
-                    final ready = orders
-                        .where((order) => order.status == 'ready_for_delivery')
-                        .length;
+                    final pending = orders.where((order) => order.status == 'pending').length;
+                    final processing = orders.where((order) => order.status == 'processing').length;
+                    final ready = orders.where((order) => order.status == 'ready_for_delivery').length;
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,9 +207,7 @@ class _PharmacistHomePageState extends State<PharmacistHomePage> {
                             ),
                           ),
                           const SizedBox(height: 12),
-                          ...orders
-                              .take(3)
-                              .map(
+                          ...orders.take(3).map(
                                 (order) => Padding(
                                   padding: const EdgeInsets.only(bottom: 10),
                                   child: _OrderPreview(order: order),
@@ -260,15 +252,17 @@ class _MetricCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18),
-        boxShadow: const [BoxShadow(blurRadius: 12, offset: Offset(0, 4))],
+        boxShadow: const [
+          BoxShadow(blurRadius: 12, offset: Offset(0, 4)),
+        ],
       ),
       child: Column(
         children: [
           Text(
             value,
-            style: Theme.of(
-              context,
-            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const SizedBox(height: 4),
           Text(label),

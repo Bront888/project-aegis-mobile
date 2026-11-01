@@ -46,11 +46,10 @@ class _FakeStats implements CourierStatsRepository {
       deliveriesPerDay: [
         for (var i = 0; i < days; i++)
           CourierDayStat(
-            date: DateTime(
-              2026,
-              10,
-              1,
-            ).add(Duration(days: i)).toIso8601String().substring(0, 10),
+            date: DateTime(2026, 10, 1)
+                .add(Duration(days: i))
+                .toIso8601String()
+                .substring(0, 10),
             deliveries: i % 3,
             earningsKobo: (i % 3) * 150000,
           ),
@@ -120,9 +119,8 @@ void main() {
       expect(opened, 1);
     });
 
-    testWidgets('a failed first load offers retry, never an empty screen', (
-      tester,
-    ) async {
+    testWidgets('a failed first load offers retry, never an empty screen',
+        (tester) async {
       useTallScreen(tester);
       final repo = _FakeStats(failuresBeforeSuccess: 1);
       await tester.pumpWidget(host(repo));
@@ -141,8 +139,8 @@ void main() {
 
   group('CourierEarningsPage', () {
     Widget host(CourierStatsRepository repo) => MaterialApp(
-      home: CourierEarningsPage(repository: repo, pollInterval: quiet),
-    );
+          home: CourierEarningsPage(repository: repo, pollInterval: quiet),
+        );
 
     testWidgets('shows the total and day-by-day list', (tester) async {
       final repo = _FakeStats();

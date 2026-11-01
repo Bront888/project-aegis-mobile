@@ -7,9 +7,9 @@ Widget _host(Widget child, {bool disableAnimations = false}) {
   return MaterialApp(
     home: Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(disableAnimations: disableAnimations),
+        data: MediaQuery.of(context).copyWith(
+          disableAnimations: disableAnimations,
+        ),
         child: Scaffold(body: child),
       ),
     ),
@@ -17,9 +17,7 @@ Widget _host(Widget child, {bool disableAnimations = false}) {
 }
 
 void main() {
-  testWidgets('SkeletonList shows placeholder rows and no spinner', (
-    tester,
-  ) async {
+  testWidgets('SkeletonList shows placeholder rows and no spinner', (tester) async {
     await tester.pumpWidget(_host(const SkeletonList(itemCount: 3)));
 
     expect(find.byType(SkeletonListRow), findsNWidgets(3));

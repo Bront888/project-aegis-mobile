@@ -18,7 +18,8 @@ class PatientProfileModel extends PatientProfile {
       fullName: json['full_name'] as String,
       email: json['email'] as String,
       phoneNumber: json['phone_number'] as String,
-      dateOfBirth: dateOfBirth == null ? null : DateTime.tryParse(dateOfBirth),
+      dateOfBirth:
+          dateOfBirth == null ? null : DateTime.tryParse(dateOfBirth),
       residentialAddress: json['residential_address'] as String?,
       profilePicture: json['profile_picture'] as String?,
     );

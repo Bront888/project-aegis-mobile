@@ -17,66 +17,21 @@ class AppTheme {
     final base = GoogleFonts.manropeTextTheme();
     final foreground = brightness == Brightness.dark ? pureWhite : deepNavy;
     return base.copyWith(
-      displayLarge: base.displayLarge?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w800,
-      ),
-      displayMedium: base.displayMedium?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w800,
-      ),
-      displaySmall: base.displaySmall?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w800,
-      ),
-      headlineLarge: base.headlineLarge?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w800,
-      ),
-      headlineMedium: base.headlineMedium?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w800,
-      ),
-      headlineSmall: base.headlineSmall?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w700,
-      ),
-      titleLarge: base.titleLarge?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w700,
-      ),
-      titleMedium: base.titleMedium?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w600,
-      ),
-      titleSmall: base.titleSmall?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w600,
-      ),
-      bodyLarge: base.bodyLarge?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w400,
-      ),
-      bodyMedium: base.bodyMedium?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w400,
-      ),
-      bodySmall: base.bodySmall?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w400,
-      ),
-      labelLarge: base.labelLarge?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w600,
-      ),
-      labelMedium: base.labelMedium?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w600,
-      ),
-      labelSmall: base.labelSmall?.copyWith(
-        color: foreground,
-        fontWeight: FontWeight.w500,
-      ),
+      displayLarge: base.displayLarge?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      displayMedium: base.displayMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      displaySmall: base.displaySmall?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      headlineLarge: base.headlineLarge?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      headlineMedium: base.headlineMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800),
+      headlineSmall: base.headlineSmall?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+      titleLarge: base.titleLarge?.copyWith(color: foreground, fontWeight: FontWeight.w700),
+      titleMedium: base.titleMedium?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      titleSmall: base.titleSmall?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      bodyLarge: base.bodyLarge?.copyWith(color: foreground, fontWeight: FontWeight.w400),
+      bodyMedium: base.bodyMedium?.copyWith(color: foreground, fontWeight: FontWeight.w400),
+      bodySmall: base.bodySmall?.copyWith(color: foreground, fontWeight: FontWeight.w400),
+      labelLarge: base.labelLarge?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      labelMedium: base.labelMedium?.copyWith(color: foreground, fontWeight: FontWeight.w600),
+      labelSmall: base.labelSmall?.copyWith(color: foreground, fontWeight: FontWeight.w500),
     );
   }
 
@@ -104,12 +59,8 @@ class AppTheme {
         onError: pureWhite,
         surface: surface,
         onSurface: foreground,
-        surfaceContainerHighest: isDark
-            ? const Color(0xFF17345F)
-            : const Color(0xFFEAF0F6),
-        onSurfaceVariant: isDark
-            ? const Color(0xFFB9C7D9)
-            : const Color(0xFF53657A),
+        surfaceContainerHighest: isDark ? const Color(0xFF17345F) : const Color(0xFFEAF0F6),
+        onSurfaceVariant: isDark ? const Color(0xFFB9C7D9) : const Color(0xFF53657A),
         outline: border,
         outlineVariant: border,
       ),
@@ -132,10 +83,7 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: surface,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 17,
-          vertical: 16,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 16),
         labelStyle: TextStyle(color: foreground),
         prefixIconColor: osbrontBlue,
         suffixIconColor: foreground,
@@ -167,13 +115,8 @@ class AppTheme {
           minimumSize: const Size.fromHeight(54),
           padding: const EdgeInsets.symmetric(horizontal: 22),
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          textStyle: GoogleFonts.manrope(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
@@ -184,23 +127,15 @@ class AppTheme {
           padding: const EdgeInsets.symmetric(horizontal: 22),
           elevation: 0,
           side: BorderSide(color: border),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
-          textStyle: GoogleFonts.manrope(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: osbrontBlue,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          textStyle: GoogleFonts.manrope(
-            fontSize: 15,
-            fontWeight: FontWeight.w700,
-          ),
+          textStyle: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       cardTheme: CardThemeData(
@@ -211,10 +146,7 @@ class AppTheme {
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? const Color(0xFF102A55) : deepNavy,
-        contentTextStyle: GoogleFonts.manrope(
-          color: pureWhite,
-          fontWeight: FontWeight.w500,
-        ),
+        contentTextStyle: GoogleFonts.manrope(color: pureWhite, fontWeight: FontWeight.w500),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),

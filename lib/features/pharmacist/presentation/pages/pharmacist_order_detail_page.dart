@@ -26,17 +26,17 @@ class PharmacistOrderDetailPage extends StatefulWidget {
       _PharmacistOrderDetailPageState();
 }
 
-class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
+class _PharmacistOrderDetailPageState
+    extends State<PharmacistOrderDetailPage> {
   late final PharmacistOrdersRepository _repository =
       widget.repository ?? PharmacistOrdersRepositoryImpl(ApiClient());
   late final PrescriptionRepository _prescriptionRepository =
       widget.prescriptionRepository ?? PrescriptionRepositoryImpl(ApiClient());
 
-  late Future<PharmacistOrder> _orderFuture = _repository.getOrder(
-    widget.orderId,
-  );
-  late Future<Prescription?> _prescriptionFuture = _prescriptionRepository
-      .getForOrder(widget.orderId);
+  late Future<PharmacistOrder> _orderFuture =
+      _repository.getOrder(widget.orderId);
+  late Future<Prescription?> _prescriptionFuture =
+      _prescriptionRepository.getForOrder(widget.orderId);
 
   bool _reviewing = false;
   bool _reviewingPrescription = false;
@@ -49,18 +49,17 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
   }
 
   void _syncPrescriptionState(Future<Prescription?> future) {
-    future.then((prescription) {
-      if (!mounted) return;
-      setState(
-        () => _prescriptionApproved = prescription?.status == 'approved',
-      );
-    }, onError: (_) {});
+    future.then(
+      (prescription) {
+        if (!mounted) return;
+        setState(() => _prescriptionApproved = prescription?.status == 'approved');
+      },
+      onError: (_) {},
+    );
   }
 
   void _reload() {
-    final prescriptionFuture = _prescriptionRepository.getForOrder(
-      widget.orderId,
-    );
+    final prescriptionFuture = _prescriptionRepository.getForOrder(widget.orderId);
     setState(() {
       _orderFuture = _repository.getOrder(widget.orderId);
       _prescriptionFuture = prescriptionFuture;
@@ -73,10 +72,7 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
     setState(() => _reviewing = true);
 
     try {
-      final updatedOrder = await _repository.reviewOrder(
-        widget.orderId,
-        status,
-      );
+      final updatedOrder = await _repository.reviewOrder(widget.orderId, status);
       if (!mounted) return;
 
       setState(() {
@@ -124,23 +120,13 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
         _prescriptionApproved = updated.status == 'approved';
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            status == 'approved'
-                ? 'Prescription approved.'
-                : 'Prescription rejected.',
-          ),
-        ),
+        SnackBar(content: Text(status == 'approved' ? 'Prescription approved.' : 'Prescription rejected.')),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _reviewingPrescription = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'The prescription could not be updated. Please try again.',
-          ),
-        ),
+        const SnackBar(content: Text('The prescription could not be updated. Please try again.')),
       );
     }
   }
@@ -158,10 +144,7 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
           decoration: const InputDecoration(labelText: 'Reason'),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
           FilledButton(
             onPressed: () {
               final value = controller.text.trim();
@@ -179,14 +162,14 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
   }
 
   String _statusLabel(String status) => switch (status) {
-    'pending' => 'Pending',
-    'processing' => 'Processing',
-    'ready_for_delivery' => 'Ready for delivery',
-    'out_for_delivery' => 'Out for delivery',
-    'delivered' => 'Delivered',
-    'rejected' => 'Rejected',
-    _ => status.replaceAll('_', ' '),
-  };
+        'pending' => 'Pending',
+        'processing' => 'Processing',
+        'ready_for_delivery' => 'Ready for delivery',
+        'out_for_delivery' => 'Out for delivery',
+        'delivered' => 'Delivered',
+        'rejected' => 'Rejected',
+        _ => status.replaceAll('_', ' '),
+      };
 
   Color _statusColor(BuildContext context, String status) {
     final colors = Theme.of(context).colorScheme;
@@ -296,7 +279,10 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
                 _DetailCard(
                   children: [
                     _DetailRow(label: 'Medicine', value: order.medicineName),
-                    _DetailRow(label: 'Quantity', value: '${order.quantity}'),
+                    _DetailRow(
+                      label: 'Quantity',
+                      value: '${order.quantity}',
+                    ),
                     _DetailRow(
                       label: 'Status',
                       value: _statusLabel(order.status),
@@ -346,8 +332,7 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
                         prescription: prescription,
                         reviewing: _reviewingPrescription,
                         onApprove: pending
-                            ? () =>
-                                  _reviewPrescription(prescription, 'approved')
+                            ? () => _reviewPrescription(prescription, 'approved')
                             : null,
                         onReject: pending
                             ? () => _rejectPrescription(prescription)
@@ -386,10 +371,7 @@ class _PharmacistOrderDetailPageState extends State<PharmacistOrderDetailPage> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: FilledButton(
-                          onPressed:
-                              _reviewing ||
-                                  (order.prescriptionRequired &&
-                                      !_prescriptionApproved)
+                          onPressed: _reviewing || (order.prescriptionRequired && !_prescriptionApproved)
                               ? null
                               : () => _reviewOrder('processing'),
                           child: const Text('Process order'),
@@ -433,7 +415,11 @@ class _DetailCard extends StatelessWidget {
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value, this.valueColor});
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.valueColor,
+  });
 
   final String label;
   final String value;
@@ -450,9 +436,9 @@ class _DetailRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
             ),
           ),
           const SizedBox(width: 20),
@@ -461,9 +447,9 @@ class _DetailRow extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: valueColor,
-                fontWeight: FontWeight.w700,
-              ),
+                    color: valueColor,
+                    fontWeight: FontWeight.w700,
+                  ),
             ),
           ),
         ],
@@ -515,7 +501,10 @@ class _DetailMessage extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+              FilledButton(
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
             ],
           ],
         ),
@@ -524,12 +513,15 @@ class _DetailMessage extends StatelessWidget {
   }
 }
 
+
 class _PrescriptionCardLoading extends StatelessWidget {
   const _PrescriptionCardLoading();
 
   @override
   Widget build(BuildContext context) {
-    return const SkeletonShimmer(child: SkeletonBox(height: 92, radius: 16));
+    return const SkeletonShimmer(
+      child: SkeletonBox(height: 92, radius: 16),
+    );
   }
 }
 
@@ -547,11 +539,11 @@ class _PrescriptionReviewCard extends StatelessWidget {
   final VoidCallback? onReject;
 
   String get _statusLabel => switch (prescription.status) {
-    'pending_review' => 'Pending review',
-    'approved' => 'Approved',
-    'rejected' => 'Rejected',
-    _ => prescription.status.replaceAll('_', ' '),
-  };
+        'pending_review' => 'Pending review',
+        'approved' => 'Approved',
+        'rejected' => 'Rejected',
+        _ => prescription.status.replaceAll('_', ' '),
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -572,32 +564,22 @@ class _PrescriptionReviewCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     'Prescription',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
                   ),
                 ),
                 Text(
                   _statusLabel,
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: prescription.status == 'rejected'
-                        ? colors.error
-                        : colors.primary,
+                    color: prescription.status == 'rejected' ? colors.error : colors.primary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
-            _DetailRow(
-              label: 'Document',
-              value: prescription.documentReference,
-            ),
+            _DetailRow(label: 'Document', value: prescription.documentReference),
             if (prescription.reviewNotes != null)
-              _DetailRow(
-                label: 'Review note',
-                value: prescription.reviewNotes!,
-              ),
+              _DetailRow(label: 'Review note', value: prescription.reviewNotes!),
             if (pending) ...[
               const SizedBox(height: 12),
               Row(

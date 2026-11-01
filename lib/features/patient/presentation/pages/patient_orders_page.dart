@@ -42,11 +42,9 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
       default:
         return status
             .split('_')
-            .map(
-              (word) => word.isEmpty
-                  ? word
-                  : '${word[0].toUpperCase()}${word.substring(1)}',
-            )
+            .map((word) => word.isEmpty
+                ? word
+                : '${word[0].toUpperCase()}${word.substring(1)}')
             .join(' ');
     }
   }
@@ -70,8 +68,10 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
   void _openOrder(PatientOrder order) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            PatientOrderDetailPage(orderId: order.id, repository: _repository),
+        builder: (_) => PatientOrderDetailPage(
+          orderId: order.id,
+          repository: _repository,
+        ),
       ),
     );
   }
@@ -143,8 +143,9 @@ class _PatientOrdersPageState extends State<PatientOrdersPage> {
                                 children: [
                                   Text(
                                     order.medicineName,
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(fontWeight: FontWeight.w800),
+                                    style: theme.textTheme.titleMedium?.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                    ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
@@ -226,7 +227,10 @@ class _OrdersMessage extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+              FilledButton(
+                onPressed: onAction,
+                child: Text(actionLabel!),
+              ),
             ],
           ],
         ),

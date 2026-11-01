@@ -17,8 +17,9 @@ class PatientCareRepositoryImpl implements PatientCareRepository {
     }
     return data
         .map(
-          (item) =>
-              PatientCareUpdateModel.fromJson(item as Map<String, dynamic>),
+          (item) => PatientCareUpdateModel.fromJson(
+            item as Map<String, dynamic>,
+          ),
         )
         .toList(growable: false);
   }

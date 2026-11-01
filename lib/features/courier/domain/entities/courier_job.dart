@@ -24,13 +24,13 @@ class CourierJob {
   bool get isStarted => status == 'out_for_delivery';
 
   CourierJob copyWith({String? status}) => CourierJob(
-    id: id,
-    summary: summary,
-    status: status ?? this.status,
-    pharmacyName: pharmacyName,
-    deliveryAddress: deliveryAddress,
-    earningKobo: earningKobo,
-  );
+        id: id,
+        summary: summary,
+        status: status ?? this.status,
+        pharmacyName: pharmacyName,
+        deliveryAddress: deliveryAddress,
+        earningKobo: earningKobo,
+      );
 }
 
 /// What the job board shows: jobs anyone can take, and the courier's own.

@@ -7,7 +7,11 @@ import 'package:project_aegis_mobile/features/patient/presentation/pages/patient
 
 void main() {
   testWidgets('renders the medicine search foundation', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: MedicineSearchPage()));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: MedicineSearchPage(),
+      ),
+    );
 
     expect(find.text('Find medicine'), findsOneWidget);
     expect(find.text('What medicine do you need?'), findsOneWidget);
@@ -15,12 +19,12 @@ void main() {
     expect(find.text('Search medicines'), findsOneWidget);
   });
 
-  testWidgets('opens pharmacy selection with the entered medicine name', (
-    tester,
-  ) async {
+  testWidgets('opens pharmacy selection with the entered medicine name', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: MedicineSearchPage(pharmacyRepository: _FakePharmacyRepository()),
+        home: MedicineSearchPage(
+          pharmacyRepository: _FakePharmacyRepository(),
+        ),
       ),
     );
 
@@ -34,7 +38,9 @@ void main() {
   });
 
   testWidgets('requires a medicine name before continuing', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: MedicineSearchPage()));
+    await tester.pumpWidget(
+      const MaterialApp(home: MedicineSearchPage()),
+    );
 
     await tester.tap(find.text('Continue'));
     await tester.pump();
@@ -47,6 +53,6 @@ void main() {
 class _FakePharmacyRepository implements PatientPharmacyRepository {
   @override
   Future<List<Pharmacy>> getPharmacies() async => const [
-    Pharmacy(id: 1, name: 'HealthPlus Pharmacy', city: 'Lagos'),
-  ];
+        Pharmacy(id: 1, name: 'HealthPlus Pharmacy', city: 'Lagos'),
+      ];
 }

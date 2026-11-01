@@ -63,13 +63,10 @@ void main() {
       controller.dispose();
     });
 
-    testWidgets('a taken job reports a message and refreshes the board', (
-      tester,
-    ) async {
-      final controller = CourierJobsController(
-        _FailingActions(),
-        interval: quiet,
-      )..start();
+    testWidgets('a taken job reports a message and refreshes the board',
+        (tester) async {
+      final controller = CourierJobsController(_FailingActions(), interval: quiet)
+        ..start();
       await pumpLoaded(tester);
 
       final failure = await settle(tester, controller.accept(101));
@@ -97,16 +94,13 @@ void main() {
 
   group('CourierJobsPage', () {
     Widget host(CourierJobsRepository repository) => MaterialApp(
-      home: CourierJobsPage(repository: repository, pollInterval: quiet),
-    );
+          home: CourierJobsPage(repository: repository, pollInterval: quiet),
+        );
 
-    testWidgets('shows a skeleton first, then the available jobs', (
-      tester,
-    ) async {
+    testWidgets('shows a skeleton first, then the available jobs',
+        (tester) async {
       await tester.pumpWidget(
-        host(
-          MockCourierJobsRepository(delay: const Duration(milliseconds: 200)),
-        ),
+        host(MockCourierJobsRepository(delay: const Duration(milliseconds: 200))),
       );
 
       expect(find.byType(SkeletonList), findsOneWidget);
@@ -121,12 +115,9 @@ void main() {
       expect(find.text('Accept job'), findsWidgets);
     });
 
-    testWidgets('a courier can accept, start and finish a delivery', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        host(MockCourierJobsRepository(delay: Duration.zero)),
-      );
+    testWidgets('a courier can accept, start and finish a delivery',
+        (tester) async {
+      await tester.pumpWidget(host(MockCourierJobsRepository(delay: Duration.zero)));
       await pumpLoaded(tester);
 
       await tester.tap(find.text('Accept job').first);
@@ -149,9 +140,8 @@ void main() {
       expect(find.text('Delivered. Great work!'), findsOneWidget);
     });
 
-    testWidgets('declining the confirmation leaves the delivery active', (
-      tester,
-    ) async {
+    testWidgets('declining the confirmation leaves the delivery active',
+        (tester) async {
       await tester.pumpWidget(
         host(
           MockCourierJobsRepository(
@@ -179,18 +169,15 @@ void main() {
 
     testWidgets('an empty board explains itself', (tester) async {
       await tester.pumpWidget(
-        host(
-          MockCourierJobsRepository(delay: Duration.zero, available: const []),
-        ),
+        host(MockCourierJobsRepository(delay: Duration.zero, available: const [])),
       );
       await pumpLoaded(tester);
 
       expect(find.text('No jobs right now'), findsOneWidget);
     });
 
-    testWidgets('says so honestly when the job board is not connected', (
-      tester,
-    ) async {
+    testWidgets('says so honestly when the job board is not connected',
+        (tester) async {
       await tester.pumpWidget(host(const UnconnectedCourierJobsRepository()));
       await pumpLoaded(tester);
 

@@ -23,8 +23,7 @@ class SignupProgressIndicator extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label:
-          'Step ${currentStep + 1} of $totalSteps, $currentTitle, current step',
+      label: 'Step ${currentStep + 1} of $totalSteps, $currentTitle, current step',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -61,9 +60,7 @@ class SignupProgressIndicator extends StatelessWidget {
                   value: value,
                   minHeight: 5,
                   backgroundColor: colorScheme.surfaceContainerHighest,
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    colorScheme.primary,
-                  ),
+                  valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
                 );
               },
             ),

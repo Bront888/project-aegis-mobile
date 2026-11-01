@@ -47,7 +47,10 @@ void main() {
           handler.reject(
             DioException(
               requestOptions: options,
-              response: Response(requestOptions: options, statusCode: 404),
+              response: Response(
+                requestOptions: options,
+                statusCode: 404,
+              ),
             ),
           );
         },
@@ -65,10 +68,13 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           expect(options.path, '/prescriptions/4/review');
-          expect(options.data, <String, dynamic>{
-            'status': 'rejected',
-            'review_notes': 'Document could not be verified.',
-          });
+          expect(
+            options.data,
+            <String, dynamic>{
+              'status': 'rejected',
+              'review_notes': 'Document could not be verified.',
+            },
+          );
           handler.resolve(
             Response<Map<String, dynamic>>(
               requestOptions: options,

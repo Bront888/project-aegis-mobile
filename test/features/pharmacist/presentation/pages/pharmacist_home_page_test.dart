@@ -21,7 +21,6 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
     }
     return orders;
   }
-
   @override
   Future<PharmacistOrder> getOrder(int orderId) async =>
       orders.firstWhere((order) => order.id == orderId);
@@ -29,6 +28,7 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
       orders.firstWhere((order) => order.id == orderId);
+
 }
 
 void main() {
@@ -64,9 +64,7 @@ void main() {
     ),
   ];
 
-  testWidgets('renders pharmacist dashboard metrics and actions', (
-    tester,
-  ) async {
+  testWidgets('renders pharmacist dashboard metrics and actions', (tester) async {
     final repository = _FakePharmacistOrdersRepository(orders);
 
     await tester.pumpWidget(
@@ -138,7 +136,9 @@ void main() {
       ),
     );
 
-    final repository = PharmacistOrdersRepositoryImpl(ApiClient(client: dio));
+    final repository = PharmacistOrdersRepositoryImpl(
+      ApiClient(client: dio),
+    );
 
     final result = await repository.getOrders();
 

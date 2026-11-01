@@ -94,11 +94,7 @@ class RoleHomePage extends StatelessWidget {
       case UserRole.admin:
         return const [
           _ActionData(Icons.people_outline, 'Manage users', tab: 1),
-          _ActionData(
-            Icons.local_pharmacy_outlined,
-            'Manage pharmacies',
-            tab: 2,
-          ),
+          _ActionData(Icons.local_pharmacy_outlined, 'Manage pharmacies', tab: 2),
           _ActionData(
             Icons.inventory_2_outlined,
             'View orders',
@@ -163,8 +159,7 @@ class RoleHomePage extends StatelessWidget {
       context,
       icon: Icons.notifications_none_rounded,
       title: 'Notifications',
-      message:
-          'You are all caught up. Updates about your work will appear '
+      message: 'You are all caught up. Updates about your work will appear '
           'here as they happen.',
     );
   }

@@ -15,14 +15,15 @@ import 'package:project_aegis_mobile/features/guest/presentation/pages/guest_hom
 import 'package:project_aegis_mobile/features/guest/presentation/widgets/authentication_required_dialog.dart';
 
 Widget _testApp(Widget child) {
-  return MaterialApp(theme: AppTheme.light(), home: child);
+  return MaterialApp(
+    theme: AppTheme.light(),
+    home: child,
+  );
 }
 
 void main() {
   group('Guest entry UX', () {
-    testWidgets('shows guest, sign-in, and account creation actions', (
-      tester,
-    ) async {
+    testWidgets('shows guest, sign-in, and account creation actions', (tester) async {
       await tester.pumpWidget(_testApp(const GuestEntryPage()));
 
       expect(find.text('Your healthcare, within reach.'), findsOneWidget);
@@ -43,9 +44,7 @@ void main() {
   });
 
   group('Role selection', () {
-    testWidgets('offers patient, pharmacist, and courier sign-in roles', (
-      tester,
-    ) async {
+    testWidgets('offers patient, pharmacist, and courier sign-in roles', (tester) async {
       await tester.pumpWidget(_testApp(const LoginRolePage()));
 
       expect(find.text('Sign in as'), findsOneWidget);
@@ -90,9 +89,7 @@ void main() {
       expect(find.textContaining('keep your order'), findsOneWidget);
     });
 
-    testWidgets('gate sign-in opens patient login and preserves callback', (
-      tester,
-    ) async {
+    testWidgets('gate sign-in opens patient login and preserves callback', (tester) async {
       var authenticated = false;
       await tester.pumpWidget(
         _testApp(
@@ -120,9 +117,7 @@ void main() {
   });
 
   group('Signup reusable UX', () {
-    testWidgets('progress indicator exposes current step semantics', (
-      tester,
-    ) async {
+    testWidgets('progress indicator exposes current step semantics', (tester) async {
       await tester.pumpWidget(
         _testApp(
           const Scaffold(
@@ -137,15 +132,11 @@ void main() {
 
       expect(find.text('Step 2 of 5'), findsOneWidget);
       expect(find.text('KYC'), findsOneWidget);
-      final semantics = tester.getSemantics(
-        find.byType(SignupProgressIndicator),
-      );
+      final semantics = tester.getSemantics(find.byType(SignupProgressIndicator));
       expect(semantics.label, contains('Step 2 of 5, KYC, current step'));
     });
 
-    testWidgets('step shell renders title, description, and content', (
-      tester,
-    ) async {
+    testWidgets('step shell renders title, description, and content', (tester) async {
       await tester.pumpWidget(
         _testApp(
           const Scaffold(
@@ -181,9 +172,7 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('trust note renders sensitive-information explanation', (
-      tester,
-    ) async {
+    testWidgets('trust note renders sensitive-information explanation', (tester) async {
       await tester.pumpWidget(
         _testApp(
           const Scaffold(
@@ -194,19 +183,14 @@ void main() {
         ),
       );
 
-      expect(
-        find.text('We use these details to verify your identity.'),
-        findsOneWidget,
-      );
+      expect(find.text('We use these details to verify your identity.'), findsOneWidget);
       expect(find.byIcon(Icons.info_outline), findsOneWidget);
     });
   });
 
   group('Patient signup', () {
     testWidgets('renders patient account creation form', (tester) async {
-      await tester.pumpWidget(
-        _testApp(const SignupPage(role: UserRole.patient)),
-      );
+      await tester.pumpWidget(_testApp(const SignupPage(role: UserRole.patient)));
 
       expect(find.text('Create your account'), findsOneWidget);
       expect(find.text('Full name'), findsOneWidget);
@@ -216,12 +200,8 @@ void main() {
       expect(find.text('Confirm password'), findsOneWidget);
     });
 
-    testWidgets('blocks patient submission when required fields are empty', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _testApp(const SignupPage(role: UserRole.patient)),
-      );
+    testWidgets('blocks patient submission when required fields are empty', (tester) async {
+      await tester.pumpWidget(_testApp(const SignupPage(role: UserRole.patient)));
       final submit = find.text('Create account');
       await tester.ensureVisible(submit);
       await tester.tap(submit);

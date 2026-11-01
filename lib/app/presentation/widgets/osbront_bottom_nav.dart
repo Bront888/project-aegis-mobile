@@ -4,8 +4,7 @@ class AuthenticatedShellScope extends InheritedWidget {
   const AuthenticatedShellScope({required super.child, super.key});
 
   static bool isActive(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AuthenticatedShellScope>() !=
-      null;
+      context.dependOnInheritedWidgetOfExactType<AuthenticatedShellScope>() != null;
 
   @override
   bool updateShouldNotify(AuthenticatedShellScope oldWidget) => false;
@@ -19,12 +18,7 @@ class OsbrontNavItem {
 }
 
 class OsbrontBottomNav extends StatelessWidget {
-  const OsbrontBottomNav({
-    required this.items,
-    required this.currentIndex,
-    required this.onSelected,
-    super.key,
-  });
+  const OsbrontBottomNav({required this.items, required this.currentIndex, required this.onSelected, super.key});
 
   final List<OsbrontNavItem> items;
   final int currentIndex;
@@ -32,8 +26,7 @@ class OsbrontBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AuthenticatedShellScope.isActive(context))
-      return const SizedBox.shrink();
+    if (AuthenticatedShellScope.isActive(context)) return const SizedBox.shrink();
     final colors = Theme.of(context).colorScheme;
     return SafeArea(
       top: false,
@@ -42,25 +35,13 @@ class OsbrontBottomNav extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.primary,
           borderRadius: BorderRadius.circular(28),
-          boxShadow: const [
-            BoxShadow(
-              blurRadius: 18,
-              offset: Offset(0, 8),
-              color: Color(0x22071A3D),
-            ),
-          ],
+          boxShadow: const [BoxShadow(blurRadius: 18, offset: Offset(0, 8), color: Color(0x22071A3D))],
         ),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
         child: Row(
           children: [
             for (var index = 0; index < items.length; index++)
-              Expanded(
-                child: _NavItem(
-                  item: items[index],
-                  selected: currentIndex == index,
-                  onTap: () => onSelected(index),
-                ),
-              ),
+              Expanded(child: _NavItem(item: items[index], selected: currentIndex == index, onTap: () => onSelected(index))),
           ],
         ),
       ),
@@ -69,11 +50,7 @@ class OsbrontBottomNav extends StatelessWidget {
 }
 
 class _NavItem extends StatelessWidget {
-  const _NavItem({
-    required this.item,
-    required this.selected,
-    required this.onTap,
-  });
+  const _NavItem({required this.item, required this.selected, required this.onTap});
 
   final OsbrontNavItem item;
   final bool selected;
@@ -97,16 +74,7 @@ class _NavItem extends StatelessWidget {
               children: [
                 Icon(item.icon, size: 21, color: Colors.white),
                 const SizedBox(height: 2),
-                Text(
-                  item.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
               ],
             ),
           ),

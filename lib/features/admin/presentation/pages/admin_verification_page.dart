@@ -70,8 +70,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
         ? error.response?.data['detail']
         : null;
     if (detail is String && detail.isNotEmpty) return detail;
-    if (error.response?.statusCode == 403)
-      return 'Admin permission is required.';
+    if (error.response?.statusCode == 403) return 'Admin permission is required.';
     return 'Unable to load verification applications.';
   }
 
@@ -80,9 +79,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
     if (userId is! int) return;
 
     try {
-      final response = await _apiClient.dio.get(
-        '/admin/verifications/$_role/$userId',
-      );
+      final response = await _apiClient.dio.get('/admin/verifications/$_role/$userId');
       if (!mounted) return;
       final detail = Map<String, dynamic>.from(response.data as Map);
       await Navigator.of(context).push(
@@ -98,9 +95,9 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
       if (mounted) await _loadApplications();
     } on DioException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(_errorMessage(error))));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_errorMessage(error))),
+      );
     }
   }
 
@@ -161,11 +158,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
                   color: colors.primary.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
-                  Icons.shield_outlined,
-                  size: 34,
-                  color: colors.primary,
-                ),
+                child: Icon(Icons.shield_outlined, size: 34, color: colors.primary),
               ),
               const SizedBox(height: 16),
               Text(
@@ -177,9 +170,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
+                style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
               OutlinedButton.icon(
@@ -208,11 +199,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
                 color: colors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.verified_outlined,
-                size: 34,
-                color: colors.primary,
-              ),
+              child: Icon(Icons.verified_outlined, size: 34, color: colors.primary),
             ),
             const SizedBox(height: 18),
             Text(
@@ -224,9 +211,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
             Text(
               'No pending ${_roleLabel.toLowerCase()} applications require review right now.',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ),
@@ -253,10 +238,7 @@ class _AdminVerificationPageState extends State<AdminVerificationPage> {
 }
 
 class _WorkspaceHeader extends StatelessWidget {
-  const _WorkspaceHeader({
-    required this.roleLabel,
-    required this.applicationCount,
-  });
+  const _WorkspaceHeader({required this.roleLabel, required this.applicationCount});
 
   final String roleLabel;
   final int applicationCount;
@@ -292,11 +274,7 @@ class _WorkspaceHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(15),
               border: Border.all(color: Colors.white.withValues(alpha: 0.20)),
             ),
-            child: const Icon(
-              Icons.fact_check_outlined,
-              color: Colors.white,
-              size: 25,
-            ),
+            child: const Icon(Icons.fact_check_outlined, color: Colors.white, size: 25),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -340,9 +318,7 @@ class _WorkspaceHeader extends StatelessWidget {
                 ),
                 Text(
                   'pending',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
-                  ),
+                  style: theme.textTheme.labelSmall?.copyWith(color: Colors.white.withValues(alpha: 0.82)),
                 ),
               ],
             ),
@@ -396,12 +372,7 @@ class _RoleSwitcher extends StatelessWidget {
 }
 
 class _RoleOption extends StatelessWidget {
-  const _RoleOption({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
+  const _RoleOption({required this.label, required this.icon, required this.selected, required this.onTap});
 
   final String label;
   final IconData icon;
@@ -414,9 +385,7 @@ class _RoleOption extends StatelessWidget {
     final foreground = selected ? colors.primary : colors.onSurfaceVariant;
 
     return Material(
-      color: selected
-          ? colors.primary.withValues(alpha: 0.09)
-          : Colors.transparent,
+      color: selected ? colors.primary.withValues(alpha: 0.09) : Colors.transparent,
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: selected ? null : onTap,
@@ -441,11 +410,7 @@ class _RoleOption extends StatelessWidget {
 }
 
 class _ApplicationTile extends StatelessWidget {
-  const _ApplicationTile({
-    required this.application,
-    required this.role,
-    required this.onTap,
-  });
+  const _ApplicationTile({required this.application, required this.role, required this.onTap});
 
   final Map<String, dynamic> application;
   final String role;
@@ -461,8 +426,7 @@ class _ApplicationTile extends StatelessWidget {
         : application['vehicle_type'] as String? ?? 'Courier';
     final coverage = role == 'pharmacists'
         ? 'Pharmacy #${application['pharmacy_id']}'
-        : application['delivery_coverage_area'] as String? ??
-              'Coverage not provided';
+        : application['delivery_coverage_area'] as String? ?? 'Coverage not provided';
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -485,9 +449,7 @@ class _ApplicationTile extends StatelessWidget {
                             name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -500,9 +462,7 @@ class _ApplicationTile extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          role == 'pharmacists'
-                              ? Icons.local_pharmacy_outlined
-                              : Icons.route_outlined,
+                          role == 'pharmacists' ? Icons.local_pharmacy_outlined : Icons.route_outlined,
                           size: 15,
                           color: colors.onSurfaceVariant,
                         ),
@@ -512,9 +472,7 @@ class _ApplicationTile extends StatelessWidget {
                             coverage,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                            style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                           ),
                         ),
                       ],
@@ -546,9 +504,7 @@ class _ApplicantAvatar extends StatelessWidget {
       radius: 25,
       backgroundColor: colors.primary.withValues(alpha: 0.10),
       backgroundImage: picture is String ? NetworkImage(picture) : null,
-      child: picture is String
-          ? null
-          : Icon(Icons.person_outline_rounded, color: colors.primary),
+      child: picture is String ? null : Icon(Icons.person_outline_rounded, color: colors.primary),
     );
   }
 }
@@ -568,9 +524,9 @@ class _PendingPill extends StatelessWidget {
       child: Text(
         'Pending',
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: colors.primary,
-          fontWeight: FontWeight.w800,
-        ),
+              color: colors.primary,
+              fontWeight: FontWeight.w800,
+            ),
       ),
     );
   }
@@ -591,12 +547,10 @@ class AdminVerificationDetailPage extends StatefulWidget {
   final ApiClient apiClient;
 
   @override
-  State<AdminVerificationDetailPage> createState() =>
-      _AdminVerificationDetailPageState();
+  State<AdminVerificationDetailPage> createState() => _AdminVerificationDetailPageState();
 }
 
-class _AdminVerificationDetailPageState
-    extends State<AdminVerificationDetailPage> {
+class _AdminVerificationDetailPageState extends State<AdminVerificationDetailPage> {
   bool _working = false;
   bool _historyLoading = true;
   String? _historyError;
@@ -612,18 +566,12 @@ class _AdminVerificationDetailPageState
 
   Future<void> _loadHistory() async {
     try {
-      final response = await widget.apiClient.dio.get(
-        '/admin/verifications/${widget.role}/$_userId/history',
-      );
+      final response = await widget.apiClient.dio.get('/admin/verifications/${widget.role}/$_userId/history');
       final data = response.data;
-      if (data is! List)
-        throw const FormatException('Invalid verification history response');
+      if (data is! List) throw const FormatException('Invalid verification history response');
       if (!mounted) return;
       setState(() {
-        _history = data
-            .whereType<Map>()
-            .map((item) => Map<String, dynamic>.from(item))
-            .toList(growable: false);
+        _history = data.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList(growable: false);
         _historyLoading = false;
       });
     } catch (_) {
@@ -650,19 +598,13 @@ class _AdminVerificationDetailPageState
           maxLines: 5,
           decoration: const InputDecoration(
             labelText: 'Rejection reason',
-            hintText:
-                'Explain what needs to be corrected or could not be verified.',
+            hintText: 'Explain what needs to be corrected or could not be verified.',
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(context, controller.text.trim()),
             child: const Text('Reject'),
           ),
@@ -679,10 +621,7 @@ class _AdminVerificationDetailPageState
     try {
       final path = '/admin/verifications/${widget.role}/$_userId/$action';
       final response = action == 'reject'
-          ? await widget.apiClient.dio.post(
-              path,
-              data: {'rejection_reason': rejectionReason},
-            )
+          ? await widget.apiClient.dio.post(path, data: {'rejection_reason': rejectionReason})
           : await widget.apiClient.dio.post(path);
       if (!mounted) return;
       setState(() => _working = false);
@@ -693,15 +632,9 @@ class _AdminVerificationDetailPageState
     } on DioException catch (error) {
       if (!mounted) return;
       setState(() => _working = false);
-      final detail = error.response?.data is Map
-          ? error.response?.data['detail']
-          : null;
+      final detail = error.response?.data is Map ? error.response?.data['detail'] : null;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            detail is String ? detail : 'Verification decision failed.',
-          ),
-        ),
+        SnackBar(content: Text(detail is String ? detail : 'Verification decision failed.')),
       );
     }
   }
@@ -716,75 +649,35 @@ class _AdminVerificationDetailPageState
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
         children: [
-          _ReviewHeader(
-            detail: widget.detail,
-            roleLabel: widget.roleLabel,
-            status: status,
-          ),
+          _ReviewHeader(detail: widget.detail, roleLabel: widget.roleLabel, status: status),
           const SizedBox(height: 18),
-          _Section(
-            title: 'Applicant',
-            children: [
-              _InfoRow(label: 'Full name', value: widget.detail['full_name']),
-              _InfoRow(label: 'Email', value: widget.detail['email']),
-              _InfoRow(label: 'Phone', value: widget.detail['phone_number']),
-              _InfoRow(
-                label: 'Date of birth',
-                value: widget.detail['date_of_birth'],
-              ),
-              _InfoRow(
-                label: 'Address',
-                value: widget.detail['residential_address'],
-              ),
-            ],
-          ),
+          _Section(title: 'Applicant', children: [
+            _InfoRow(label: 'Full name', value: widget.detail['full_name']),
+            _InfoRow(label: 'Email', value: widget.detail['email']),
+            _InfoRow(label: 'Phone', value: widget.detail['phone_number']),
+            _InfoRow(label: 'Date of birth', value: widget.detail['date_of_birth']),
+            _InfoRow(label: 'Address', value: widget.detail['residential_address']),
+          ]),
           const SizedBox(height: 14),
           _Section(
-            title: widget.role == 'pharmacists'
-                ? 'Professional credentials'
-                : 'Courier credentials',
-            children: widget.role == 'pharmacists'
-                ? _pharmacistFields()
-                : _courierFields(),
+            title: widget.role == 'pharmacists' ? 'Professional credentials' : 'Courier credentials',
+            children: widget.role == 'pharmacists' ? _pharmacistFields() : _courierFields(),
           ),
           const SizedBox(height: 14),
           _Section(
             title: 'Documents',
             children: widget.role == 'pharmacists'
-                ? _documentFields([
-                    'professional_document',
-                    'government_id_document',
-                  ])
-                : _documentFields([
-                    'profile_document',
-                    'government_id_document',
-                    'driver_license_document',
-                  ]),
+                ? _documentFields(['professional_document', 'government_id_document'])
+                : _documentFields(['profile_document', 'government_id_document', 'driver_license_document']),
           ),
           const SizedBox(height: 14),
-          _Section(
-            title: 'Emergency contact',
-            children: [
-              _InfoRow(
-                label: 'Name',
-                value: widget.detail['emergency_contact_name'],
-              ),
-              _InfoRow(
-                label: 'Relationship',
-                value: widget.detail['emergency_contact_relationship'],
-              ),
-              _InfoRow(
-                label: 'Phone',
-                value: widget.detail['emergency_contact_phone'],
-              ),
-            ],
-          ),
+          _Section(title: 'Emergency contact', children: [
+            _InfoRow(label: 'Name', value: widget.detail['emergency_contact_name']),
+            _InfoRow(label: 'Relationship', value: widget.detail['emergency_contact_relationship']),
+            _InfoRow(label: 'Phone', value: widget.detail['emergency_contact_phone']),
+          ]),
           const SizedBox(height: 14),
-          _HistorySection(
-            loading: _historyLoading,
-            error: _historyError,
-            history: _history,
-          ),
+          _HistorySection(loading: _historyLoading, error: _historyError, history: _history),
           if (pending) ...[
             const SizedBox(height: 24),
             Text('Decision', style: Theme.of(context).textTheme.titleMedium),
@@ -792,8 +685,8 @@ class _AdminVerificationDetailPageState
             Text(
               'Confirm the application only after the submitted identity and professional documents have been reviewed.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
             ),
             const SizedBox(height: 12),
             Row(
@@ -802,11 +695,7 @@ class _AdminVerificationDetailPageState
                   child: OutlinedButton.icon(
                     style: OutlinedButton.styleFrom(
                       foregroundColor: Theme.of(context).colorScheme.error,
-                      side: BorderSide(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.error.withValues(alpha: 0.45),
-                      ),
+                      side: BorderSide(color: Theme.of(context).colorScheme.error.withValues(alpha: 0.45)),
                     ),
                     onPressed: _working ? null : _reject,
                     icon: const Icon(Icons.close_rounded),
@@ -818,11 +707,7 @@ class _AdminVerificationDetailPageState
                   child: FilledButton.icon(
                     onPressed: _working ? null : _approve,
                     icon: _working
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
+                        ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.verified_outlined),
                     label: const Text('Approve'),
                   ),
@@ -836,73 +721,38 @@ class _AdminVerificationDetailPageState
   }
 
   List<Widget> _pharmacistFields() => [
-    _InfoRow(label: 'PCN number', value: widget.detail['pcn_number']),
-    _InfoRow(label: 'License number', value: widget.detail['license_number']),
-    _InfoRow(
-      label: 'License expiry',
-      value: widget.detail['license_expiry_date'],
-    ),
-    _InfoRow(label: 'Position', value: widget.detail['professional_position']),
-    _InfoRow(label: 'Pharmacy ID', value: widget.detail['pharmacy_id']),
-    _InfoRow(
-      label: 'Government ID type',
-      value: widget.detail['government_id_type'],
-    ),
-    _InfoRow(
-      label: 'Government ID number',
-      value: widget.detail['government_id_number'],
-    ),
-  ];
+        _InfoRow(label: 'PCN number', value: widget.detail['pcn_number']),
+        _InfoRow(label: 'License number', value: widget.detail['license_number']),
+        _InfoRow(label: 'License expiry', value: widget.detail['license_expiry_date']),
+        _InfoRow(label: 'Position', value: widget.detail['professional_position']),
+        _InfoRow(label: 'Pharmacy ID', value: widget.detail['pharmacy_id']),
+        _InfoRow(label: 'Government ID type', value: widget.detail['government_id_type']),
+        _InfoRow(label: 'Government ID number', value: widget.detail['government_id_number']),
+      ];
 
   List<Widget> _courierFields() => [
-    _InfoRow(label: 'Vehicle type', value: widget.detail['vehicle_type']),
-    _InfoRow(
-      label: 'Vehicle registration',
-      value: widget.detail['vehicle_registration_number'],
-    ),
-    _InfoRow(
-      label: 'Driver license number',
-      value: widget.detail['driver_license_number'],
-    ),
-    _InfoRow(
-      label: 'Driver license expiry',
-      value: widget.detail['driver_license_expiry_date'],
-    ),
-    _InfoRow(
-      label: 'Coverage area',
-      value: widget.detail['delivery_coverage_area'],
-    ),
-    _InfoRow(
-      label: 'Government ID type',
-      value: widget.detail['government_id_type'],
-    ),
-    _InfoRow(
-      label: 'Government ID number',
-      value: widget.detail['government_id_number'],
-    ),
-  ];
+        _InfoRow(label: 'Vehicle type', value: widget.detail['vehicle_type']),
+        _InfoRow(label: 'Vehicle registration', value: widget.detail['vehicle_registration_number']),
+        _InfoRow(label: 'Driver license number', value: widget.detail['driver_license_number']),
+        _InfoRow(label: 'Driver license expiry', value: widget.detail['driver_license_expiry_date']),
+        _InfoRow(label: 'Coverage area', value: widget.detail['delivery_coverage_area']),
+        _InfoRow(label: 'Government ID type', value: widget.detail['government_id_type']),
+        _InfoRow(label: 'Government ID number', value: widget.detail['government_id_number']),
+      ];
 
   List<Widget> _documentFields(List<String> keys) => keys.map((key) {
-    final value = widget.detail[key];
-    return _InfoRow(label: _labelFor(key), value: value);
-  }).toList();
+        final value = widget.detail[key];
+        return _InfoRow(label: _labelFor(key), value: value);
+      }).toList();
 
   String _labelFor(String key) => key
       .split('_')
-      .map(
-        (part) => part.isEmpty
-            ? part
-            : '${part[0].toUpperCase()}${part.substring(1)}',
-      )
+      .map((part) => part.isEmpty ? part : '${part[0].toUpperCase()}${part.substring(1)}')
       .join(' ');
 }
 
 class _ReviewHeader extends StatelessWidget {
-  const _ReviewHeader({
-    required this.detail,
-    required this.roleLabel,
-    required this.status,
-  });
+  const _ReviewHeader({required this.detail, required this.roleLabel, required this.status});
 
   final Map<String, dynamic> detail;
   final String roleLabel;
@@ -931,13 +781,7 @@ class _ReviewHeader extends StatelessWidget {
             radius: 31,
             backgroundColor: Colors.white.withValues(alpha: 0.16),
             backgroundImage: picture is String ? NetworkImage(picture) : null,
-            child: picture is String
-                ? null
-                : const Icon(
-                    Icons.person_outline_rounded,
-                    color: Colors.white,
-                    size: 29,
-                  ),
+            child: picture is String ? null : const Icon(Icons.person_outline_rounded, color: Colors.white, size: 29),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -948,18 +792,10 @@ class _ReviewHeader extends StatelessWidget {
                   name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  roleLabel,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
-                  ),
-                ),
+                Text(roleLabel, style: theme.textTheme.bodyMedium?.copyWith(color: Colors.white.withValues(alpha: 0.82))),
               ],
             ),
           ),
@@ -972,11 +808,7 @@ class _ReviewHeader extends StatelessWidget {
 }
 
 class _HistorySection extends StatelessWidget {
-  const _HistorySection({
-    required this.loading,
-    required this.error,
-    required this.history,
-  });
+  const _HistorySection({required this.loading, required this.error, required this.history});
 
   final bool loading;
   final String? error;
@@ -985,32 +817,17 @@ class _HistorySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const _Section(
-        title: 'Verification history',
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: 14),
-            child: SkeletonRows(count: 2),
-          ),
-        ],
-      );
+      return const _Section(title: 'Verification history', children: [
+        Padding(padding: EdgeInsets.symmetric(vertical: 14), child: SkeletonRows(count: 2)),
+      ]);
     }
     if (error != null) {
-      return _Section(
-        title: 'Verification history',
-        children: [_InfoRow(label: 'Status', value: error)],
-      );
+      return _Section(title: 'Verification history', children: [_InfoRow(label: 'Status', value: error)]);
     }
     if (history.isEmpty) {
-      return const _Section(
-        title: 'Verification history',
-        children: [
-          _InfoRow(
-            label: 'History',
-            value: 'No verification decisions recorded yet.',
-          ),
-        ],
-      );
+      return const _Section(title: 'Verification history', children: [
+        _InfoRow(label: 'History', value: 'No verification decisions recorded yet.'),
+      ]);
     }
 
     return _Section(
@@ -1054,23 +871,15 @@ class _HistoryEntry extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '$previous → $next',
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
+                Text('$previous → $next', style: const TextStyle(fontWeight: FontWeight.w700)),
                 const SizedBox(height: 3),
                 Text(
                   'Admin #$actor • $created',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
                 ),
                 if (reason != null && reason.isNotEmpty) ...[
                   const SizedBox(height: 4),
-                  Text(
-                    'Reason: $reason',
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
+                  Text('Reason: $reason', style: Theme.of(context).textTheme.bodySmall),
                 ],
               ],
             ),
@@ -1093,35 +902,22 @@ class _StatusPill extends StatelessWidget {
     final normalized = status.toLowerCase();
     final isVerified = normalized == 'verified';
     final isRejected = normalized == 'rejected';
-    final color = isVerified
-        ? colors.secondary
-        : isRejected
-        ? colors.error
-        : colors.primary;
-    final label = normalized.isEmpty
-        ? 'Pending'
-        : '${normalized[0].toUpperCase()}${normalized.substring(1)}';
+    final color = isVerified ? colors.secondary : isRejected ? colors.error : colors.primary;
+    final label = normalized.isEmpty ? 'Pending' : '${normalized[0].toUpperCase()}${normalized.substring(1)}';
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 9 : 10,
-        vertical: compact ? 6 : 7,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: compact ? 9 : 10, vertical: compact ? 6 : 7),
       decoration: BoxDecoration(
-        color: compact
-            ? Colors.white.withValues(alpha: 0.15)
-            : color.withValues(alpha: 0.08),
+        color: compact ? Colors.white.withValues(alpha: 0.15) : color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(999),
-        border: compact
-            ? Border.all(color: Colors.white.withValues(alpha: 0.18))
-            : null,
+        border: compact ? Border.all(color: Colors.white.withValues(alpha: 0.18)) : null,
       ),
       child: Text(
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-          color: compact ? Colors.white : color,
-          fontWeight: FontWeight.w800,
-        ),
+              color: compact ? Colors.white : color,
+              fontWeight: FontWeight.w800,
+            ),
       ),
     );
   }
@@ -1197,12 +993,7 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            title,
-            style: Theme.of(
-              context,
-            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
+          Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           ...children,
         ],
@@ -1230,9 +1021,7 @@ class _InfoRow extends StatelessWidget {
             width: 138,
             child: Text(
               label,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
             ),
           ),
           Expanded(child: Text(text == null || text.isEmpty ? '—' : text)),
