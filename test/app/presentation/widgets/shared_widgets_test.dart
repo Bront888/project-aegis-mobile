@@ -100,6 +100,7 @@ void main() {
     expect(OrderStatusChip.labelFor('ready_for_delivery'), 'Ready for delivery');
     expect(OrderStatusChip.labelFor('out_for_delivery'), 'Out for delivery');
     expect(OrderStatusChip.labelFor('delivered'), 'Delivered');
+    expect(OrderStatusChip.labelFor('delivery_failed'), 'Delivery failed');
     expect(OrderStatusChip.labelFor('rejected'), 'Rejected');
     expect(OrderStatusChip.labelFor('something_new'), 'Something new');
   });

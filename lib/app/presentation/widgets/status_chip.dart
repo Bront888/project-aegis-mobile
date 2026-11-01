@@ -14,6 +14,7 @@ class OrderStatusChip extends StatelessWidget {
         'ready_for_delivery' => 'Ready for delivery',
         'out_for_delivery' => 'Out for delivery',
         'delivered' => 'Delivered',
+        'delivery_failed' => 'Delivery failed',
         'rejected' => 'Rejected',
         '' => 'Unknown',
         _ => _capitalise(status.replaceAll('_', ' ')),
@@ -25,6 +26,7 @@ class OrderStatusChip extends StatelessWidget {
         'ready_for_delivery' => const Color(0xFF0891B2),
         'out_for_delivery' => const Color(0xFF4F46E5),
         'delivered' => AppTheme.success,
+        'delivery_failed' => const Color(0xFFB45309),
         'rejected' => AppTheme.error,
         _ => const Color(0xFF64748B),
       };
