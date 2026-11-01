@@ -211,8 +211,8 @@ class SkeletonList extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         padding: padding,
         itemCount: itemCount,
-        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (_, __) => const SkeletonListRow(),
+        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
+        itemBuilder: (_, _) => const SkeletonListRow(),
       ),
     );
   }

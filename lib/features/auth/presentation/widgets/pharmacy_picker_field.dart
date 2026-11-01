@@ -197,7 +197,7 @@ class _PharmacySheetState extends State<_PharmacySheet> {
                   return ListView.separated(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                     itemCount: items.length,
-                    separatorBuilder: (_, __) => const Divider(height: 1),
+                    separatorBuilder: (_, _) => const Divider(height: 1),
                     itemBuilder: (context, index) {
                       final pharmacy = items[index];
                       return ListTile(
