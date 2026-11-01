@@ -82,7 +82,8 @@ class _PatientPharmacySelectionPageState
               return _PharmacyMessage(
                 icon: Icons.local_pharmacy_outlined,
                 title: 'No pharmacies available',
-                message: 'There are no pharmacies available to choose from yet.',
+                message:
+                    'There are no pharmacies available to choose from yet.',
               );
             }
 

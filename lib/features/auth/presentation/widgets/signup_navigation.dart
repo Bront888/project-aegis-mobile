@@ -52,21 +52,13 @@ class SignupNavigation extends StatelessWidget {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : Icon(
-                      nextIcon,
-                      key: ValueKey(nextIcon),
-                    ),
+                  : Icon(nextIcon, key: ValueKey(nextIcon)),
             ),
             label: AnimatedSwitcher(
               duration: const Duration(milliseconds: 160),
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: child,
-              ),
-              child: Text(
-                nextLabel,
-                key: ValueKey(nextLabel),
-              ),
+              transitionBuilder: (child, animation) =>
+                  FadeTransition(opacity: animation, child: child),
+              child: Text(nextLabel, key: ValueKey(nextLabel)),
             ),
           ),
         ),

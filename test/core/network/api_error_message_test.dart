@@ -10,13 +10,20 @@ DioException _error({int? status, Object? data, DioExceptionType? type}) {
     type: type ?? DioExceptionType.badResponse,
     response: status == null
         ? null
-        : Response<Object?>(requestOptions: request, statusCode: status, data: data),
+        : Response<Object?>(
+            requestOptions: request,
+            statusCode: status,
+            data: data,
+          ),
   );
 }
 
 void main() {
   test('recognises the verification-required 403', () {
-    final error = _error(status: 403, data: {'detail': verificationRequiredDetail});
+    final error = _error(
+      status: 403,
+      data: {'detail': verificationRequiredDetail},
+    );
     expect(isVerificationRequired(error), isTrue);
     expect(apiErrorMessage(error), 'Your account is still being reviewed.');
   });
@@ -29,7 +36,10 @@ void main() {
 
   test('maps throttling, server and network errors', () {
     expect(apiErrorMessage(_error(status: 429)), contains('Too many'));
-    expect(apiErrorMessage(_error(status: 503)), contains('temporarily unavailable'));
+    expect(
+      apiErrorMessage(_error(status: 503)),
+      contains('temporarily unavailable'),
+    );
     expect(
       apiErrorMessage(_error(type: DioExceptionType.connectionTimeout)),
       contains('Unable to reach'),

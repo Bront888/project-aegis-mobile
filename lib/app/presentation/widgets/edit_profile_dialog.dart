@@ -46,14 +46,18 @@ class _EditProfileDialog extends StatefulWidget {
 }
 
 class _EditProfileDialogState extends State<_EditProfileDialog> {
-  late final TextEditingController _nameController =
-      TextEditingController(text: widget.fullName);
-  late final TextEditingController _phoneController =
-      TextEditingController(text: widget.phoneNumber);
-  late final TextEditingController _addressController =
-      TextEditingController(text: widget.address);
-  late final TextEditingController _pictureController =
-      TextEditingController(text: widget.profilePicture ?? '');
+  late final TextEditingController _nameController = TextEditingController(
+    text: widget.fullName,
+  );
+  late final TextEditingController _phoneController = TextEditingController(
+    text: widget.phoneNumber,
+  );
+  late final TextEditingController _addressController = TextEditingController(
+    text: widget.address,
+  );
+  late final TextEditingController _pictureController = TextEditingController(
+    text: widget.profilePicture ?? '',
+  );
 
   bool _isSaving = false;
   String? _error;

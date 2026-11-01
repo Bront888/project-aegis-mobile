@@ -33,8 +33,9 @@ void main() {
     );
   }
 
-  testWidgets('restores an authenticated session to the role destination',
-      (tester) async {
+  testWidgets('restores an authenticated session to the role destination', (
+    tester,
+  ) async {
     await tester.pumpWidget(testApp());
     await tester.pump();
 
@@ -51,8 +52,9 @@ void main() {
     expect(find.byType(GuestEntryPage), findsOneWidget);
   });
 
-  testWidgets('logout clears the session and returns to guest entry',
-      (tester) async {
+  testWidgets('logout clears the session and returns to guest entry', (
+    tester,
+  ) async {
     await tester.pumpWidget(testApp());
     await tester.pump();
 
@@ -79,8 +81,9 @@ void main() {
     expect(find.byType(GuestEntryPage), findsOneWidget);
   });
 
-  testWidgets('an expired session returns to sign-in with an explanation',
-      (tester) async {
+  testWidgets('an expired session returns to sign-in with an explanation', (
+    tester,
+  ) async {
     final events = SessionEvents();
 
     await tester.pumpWidget(
@@ -131,11 +134,11 @@ class _FakePatientOrdersRepository implements PatientOrdersRepository {
 
   @override
   Future<PatientOrder> getOrder(int orderId) async => const PatientOrder(
-        id: 1,
-        medicineName: 'Test medicine',
-        quantity: 1,
-        status: 'pending',
-      );
+    id: 1,
+    medicineName: 'Test medicine',
+    quantity: 1,
+    status: 'pending',
+  );
 }
 
 class _FakePatientCareRepository implements PatientCareRepository {

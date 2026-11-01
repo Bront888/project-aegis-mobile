@@ -184,7 +184,11 @@ class StaleBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.sync_problem_rounded, size: 18, color: AppTheme.warning),
+          const Icon(
+            Icons.sync_problem_rounded,
+            size: 18,
+            color: AppTheme.warning,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(

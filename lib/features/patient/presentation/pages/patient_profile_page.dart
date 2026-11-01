@@ -8,7 +8,7 @@ import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../data/repositories/patient_profile_repository_impl.dart';
 import '../../domain/entities/patient_profile.dart';
 import '../../domain/repositories/patient_profile_repository.dart';
-import 'medicine_search_page.dart';
+import '../../../shop/presentation/pages/catalog_page.dart';
 import 'patient_orders_page.dart';
 
 class PatientProfilePage extends StatefulWidget {
@@ -37,8 +37,8 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
   @override
   void initState() {
     super.initState();
-    _repository = widget.profileRepository ??
-        PatientProfileRepositoryImpl(ApiClient());
+    _repository =
+        widget.profileRepository ?? PatientProfileRepositoryImpl(ApiClient());
     _fullName = widget.user.fullName;
     _phoneNumber = widget.user.phoneNumber;
     _address = widget.user.residentialAddress ?? '';
@@ -62,9 +62,9 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
   }
 
   void _openOrders() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const PatientOrdersPage()),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute<void>(builder: (_) => const PatientOrdersPage()));
   }
 
   /// Bottom navigation shown when this page is pushed over the shell.
@@ -73,9 +73,9 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
       case 0:
         Navigator.of(context).popUntil((route) => route.isFirst);
       case 1:
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => const MedicineSearchPage()),
-        );
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => CatalogPage()));
       case 2:
         showComingSoonSheet(
           context,
@@ -109,10 +109,7 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
         leading: const BackButton(),
         title: const Text('Profile'),
         actions: [
-          TextButton(
-            onPressed: _editProfile,
-            child: const Text('Edit'),
-          ),
+          TextButton(onPressed: _editProfile, child: const Text('Edit')),
         ],
       ),
       body: ListView(
@@ -123,8 +120,8 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
               CircleAvatar(
                 radius: 32,
                 backgroundColor: colors.primary.withValues(alpha: 0.10),
-                backgroundImage: _profilePicture == null ||
-                        _profilePicture!.isEmpty
+                backgroundImage:
+                    _profilePicture == null || _profilePicture!.isEmpty
                     ? null
                     : NetworkImage(_profilePicture!),
                 child: _profilePicture == null || _profilePicture!.isEmpty
@@ -184,7 +181,9 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    const Expanded(child: _Metric(title: 'Orders', value: '—')),
+                    const Expanded(
+                      child: _Metric(title: 'Orders', value: '—'),
+                    ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: _Metric(title: 'Reminders', value: '—'),
@@ -258,10 +257,7 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
             icon: Icons.calendar_month_outlined,
             label: 'Appointments',
           ),
-          OsbrontNavItem(
-            icon: Icons.assignment_outlined,
-            label: 'Lab Reports',
-          ),
+          OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
           OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],
       ),
@@ -289,16 +285,16 @@ class _Metric extends StatelessWidget {
         children: [
           Text(
             title,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 5),
           Text(
             value,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
           ),
         ],
       ),

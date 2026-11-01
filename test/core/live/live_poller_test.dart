@@ -8,7 +8,10 @@ void main() {
 
   testWidgets('loads once, then refreshes on the interval', (tester) async {
     var calls = 0;
-    final poller = LivePoller<int>(fetch: () async => ++calls, interval: interval);
+    final poller = LivePoller<int>(
+      fetch: () async => ++calls,
+      interval: interval,
+    );
 
     poller.start();
     expect(poller.isInitialLoading, isTrue);
@@ -26,8 +29,9 @@ void main() {
     poller.dispose();
   });
 
-  testWidgets('keeps the last data when a refresh fails, then recovers',
-      (tester) async {
+  testWidgets('keeps the last data when a refresh fails, then recovers', (
+    tester,
+  ) async {
     var calls = 0;
     var fail = false;
     final poller = LivePoller<int>(
@@ -58,8 +62,9 @@ void main() {
     poller.dispose();
   });
 
-  testWidgets('a failed first load is a blocking error, retry loads again',
-      (tester) async {
+  testWidgets('a failed first load is a blocking error, retry loads again', (
+    tester,
+  ) async {
     var fail = true;
     final poller = LivePoller<String>(
       fetch: () async {
@@ -107,10 +112,14 @@ void main() {
     poller.dispose();
   });
 
-  testWidgets('pauses in the background and refreshes on return',
-      (tester) async {
+  testWidgets('pauses in the background and refreshes on return', (
+    tester,
+  ) async {
     var calls = 0;
-    final poller = LivePoller<int>(fetch: () async => ++calls, interval: interval);
+    final poller = LivePoller<int>(
+      fetch: () async => ++calls,
+      interval: interval,
+    );
 
     poller.start();
     await tester.pump();
@@ -127,8 +136,9 @@ void main() {
     poller.dispose();
   });
 
-  testWidgets('a fetch that throws synchronously does not wedge the poller',
-      (tester) async {
+  testWidgets('a fetch that throws synchronously does not wedge the poller', (
+    tester,
+  ) async {
     var calls = 0;
     final poller = LivePoller<int>(
       fetch: () {
@@ -173,7 +183,10 @@ void main() {
 
   testWidgets('stops polling after dispose', (tester) async {
     var calls = 0;
-    final poller = LivePoller<int>(fetch: () async => ++calls, interval: interval);
+    final poller = LivePoller<int>(
+      fetch: () async => ++calls,
+      interval: interval,
+    );
 
     poller.start();
     await tester.pump();

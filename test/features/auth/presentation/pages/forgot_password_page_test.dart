@@ -40,7 +40,10 @@ void main() {
     expect(find.text('Check your email'), findsOneWidget);
 
     final fields = find.byType(TextFormField);
-    await tester.enterText(fields.at(0), MockPasswordRecoveryRepository.validCode);
+    await tester.enterText(
+      fields.at(0),
+      MockPasswordRecoveryRepository.validCode,
+    );
     await tester.enterText(fields.at(1), 'NewPassw0rd!');
     await tester.enterText(fields.at(2), 'NewPassw0rd!');
     await tapButton(tester, 'Reset password');

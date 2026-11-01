@@ -7,10 +7,7 @@ import '../../domain/repositories/patient_care_repository.dart';
 import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PatientCarePage extends StatefulWidget {
-  const PatientCarePage({
-    super.key,
-    this.repository,
-  });
+  const PatientCarePage({super.key, this.repository});
 
   final PatientCareRepository? repository;
 
@@ -69,7 +66,8 @@ class _PatientCarePageState extends State<PatientCarePage> {
             return _CareMessage(
               icon: Icons.health_and_safety_outlined,
               title: 'Your care journey',
-              message: 'Care plans, follow-ups, and health updates will appear here.',
+              message:
+                  'Care plans, follow-ups, and health updates will appear here.',
             );
           }
 
@@ -96,9 +94,7 @@ class _PatientCarePageState extends State<PatientCarePage> {
                           children: [
                             Text(
                               update.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
+                              style: Theme.of(context).textTheme.titleMedium
                                   ?.copyWith(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 6),
@@ -165,10 +161,7 @@ class _CareMessage extends StatelessWidget {
             Text(message, textAlign: TextAlign.center),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),

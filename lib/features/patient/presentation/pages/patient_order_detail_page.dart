@@ -35,7 +35,8 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
     super.initState();
     final apiClient = ApiClient();
     _repository = widget.repository ?? PatientOrdersRepositoryImpl(apiClient);
-    _prescriptionRepository = widget.prescriptionRepository ??
+    _prescriptionRepository =
+        widget.prescriptionRepository ??
         PatientPrescriptionsRepositoryImpl(apiClient);
     _orderFuture = _repository.getOrder(widget.orderId);
   }
@@ -63,9 +64,11 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
       default:
         return status
             .split('_')
-            .map((word) => word.isEmpty
-                ? word
-                : '${word[0].toUpperCase()}${word.substring(1)}')
+            .map(
+              (word) => word.isEmpty
+                  ? word
+                  : '${word[0].toUpperCase()}${word.substring(1)}',
+            )
             .join(' ');
     }
   }
@@ -229,10 +232,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
 }
 
 class _PrescriptionCard extends StatefulWidget {
-  const _PrescriptionCard({
-    required this.orderId,
-    required this.repository,
-  });
+  const _PrescriptionCard({required this.orderId, required this.repository});
 
   final int orderId;
   final PatientPrescriptionsRepository repository;
@@ -412,10 +412,7 @@ class _OrderDetailMessage extends StatelessWidget {
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
+              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
             ],
           ],
         ),

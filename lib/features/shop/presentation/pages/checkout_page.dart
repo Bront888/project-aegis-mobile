@@ -1,0 +1,225 @@
+import 'package:flutter/material.dart';
+
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/format/money.dart';
+import '../../../auth/presentation/widgets/document_upload_field.dart';
+import '../../domain/repositories/checkout_repository.dart';
+import '../controllers/cart_controller.dart';
+import '../shop_dependencies.dart';
+import 'order_payment_page.dart';
+
+/// Address, prescription if needed, then place the order. The server prices
+/// it: this screen never sends an amount.
+class CheckoutPage extends StatefulWidget {
+  const CheckoutPage({
+    required this.cart,
+    required this.dependencies,
+    super.key,
+  });
+
+  final CartController cart;
+  final ShopDependencies dependencies;
+
+  @override
+  State<CheckoutPage> createState() => _CheckoutPageState();
+}
+
+class _CheckoutPageState extends State<CheckoutPage> {
+  final _formKey = GlobalKey<FormState>();
+  final _address = TextEditingController();
+  final _prescription = TextEditingController();
+  bool _placing = false;
+  String? _failure;
+
+  @override
+  void dispose() {
+    _address.dispose();
+    _prescription.dispose();
+    super.dispose();
+  }
+
+  Future<void> _place() async {
+    if (_placing) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final pharmacyId = widget.cart.pharmacyId;
+    if (pharmacyId == null) return;
+
+    setState(() {
+      _placing = true;
+      _failure = null;
+    });
+    try {
+      final order = await widget.dependencies.checkout.checkout(
+        pharmacyId: pharmacyId,
+        deliveryAddress: _address.text.trim(),
+        items: widget.cart.toCheckoutItems(),
+      );
+
+      final reference = _prescription.text.trim();
+      if (reference.isNotEmpty) {
+        await widget.dependencies.prescriptions.submit(
+          orderId: order.id,
+          documentReference: reference,
+        );
+      }
+
+      if (!mounted) return;
+      widget.cart.clear();
+      await Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(
+          builder: (_) => OrderPaymentPage(
+            orderId: order.id,
+            initialOrder: order,
+            dependencies: widget.dependencies,
+          ),
+        ),
+      );
+    } on CheckoutRejected catch (error) {
+      if (mounted) setState(() => _failure = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _failure = 'We could not place your order. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _placing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cart = widget.cart;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Checkout')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          children: [
+            Text(
+              'Delivery address',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            TextFormField(
+              controller: _address,
+              maxLines: 3,
+              maxLength: 300,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(
+                hintText: 'Street, landmark, area and city',
+              ),
+              validator: (value) {
+                final text = (value ?? '').trim();
+                if (text.length < 10) {
+                  return 'Give a full address so the rider can find you.';
+                }
+                return null;
+              },
+            ),
+            if (cart.needsPrescription) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                'Your prescription',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'A pharmacist checks it before you pay. Nothing is charged until it is approved.',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              DocumentUploadField(
+                controller: _prescription,
+                label: 'Prescription',
+                kind: 'prescription',
+                repository: widget.dependencies.uploads,
+                hint: 'A clear photo or PDF, up to 5 MB',
+              ),
+            ],
+            const SizedBox(height: AppSpacing.lg),
+            Text(
+              'Your order',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            for (final line in cart.lines)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(child: Text('${line.quantity} × ${line.title}')),
+                    Text(formatNaira(line.estimateKobo)),
+                  ],
+                ),
+              ),
+            const Divider(height: AppSpacing.xl),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('Medicines', style: theme.textTheme.bodyMedium),
+                ),
+                Text(
+                  formatNaira(cart.estimatedSubtotalKobo),
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'The pharmacy confirms the final price, including the service and delivery fees, on the next screen.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            if (_failure != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Text(
+                  _failure!,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onErrorContainer,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: AppSpacing.xl),
+            FilledButton.icon(
+              onPressed: _placing ? null : _place,
+              icon: _placing
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.check_rounded),
+              label: Text(_placing ? 'Placing your order…' : 'Place order'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -59,8 +59,8 @@ void main() {
 class _FakePharmacyRepository implements PatientPharmacyRepository {
   @override
   Future<List<Pharmacy>> getPharmacies() async => const [
-        Pharmacy(id: 1, name: 'HealthPlus Pharmacy', city: 'Lagos'),
-      ];
+    Pharmacy(id: 1, name: 'HealthPlus Pharmacy', city: 'Lagos'),
+  ];
 }
 
 class _EmptyPharmacyRepository implements PatientPharmacyRepository {

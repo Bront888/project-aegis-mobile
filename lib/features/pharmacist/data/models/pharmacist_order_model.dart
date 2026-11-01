@@ -15,8 +15,7 @@ class PharmacistOrderModel extends PharmacistOrder {
       medicineName: json['medicine_name'] as String,
       quantity: json['quantity'] as int,
       status: json['status'] as String,
-      prescriptionRequired:
-          json['prescription_required'] as bool? ?? false,
+      prescriptionRequired: json['prescription_required'] as bool? ?? false,
     );
   }
 }

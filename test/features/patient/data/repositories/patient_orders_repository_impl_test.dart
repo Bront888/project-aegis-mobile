@@ -25,9 +25,7 @@ void main() {
       ),
     );
 
-    final repository = PatientOrdersRepositoryImpl(
-      ApiClient(client: dio),
-    );
+    final repository = PatientOrdersRepositoryImpl(ApiClient(client: dio));
 
     final order = await repository.getOrder(42);
 
@@ -43,18 +41,13 @@ void main() {
       InterceptorsWrapper(
         onRequest: (options, handler) {
           handler.resolve(
-            Response<List<dynamic>>(
-              requestOptions: options,
-              data: <dynamic>[],
-            ),
+            Response<List<dynamic>>(requestOptions: options, data: <dynamic>[]),
           );
         },
       ),
     );
 
-    final repository = PatientOrdersRepositoryImpl(
-      ApiClient(client: dio),
-    );
+    final repository = PatientOrdersRepositoryImpl(ApiClient(client: dio));
 
     expect(repository.getOrder(42), throwsA(isA<FormatException>()));
   });

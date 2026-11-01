@@ -11,7 +11,11 @@ import 'courier_signup_page.dart';
 import 'pharmacist_signup_page.dart';
 
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key, this.role = UserRole.patient, this.onAuthenticated});
+  const SignupPage({
+    super.key,
+    this.role = UserRole.patient,
+    this.onAuthenticated,
+  });
 
   final UserRole role;
   final VoidCallback? onAuthenticated;
@@ -33,11 +37,11 @@ class _SignupPageState extends State<SignupPage> {
       _controllers.putIfAbsent(key, TextEditingController.new);
 
   String get _roleLabel => switch (widget.role) {
-        UserRole.patient => 'Patient',
-        UserRole.pharmacist => 'Pharmacist',
-        UserRole.courier => 'Courier',
-        UserRole.admin => 'Admin',
-      };
+    UserRole.patient => 'Patient',
+    UserRole.pharmacist => 'Pharmacist',
+    UserRole.courier => 'Courier',
+    UserRole.admin => 'Admin',
+  };
 
   @override
   void initState() {
@@ -84,9 +88,9 @@ class _SignupPageState extends State<SignupPage> {
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on DioException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_apiErrorMessage(error))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiErrorMessage(error))));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -121,13 +125,13 @@ class _SignupPageState extends State<SignupPage> {
   }
 
   String _label(String key) => switch (key) {
-        'full_name' => 'Full name',
-        'email' => 'Email address',
-        'phone_number' => 'Phone number',
-        'password' => 'Password',
-        'confirm_password' => 'Confirm password',
-        _ => key,
-      };
+    'full_name' => 'Full name',
+    'email' => 'Email address',
+    'phone_number' => 'Phone number',
+    'password' => 'Password',
+    'confirm_password' => 'Confirm password',
+    _ => key,
+  };
 
   Widget _field(String key, ThemeData theme, Color foreground) {
     final controller = _controller(key);
@@ -142,8 +146,8 @@ class _SignupPageState extends State<SignupPage> {
       keyboardType: key == 'phone_number'
           ? TextInputType.phone
           : key == 'email'
-              ? TextInputType.emailAddress
-              : TextInputType.text,
+          ? TextInputType.emailAddress
+          : TextInputType.text,
       textInputAction: TextInputAction.next,
       decoration: InputDecoration(
         labelText: _label(key),
@@ -151,23 +155,22 @@ class _SignupPageState extends State<SignupPage> {
           key == 'full_name'
               ? Icons.person_outline
               : key == 'email'
-                  ? Icons.email_outlined
-                  : key == 'phone_number'
-                      ? Icons.phone_outlined
-                      : Icons.lock_outline,
+              ? Icons.email_outlined
+              : key == 'phone_number'
+              ? Icons.phone_outlined
+              : Icons.lock_outline,
         ),
         suffixIcon: isPassword
             ? IconButton(
                 onPressed: _isLoading
                     ? null
                     : () => setState(() {
-                          if (key == 'password') {
-                            _obscurePassword = !_obscurePassword;
-                          } else {
-                            _obscureConfirmPassword =
-                                !_obscureConfirmPassword;
-                          }
-                        }),
+                        if (key == 'password') {
+                          _obscurePassword = !_obscurePassword;
+                        } else {
+                          _obscureConfirmPassword = !_obscureConfirmPassword;
+                        }
+                      }),
                 icon: Icon(
                   obscure
                       ? Icons.visibility_outlined
@@ -185,8 +188,7 @@ class _SignupPageState extends State<SignupPage> {
         if (key == 'password' && text.length < 8) {
           return 'Use at least 8 characters';
         }
-        if (key == 'confirm_password' &&
-            text != _controller('password').text) {
+        if (key == 'confirm_password' && text != _controller('password').text) {
           return 'Passwords do not match';
         }
         return null;
@@ -268,11 +270,7 @@ class _SignupPageState extends State<SignupPage> {
                     const SizedBox(height: 14),
                     _field('password', theme, colorScheme.onSurface),
                     const SizedBox(height: 14),
-                    _field(
-                      'confirm_password',
-                      theme,
-                      colorScheme.onSurface,
-                    ),
+                    _field('confirm_password', theme, colorScheme.onSurface),
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,

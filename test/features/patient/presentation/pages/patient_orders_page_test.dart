@@ -42,14 +42,9 @@ void main() {
       ),
     );
 
-    final repository = PatientOrdersRepositoryImpl(
-      ApiClient(client: dio),
-    );
+    final repository = PatientOrdersRepositoryImpl(ApiClient(client: dio));
 
-    expect(
-      repository.getMyOrders(),
-      throwsA(isA<FormatException>()),
-    );
+    expect(repository.getMyOrders(), throwsA(isA<FormatException>()));
   });
 }
 

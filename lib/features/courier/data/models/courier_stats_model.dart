@@ -9,15 +9,15 @@ class CourierStatsModel {
     final perDay = json['deliveries_per_day'];
     final days = perDay is List
         ? perDay
-            .whereType<Map<dynamic, dynamic>>()
-            .map(
-              (day) => CourierDayStat(
-                date: '${day['date'] ?? ''}',
-                deliveries: whole(day['deliveries']),
-                earningsKobo: whole(day['earnings_kobo']),
-              ),
-            )
-            .toList(growable: false)
+              .whereType<Map<dynamic, dynamic>>()
+              .map(
+                (day) => CourierDayStat(
+                  date: '${day['date'] ?? ''}',
+                  deliveries: whole(day['deliveries']),
+                  earningsKobo: whole(day['earnings_kobo']),
+                ),
+              )
+              .toList(growable: false)
         : const <CourierDayStat>[];
 
     return CourierStats(

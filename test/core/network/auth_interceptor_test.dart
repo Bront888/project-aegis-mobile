@@ -99,10 +99,7 @@ void main() {
 
     final options = RequestOptions(path: '/users/login');
 
-    await interceptor.onRequest(
-      options,
-      _RecordingRequestHandler(),
-    );
+    await interceptor.onRequest(options, _RecordingRequestHandler());
 
     expect(options.headers.containsKey('Authorization'), isFalse);
   });
@@ -120,14 +117,14 @@ void main() {
     });
 
     Future<void> saveSession() => storage.saveSession(
-          userId: 1,
-          fullName: 'Test User',
-          email: 'test@example.com',
-          phoneNumber: '08000000000',
-          role: UserRole.patient.name,
-          accessToken: 'access-token',
-          tokenType: 'bearer',
-        );
+      userId: 1,
+      fullName: 'Test User',
+      email: 'test@example.com',
+      phoneNumber: '08000000000',
+      role: UserRole.patient.name,
+      accessToken: 'access-token',
+      tokenType: 'bearer',
+    );
 
     test('clears the session and signals expiry on a protected 401', () async {
       await saveSession();
@@ -192,7 +189,10 @@ DioException _responseError(String path, int statusCode) {
   return DioException(
     requestOptions: options,
     type: DioExceptionType.badResponse,
-    response: Response<dynamic>(requestOptions: options, statusCode: statusCode),
+    response: Response<dynamic>(
+      requestOptions: options,
+      statusCode: statusCode,
+    ),
   );
 }
 

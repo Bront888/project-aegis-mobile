@@ -106,10 +106,7 @@ class _CourierHomePageState extends State<CourierHomePage> {
             ),
           ),
           Expanded(
-            child: ListenableBuilder(
-              listenable: _poller,
-              builder: _buildBody,
-            ),
+            child: ListenableBuilder(listenable: _poller, builder: _buildBody),
           ),
         ],
       ),
@@ -211,7 +208,9 @@ class _CourierHomePageState extends State<CourierHomePage> {
                 color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: 0.6,
+                  ),
                 ),
               ),
               child: Column(

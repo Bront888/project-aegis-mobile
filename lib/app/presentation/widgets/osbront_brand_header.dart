@@ -8,11 +8,11 @@ class OsbrontBrandHeader extends StatelessWidget {
   final bool onDark;
 
   static Widget _logo(double size) => Image.asset(
-        'assets/branding/osbront_main_logo.png',
-        width: size,
-        height: size,
-        fit: BoxFit.contain,
-      );
+    'assets/branding/osbront_main_logo.png',
+    width: size,
+    height: size,
+    fit: BoxFit.contain,
+  );
 
   @override
   Widget build(BuildContext context) {

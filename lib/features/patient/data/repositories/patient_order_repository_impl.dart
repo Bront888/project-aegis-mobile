@@ -23,8 +23,6 @@ class PatientOrderRepositoryImpl implements PatientOrderRepository {
       },
     );
 
-    return PatientOrderModel.fromJson(
-      response.data as Map<String, dynamic>,
-    );
+    return PatientOrderModel.fromJson(response.data as Map<String, dynamic>);
   }
 }

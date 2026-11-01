@@ -1,9 +1,4 @@
-enum UserRole {
-  patient,
-  pharmacist,
-  courier,
-  admin,
-}
+enum UserRole { patient, pharmacist, courier, admin }
 
 class AuthenticatedUser {
   const AuthenticatedUser({

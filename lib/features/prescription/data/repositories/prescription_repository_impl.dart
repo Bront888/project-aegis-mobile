@@ -13,7 +13,9 @@ class PrescriptionRepositoryImpl implements PrescriptionRepository {
   @override
   Future<Prescription?> getForOrder(int orderId) async {
     try {
-      final response = await _apiClient.dio.get('/prescriptions/order/$orderId');
+      final response = await _apiClient.dio.get(
+        '/prescriptions/order/$orderId',
+      );
       final data = response.data;
 
       if (data is! Map<String, dynamic>) {

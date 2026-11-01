@@ -116,7 +116,9 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
         BarDatum(
           label: days.length <= 7
               ? weekdayInitial(days[i].date)
-              : (i % 5 == 0 ? '${DateTime.tryParse(days[i].date)?.day ?? ''}' : ''),
+              : (i % 5 == 0
+                    ? '${DateTime.tryParse(days[i].date)?.day ?? ''}'
+                    : ''),
           value: days[i].earningsKobo,
         ),
     ];
@@ -176,7 +178,9 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
                 color: theme.colorScheme.surface,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(
-                  color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  color: theme.colorScheme.outlineVariant.withValues(
+                    alpha: 0.6,
+                  ),
                 ),
               ),
               child: Column(

@@ -5,7 +5,7 @@ import 'session_events.dart';
 
 class AuthInterceptor extends Interceptor {
   AuthInterceptor(this._secureStorage, {SessionEvents? sessionEvents})
-      : _sessionEvents = sessionEvents ?? SessionEvents.instance;
+    : _sessionEvents = sessionEvents ?? SessionEvents.instance;
 
   final SecureStorage _secureStorage;
   final SessionEvents _sessionEvents;

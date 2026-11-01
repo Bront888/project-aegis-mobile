@@ -21,13 +21,10 @@ class AuthenticatedUserModel extends AuthenticatedUser {
       fullName: json['full_name'] as String,
       email: json['email'] as String,
       phoneNumber: json['phone_number'] as String,
-      role: UserRole.values.firstWhere(
-        (role) => role.name == json['role'],
-      ),
+      role: UserRole.values.firstWhere((role) => role.name == json['role']),
       accessToken: json['access_token'] as String,
       tokenType: json['token_type'] as String,
-      dateOfBirth:
-          dateOfBirth == null ? null : DateTime.tryParse(dateOfBirth),
+      dateOfBirth: dateOfBirth == null ? null : DateTime.tryParse(dateOfBirth),
       residentialAddress: json['residential_address'] as String?,
       profilePicture: json['profile_picture'] as String?,
     );

@@ -52,9 +52,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   void _toast(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _sendCode() async {
@@ -130,17 +130,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   }
 
   Widget _badge(IconData icon) => Align(
-        child: Container(
-          width: 64,
-          height: 64,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, size: 30, color: AppTheme.osbrontBlue),
-        ),
-      );
+    child: Container(
+      width: 64,
+      height: 64,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: 30, color: AppTheme.osbrontBlue),
+    ),
+  );
 
   Widget _heading(BuildContext context, String title, String body) {
     final theme = Theme.of(context);
@@ -237,8 +237,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
               labelText: 'Reset code',
               prefixIcon: Icon(Icons.pin_outlined),
             ),
-            validator: (value) =>
-                (value?.trim().isEmpty ?? true) ? 'Enter the code from your email' : null,
+            validator: (value) => (value?.trim().isEmpty ?? true)
+                ? 'Enter the code from your email'
+                : null,
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(

@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/presentation/widgets/osbront_bottom_nav.dart';
 
 void main() {
-  testWidgets('renders the selected item as an elevated white icon', (tester) async {
+  testWidgets('renders the selected item as an elevated white icon', (
+    tester,
+  ) async {
     var selectedIndex = 0;
 
     await tester.pumpWidget(
@@ -12,7 +14,10 @@ void main() {
           bottomNavigationBar: OsbrontBottomNav(
             items: const [
               OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-              OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+              OsbrontNavItem(
+                icon: Icons.receipt_long_outlined,
+                label: 'Orders',
+              ),
             ],
             currentIndex: selectedIndex,
             onSelected: (index) => selectedIndex = index,
@@ -34,7 +39,9 @@ void main() {
     expect(selectedContainer, findsOneWidget);
   });
 
-  testWidgets('calls onSelected when an inactive item is tapped', (tester) async {
+  testWidgets('calls onSelected when an inactive item is tapped', (
+    tester,
+  ) async {
     var selectedIndex = 0;
 
     await tester.pumpWidget(
@@ -43,7 +50,10 @@ void main() {
           bottomNavigationBar: OsbrontBottomNav(
             items: const [
               OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-              OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+              OsbrontNavItem(
+                icon: Icons.receipt_long_outlined,
+                label: 'Orders',
+              ),
             ],
             currentIndex: selectedIndex,
             onSelected: (index) => selectedIndex = index,

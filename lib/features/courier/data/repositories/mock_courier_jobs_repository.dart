@@ -8,8 +8,8 @@ class MockCourierJobsRepository implements CourierJobsRepository {
     this.delay = const Duration(milliseconds: 350),
     List<CourierJob>? available,
     List<CourierJob>? active,
-  })  : _available = List<CourierJob>.of(available ?? _seed),
-        _active = List<CourierJob>.of(active ?? const <CourierJob>[]);
+  }) : _available = List<CourierJob>.of(available ?? _seed),
+       _active = List<CourierJob>.of(active ?? const <CourierJob>[]);
 
   static const _seed = <CourierJob>[
     CourierJob(

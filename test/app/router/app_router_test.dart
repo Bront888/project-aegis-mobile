@@ -23,11 +23,11 @@ class _FakePatientOrdersRepository implements PatientOrdersRepository {
 
   @override
   Future<PatientOrder> getOrder(int orderId) async => const PatientOrder(
-        id: 1,
-        medicineName: 'Test medicine',
-        quantity: 1,
-        status: 'pending',
-      );
+    id: 1,
+    medicineName: 'Test medicine',
+    quantity: 1,
+    status: 'pending',
+  );
 }
 
 class _FakePatientCareRepository implements PatientCareRepository {
@@ -51,14 +51,14 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
 class _FakeCourierStatsRepository implements CourierStatsRepository {
   @override
   Future<CourierStats> getStats({int days = 7}) async => const CourierStats(
-        rangeDays: 7,
-        deliveries: 0,
-        earningsKobo: 0,
-        averageEarningKobo: 0,
-        activeDeliveries: 0,
-        availableJobs: 0,
-        deliveriesPerDay: [],
-      );
+    rangeDays: 7,
+    deliveries: 0,
+    earningsKobo: 0,
+    averageEarningKobo: 0,
+    activeDeliveries: 0,
+    availableJobs: 0,
+    deliveriesPerDay: [],
+  );
 }
 
 class _FakeCourierJobsRepository implements CourierJobsRepository {
@@ -111,10 +111,12 @@ void main() {
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
               : null,
-          courierStatsRepository:
-              role == UserRole.courier ? _FakeCourierStatsRepository() : null,
-          courierJobsRepository:
-              role == UserRole.courier ? _FakeCourierJobsRepository() : null,
+          courierStatsRepository: role == UserRole.courier
+              ? _FakeCourierStatsRepository()
+              : null,
+          courierJobsRepository: role == UserRole.courier
+              ? _FakeCourierJobsRepository()
+              : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
                   title: 'Professional Verification',

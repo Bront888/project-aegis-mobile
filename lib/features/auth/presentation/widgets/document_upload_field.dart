@@ -49,9 +49,7 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
       _failure = null;
     });
     try {
-      final document = await widget.repository.pickAndUpload(
-        kind: widget.kind,
-      );
+      final document = await widget.repository.pickAndUpload(kind: widget.kind);
       if (!mounted) return;
       if (document != null) {
         widget.controller.text = document.reference;
@@ -112,8 +110,8 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
                         color: error != null
                             ? colors.error
                             : attached
-                                ? AppTheme.osbrontBlue
-                                : colors.outlineVariant,
+                            ? AppTheme.osbrontBlue
+                            : colors.outlineVariant,
                         width: attached || error != null ? 1.5 : 1,
                       ),
                     ),
@@ -156,9 +154,9 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
                                 _busy
                                     ? 'Uploading...'
                                     : attached
-                                        ? (_fileName ?? 'Document attached')
-                                        : (widget.hint ??
-                                            'Tap to choose a photo or file'),
+                                    ? (_fileName ?? 'Document attached')
+                                    : (widget.hint ??
+                                          'Tap to choose a photo or file'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: theme.textTheme.bodySmall?.copyWith(
@@ -171,8 +169,9 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
                         if (attached && !_busy)
                           IconButton(
                             tooltip: 'Remove ${widget.label}',
-                            onPressed:
-                                widget.enabled ? () => _remove(field) : null,
+                            onPressed: widget.enabled
+                                ? () => _remove(field)
+                                : null,
                             icon: const Icon(Icons.close_rounded),
                           )
                         else if (!_busy)

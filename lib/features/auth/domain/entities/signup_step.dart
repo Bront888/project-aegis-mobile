@@ -45,7 +45,8 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.contactVerification,
             title: 'Contact verification',
-            description: 'Confirm the contact details we will use for your account.',
+            description:
+                'Confirm the contact details we will use for your account.',
             fieldKeys: [],
           ),
           SignupStepDefinition(
@@ -79,7 +80,8 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.professionalDetails,
             title: 'Professional details',
-            description: 'Provide the information that establishes your professional credentials.',
+            description:
+                'Provide the information that establishes your professional credentials.',
             fieldKeys: [
               'pcn_number',
               'license_number',
@@ -97,7 +99,8 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.nationalIdentity,
             title: 'National identity',
-            description: 'We use your identity details for verification and safety.',
+            description:
+                'We use your identity details for verification and safety.',
             fieldKeys: [
               'government_id_type',
               'government_id_number',
@@ -107,13 +110,15 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.supportingDocuments,
             title: 'Supporting documents',
-            description: 'Review the professional and identity documents attached to your application.',
+            description:
+                'Review the professional and identity documents attached to your application.',
             fieldKeys: [],
           ),
           SignupStepDefinition(
             category: SignupStepCategory.reviewAndSubmit,
             title: 'Review and submit',
-            description: 'Check your application before sending it for verification.',
+            description:
+                'Check your application before sending it for verification.',
             fieldKeys: [],
           ),
         ];
@@ -135,7 +140,8 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.nationalIdentity,
             title: 'National identity',
-            description: 'We use your identity details for verification and safety.',
+            description:
+                'We use your identity details for verification and safety.',
             fieldKeys: [
               'government_id_type',
               'government_id_number',
@@ -145,7 +151,8 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.vehicleDetails,
             title: 'Vehicle details',
-            description: 'Provide the vehicle and driving information used for deliveries.',
+            description:
+                'Provide the vehicle and driving information used for deliveries.',
             fieldKeys: [
               'vehicle_type',
               'vehicle_registration_number',
@@ -156,16 +163,15 @@ class SignupStepPlan {
           SignupStepDefinition(
             category: SignupStepCategory.supportingDocuments,
             title: 'Supporting documents',
-            description: 'Review the documents required for your courier application.',
-            fieldKeys: [
-              'profile_document',
-              'driver_license_document',
-            ],
+            description:
+                'Review the documents required for your courier application.',
+            fieldKeys: ['profile_document', 'driver_license_document'],
           ),
           SignupStepDefinition(
             category: SignupStepCategory.reviewAndSubmit,
             title: 'Review and submit',
-            description: 'Check your application before sending it for verification.',
+            description:
+                'Check your application before sending it for verification.',
             fieldKeys: [],
           ),
         ];

@@ -35,10 +35,7 @@ class PatientPrescriptionsRepositoryImpl
   }) async {
     final response = await _apiClient.dio.post(
       '/prescriptions',
-      data: {
-        'order_id': orderId,
-        'document_reference': documentReference,
-      },
+      data: {'order_id': orderId, 'document_reference': documentReference},
     );
     return PatientPrescriptionModel.fromJson(
       response.data as Map<String, dynamic>,

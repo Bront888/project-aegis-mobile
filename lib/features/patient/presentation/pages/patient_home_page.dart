@@ -8,16 +8,32 @@ import '../../../../app/presentation/widgets/osbront_entrance.dart';
 import '../../../../app/presentation/widgets/osbront_hero_header.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
-import 'medicine_search_page.dart';
+import '../../../shop/presentation/controllers/cart_controller.dart';
+import '../../../shop/presentation/pages/cart_page.dart';
+import '../../../shop/presentation/pages/catalog_page.dart';
+import '../../../shop/presentation/shop_dependencies.dart';
 import 'patient_orders_page.dart';
 import 'patient_care_page.dart';
 import 'patient_profile_page.dart';
 
 class PatientHomePage extends StatefulWidget {
-  const PatientHomePage({required this.user, required this.onLogout, super.key});
+  const PatientHomePage({
+    required this.user,
+    required this.onLogout,
+    this.shopDependencies,
+    this.cart,
+    super.key,
+  });
 
   final AuthenticatedUser user;
   final VoidCallback onLogout;
+
+  /// Catalog, checkout, uploads and payment. Mocks by default: the catalog
+  /// endpoints are planned, not live.
+  final ShopDependencies? shopDependencies;
+
+  /// Shared so the cart survives moving between tabs.
+  final CartController? cart;
 
   @override
   State<PatientHomePage> createState() => _PatientHomePageState();
@@ -26,20 +42,28 @@ class PatientHomePage extends StatefulWidget {
 class _PatientHomePageState extends State<PatientHomePage> {
   int _currentIndex = 0;
 
+  late final ShopDependencies _shop =
+      widget.shopDependencies ?? ShopDependencies();
+  late final CartController _cart = widget.cart ?? CartController();
+
+  @override
+  void dispose() {
+    // Only dispose a cart this page made.
+    if (widget.cart == null) _cart.dispose();
+    super.dispose();
+  }
+
   void _push(Widget page) {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 
   void _openProfile() {
-    _push(
-      PatientProfilePage(
-        user: widget.user,
-        onLogout: widget.onLogout,
-      ),
-    );
+    _push(PatientProfilePage(user: widget.user, onLogout: widget.onLogout));
   }
 
-  void _openSearch() => _push(const MedicineSearchPage());
+  void _openSearch() => _push(CatalogPage(dependencies: _shop, cart: _cart));
+
+  void _openCart() => _push(CartPage(cart: _cart, dependencies: _shop));
 
   void _openOrders() => _push(const PatientOrdersPage());
 
@@ -95,6 +119,19 @@ class _PatientHomePageState extends State<PatientHomePage> {
                       children: [
                         const OsbrontBrandHeader(onDark: true),
                         const Spacer(),
+                        ListenableBuilder(
+                          listenable: _cart,
+                          builder: (context, _) => IconButton(
+                            onPressed: _openCart,
+                            tooltip: 'Cart, ${_cart.itemCount} items',
+                            color: Colors.white,
+                            icon: Badge(
+                              isLabelVisible: _cart.itemCount > 0,
+                              label: Text('${_cart.itemCount}'),
+                              child: const Icon(Icons.shopping_bag_outlined),
+                            ),
+                          ),
+                        ),
                         IconButton(
                           onPressed: _openCare,
                           tooltip: 'Care updates',
@@ -267,8 +304,14 @@ class _PatientHomePageState extends State<PatientHomePage> {
         onSelected: _selectNavigation,
         items: const [
           OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacy'),
-          OsbrontNavItem(icon: Icons.calendar_month_outlined, label: 'Appointments'),
+          OsbrontNavItem(
+            icon: Icons.local_pharmacy_outlined,
+            label: 'Pharmacy',
+          ),
+          OsbrontNavItem(
+            icon: Icons.calendar_month_outlined,
+            label: 'Appointments',
+          ),
           OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
           OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],

@@ -1,0 +1,30 @@
+import '../entities/shop_entities.dart';
+
+/// Thrown with a message that is safe to show, for example "Not enough stock
+/// for Amoxicillin 500 mg".
+class CheckoutRejected implements Exception {
+  const CheckoutRejected(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+abstract class CheckoutRepository {
+  /// Creates the order. The server prices it.
+  Future<CheckoutOrder> checkout({
+    required int pharmacyId,
+    required String deliveryAddress,
+    required List<CheckoutItem> items,
+  });
+
+  Future<CheckoutOrder> getOrder(int orderId);
+
+  /// Starts payment. [idempotencyKey] must be new for each attempt the person
+  /// makes and reused if the same attempt is retried.
+  Future<PaymentSession> startPayment(
+    int orderId, {
+    required String idempotencyKey,
+  });
+}

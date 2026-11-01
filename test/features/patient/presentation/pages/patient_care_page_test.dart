@@ -8,9 +8,7 @@ import 'package:project_aegis_mobile/features/patient/presentation/pages/patient
 void main() {
   testWidgets('renders patient care empty state', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: PatientCarePage(repository: _FakeCareRepository()),
-      ),
+      MaterialApp(home: PatientCarePage(repository: _FakeCareRepository())),
     );
     await tester.pumpAndSettle();
 

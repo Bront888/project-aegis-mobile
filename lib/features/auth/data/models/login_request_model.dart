@@ -10,10 +10,6 @@ class LoginRequestModel {
   final String role;
 
   Map<String, dynamic> toJson() {
-    return {
-      'email': email,
-      'password': password,
-      'role': role,
-    };
+    return {'email': email, 'password': password, 'role': role};
   }
 }

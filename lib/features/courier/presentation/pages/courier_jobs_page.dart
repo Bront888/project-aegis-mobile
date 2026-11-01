@@ -60,14 +60,14 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
   }
 
   Future<void> _accept(CourierJob job) => _perform(
-        () => _controller.accept(job.id),
-        'Job accepted. Head to ${job.pharmacyName ?? 'the pharmacy'}.',
-      );
+    () => _controller.accept(job.id),
+    'Job accepted. Head to ${job.pharmacyName ?? 'the pharmacy'}.',
+  );
 
   Future<void> _start(CourierJob job) => _perform(
-        () => _controller.startDelivery(job.id),
-        'Delivery started. Stay safe!',
-      );
+    () => _controller.startDelivery(job.id),
+    'Delivery started. Stay safe!',
+  );
 
   Future<void> _complete(CourierJob job) async {
     final confirmed = await showDialog<bool>(
@@ -162,7 +162,9 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
               _JobCard(
                 job: job,
                 busy: _controller.isBusy(job.id),
-                actionLabel: job.isStarted ? 'Mark delivered' : 'Start delivery',
+                actionLabel: job.isStarted
+                    ? 'Mark delivered'
+                    : 'Start delivery',
                 actionIcon: job.isStarted
                     ? Icons.check_circle_outline_rounded
                     : Icons.navigation_outlined,
@@ -256,7 +258,9 @@ class _JobCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: colors.surface,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+            color: colors.outlineVariant.withValues(alpha: 0.6),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,7 +282,10 @@ class _JobCard extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.md),
             if (job.pharmacyName != null)
-              _DetailRow(icon: Icons.storefront_outlined, text: job.pharmacyName!),
+              _DetailRow(
+                icon: Icons.storefront_outlined,
+                text: job.pharmacyName!,
+              ),
             if (job.deliveryAddress != null)
               _DetailRow(
                 icon: Icons.location_on_outlined,

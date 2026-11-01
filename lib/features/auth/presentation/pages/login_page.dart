@@ -42,18 +42,18 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   String get _roleLabel => switch (widget.role) {
-        UserRole.patient => 'Patient',
-        UserRole.pharmacist => 'Pharmacist',
-        UserRole.courier => 'Courier',
-        UserRole.admin => 'Admin',
-      };
+    UserRole.patient => 'Patient',
+    UserRole.pharmacist => 'Pharmacist',
+    UserRole.courier => 'Courier',
+    UserRole.admin => 'Admin',
+  };
 
   IconData get _roleIcon => switch (widget.role) {
-        UserRole.patient => Icons.person_outline,
-        UserRole.pharmacist => Icons.local_pharmacy_outlined,
-        UserRole.courier => Icons.delivery_dining_outlined,
-        UserRole.admin => Icons.admin_panel_settings_outlined,
-      };
+    UserRole.patient => Icons.person_outline,
+    UserRole.pharmacist => Icons.local_pharmacy_outlined,
+    UserRole.courier => Icons.delivery_dining_outlined,
+    UserRole.admin => Icons.admin_panel_settings_outlined,
+  };
 
   Future<void> _submit() async {
     if (_isLoading || !_formKey.currentState!.validate()) return;
@@ -66,16 +66,16 @@ class _LoginPageState extends State<LoginPage> {
         role: widget.role.name,
       );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Welcome, ${user.fullName}.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Welcome, ${user.fullName}.')));
       widget.onAuthenticated?.call();
       Navigator.of(context).popUntil((route) => route.isFirst);
     } on DioException catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_apiErrorMessage(error))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_apiErrorMessage(error))));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -113,9 +113,8 @@ class _LoginPageState extends State<LoginPage> {
   void _openForgotPassword() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => ForgotPasswordPage(
-          initialEmail: _emailController.text.trim(),
-        ),
+        builder: (_) =>
+            ForgotPasswordPage(initialEmail: _emailController.text.trim()),
       ),
     );
   }
@@ -221,8 +220,8 @@ class _LoginPageState extends State<LoginPage> {
                           onPressed: _isLoading
                               ? null
                               : () => setState(
-                                    () => _obscurePassword = !_obscurePassword,
-                                  ),
+                                  () => _obscurePassword = !_obscurePassword,
+                                ),
                           icon: Icon(
                             _obscurePassword
                                 ? Icons.visibility_outlined
@@ -230,10 +229,9 @@ class _LoginPageState extends State<LoginPage> {
                           ),
                         ),
                       ),
-                      validator: (value) =>
-                          value == null || value.isEmpty
-                              ? 'Enter your password'
-                              : null,
+                      validator: (value) => value == null || value.isEmpty
+                          ? 'Enter your password'
+                          : null,
                     ),
                     Align(
                       alignment: Alignment.centerRight,
