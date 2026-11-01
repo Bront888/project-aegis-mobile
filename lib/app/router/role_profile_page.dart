@@ -5,6 +5,9 @@ import '../../features/auth/domain/entities/authenticated_user.dart';
 import '../../features/patient/data/repositories/patient_profile_repository_impl.dart';
 import '../../features/patient/domain/entities/patient_profile.dart';
 import '../../features/patient/domain/repositories/patient_profile_repository.dart';
+import '../../features/pharmacist/data/repositories/mock_pharmacist_repositories.dart';
+import '../../features/pharmacist/domain/repositories/payout_account_repository.dart';
+import '../../features/pharmacist/presentation/pages/payout_account_page.dart';
 import '../presentation/widgets/edit_profile_dialog.dart';
 import '../presentation/widgets/osbront_dialogs.dart';
 
@@ -17,6 +20,7 @@ class RoleProfilePage extends StatefulWidget {
     required this.user,
     required this.onLogout,
     this.profileRepository,
+    this.payoutAccountRepository,
     super.key,
   });
 
@@ -24,12 +28,20 @@ class RoleProfilePage extends StatefulWidget {
   final VoidCallback onLogout;
   final PatientProfileRepository? profileRepository;
 
+  /// Pharmacists only. Mocked until the payout endpoints are live.
+  final PayoutAccountRepository? payoutAccountRepository;
+
   @override
   State<RoleProfilePage> createState() => _RoleProfilePageState();
 }
 
 class _RoleProfilePageState extends State<RoleProfilePage> {
   late final PatientProfileRepository _repository;
+
+  /// Built on first use, so only pharmacists create it.
+  late final PayoutAccountRepository _payoutAccounts =
+      widget.payoutAccountRepository ?? MockPayoutAccountRepository();
+
   late String _fullName;
   late String _phoneNumber;
   late String _address;
@@ -82,6 +94,14 @@ class _RoleProfilePageState extends State<RoleProfilePage> {
     _phoneNumber = profile.phoneNumber;
     _address = profile.residentialAddress ?? '';
     _profilePicture = profile.profilePicture;
+  }
+
+  void _openPayoutAccount() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PayoutAccountPage(repository: _payoutAccounts),
+      ),
+    );
   }
 
   @override
@@ -190,6 +210,12 @@ class _RoleProfilePageState extends State<RoleProfilePage> {
                   title: 'Account details',
                   onTap: () => showAccountDetailsSheet(context, _currentUser),
                 ),
+                if (widget.user.role == UserRole.pharmacist)
+                  _ProfileAction(
+                    icon: Icons.account_balance_outlined,
+                    title: 'Payout account',
+                    onTap: _openPayoutAccount,
+                  ),
                 _ProfileAction(
                   icon: Icons.settings_outlined,
                   title: 'Settings',

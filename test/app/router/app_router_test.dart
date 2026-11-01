@@ -9,7 +9,11 @@ import 'package:project_aegis_mobile/features/patient/domain/repositories/patien
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/inventory_item.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_stats.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_inventory_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_stats_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_job.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_stats.dart';
@@ -46,6 +50,50 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
       throw UnimplementedError('reviewOrder is not used by router tests');
+}
+
+class _FakePharmacistStatsRepository implements PharmacistStatsRepository {
+  @override
+  Future<PharmacistStats> getStats({int days = 7}) async => const PharmacistStats(
+        rangeDays: 7,
+        totalOrders: 0,
+        prescriptionOrders: 0,
+        revenueKobo: 0,
+        queue: PharmacistQueue(
+          pending: 0,
+          processing: 0,
+          readyForDelivery: 0,
+          prescriptionsAwaitingReview: 0,
+        ),
+        statusBreakdown: [],
+        ordersPerDay: [],
+        revenuePerDay: [],
+        topMedicines: [],
+      );
+}
+
+class _FakePharmacistInventoryRepository
+    implements PharmacistInventoryRepository {
+  @override
+  Future<List<InventoryItem>> list() async => const [];
+
+  @override
+  Future<InventoryItem> save({
+    required int medicineId,
+    required int priceKobo,
+    required int stockQuantity,
+    required bool isAvailable,
+  }) async =>
+      InventoryItem(
+        medicineId: medicineId,
+        name: 'Test',
+        priceKobo: priceKobo,
+        stockQuantity: stockQuantity,
+        isAvailable: isAvailable,
+      );
+
+  @override
+  Future<void> remove(int medicineId) async {}
 }
 
 class _FakeCourierStatsRepository implements CourierStatsRepository {
@@ -110,6 +158,12 @@ void main() {
               : null,
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
+              : null,
+          pharmacistStatsRepository: role == UserRole.pharmacist
+              ? _FakePharmacistStatsRepository()
+              : null,
+          pharmacistInventoryRepository: role == UserRole.pharmacist
+              ? _FakePharmacistInventoryRepository()
               : null,
           courierStatsRepository:
               role == UserRole.courier ? _FakeCourierStatsRepository() : null,

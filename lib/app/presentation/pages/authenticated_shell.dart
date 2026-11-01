@@ -17,7 +17,14 @@ import '../../../features/patient/presentation/pages/patient_care_page.dart';
 import '../../../features/patient/presentation/pages/patient_home_page.dart';
 import '../../../features/patient/presentation/pages/patient_orders_page.dart';
 import '../../../features/patient/presentation/pages/patient_profile_page.dart';
+import '../../../features/pharmacist/data/repositories/mock_pharmacist_repositories.dart';
+import '../../../features/pharmacist/data/repositories/pharmacist_stats_repository_impl.dart';
+import '../../../features/pharmacist/domain/repositories/payout_account_repository.dart';
+import '../../../features/pharmacist/domain/repositories/pharmacist_inventory_repository.dart';
 import '../../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import '../../../features/pharmacist/domain/repositories/pharmacist_stats_repository.dart';
+import '../../../features/pharmacist/presentation/pages/pharmacist_insights_page.dart';
+import '../../../features/pharmacist/presentation/pages/pharmacist_inventory_page.dart';
 import '../../../features/pharmacist/presentation/pages/pharmacist_home_page.dart';
 import '../../../features/pharmacist/presentation/pages/pharmacist_orders_page.dart';
 import '../../../features/shop/presentation/controllers/cart_controller.dart';
@@ -34,6 +41,9 @@ class AuthenticatedShell extends StatefulWidget {
     this.patientOrdersRepository,
     this.patientCareRepository,
     this.pharmacistOrdersRepository,
+    this.pharmacistStatsRepository,
+    this.pharmacistInventoryRepository,
+    this.payoutAccountRepository,
     this.courierStatsRepository,
     this.courierJobsRepository,
     this.shopDependencies,
@@ -46,6 +56,9 @@ class AuthenticatedShell extends StatefulWidget {
   final PatientOrdersRepository? patientOrdersRepository;
   final PatientCareRepository? patientCareRepository;
   final PharmacistOrdersRepository? pharmacistOrdersRepository;
+  final PharmacistStatsRepository? pharmacistStatsRepository;
+  final PharmacistInventoryRepository? pharmacistInventoryRepository;
+  final PayoutAccountRepository? payoutAccountRepository;
   final CourierStatsRepository? courierStatsRepository;
   final CourierJobsRepository? courierJobsRepository;
   final ShopDependencies? shopDependencies;
@@ -68,6 +81,15 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
     _cart.dispose();
     super.dispose();
   }
+
+  // Created on first use, so only pharmacists build them.
+  late final PharmacistStatsRepository _pharmacistStats =
+      widget.pharmacistStatsRepository ??
+      PharmacistStatsRepositoryImpl(ApiClient());
+
+  late final PharmacistInventoryRepository _pharmacistInventory =
+      widget.pharmacistInventoryRepository ??
+      MockPharmacistInventoryRepository();
 
   // Created on first use, so only couriers build them.
   late final CourierStatsRepository _courierStats =
@@ -94,6 +116,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
             OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
             OsbrontNavItem(icon: Icons.inventory_2_outlined, label: 'Inventory'),
+            OsbrontNavItem(icon: Icons.insights_rounded, label: 'Insights'),
             OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
           ],
         UserRole.courier => const [
@@ -129,12 +152,19 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               ordersRepository: widget.pharmacistOrdersRepository,
             ),
             PharmacistOrdersPage(repository: widget.pharmacistOrdersRepository),
-            const AuthenticatedSectionPage(
-              title: 'Inventory',
-              subtitle: 'Inventory management is not connected yet.',
-              icon: Icons.inventory_2_outlined,
+            PharmacistInventoryPage(
+              repository: _pharmacistInventory,
+              showAppBar: false,
             ),
-            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+            PharmacistInsightsPage(
+              repository: _pharmacistStats,
+              showAppBar: false,
+            ),
+            RoleProfilePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              payoutAccountRepository: widget.payoutAccountRepository,
+            ),
           ],
         UserRole.courier => [
             CourierHomePage(
