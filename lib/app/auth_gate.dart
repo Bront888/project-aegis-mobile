@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../core/network/api_client.dart';
 import '../core/network/session_events.dart';
 import '../core/storage/secure_storage.dart';
 import '../features/auth/domain/entities/authenticated_user.dart';
+import '../features/auth/data/repositories/verification_repository_impl.dart';
+import '../features/auth/domain/repositories/verification_repository.dart';
+import '../features/auth/presentation/widgets/verification_gate.dart';
 import '../features/guest/presentation/pages/guest_entry_page.dart';
 import '../features/patient/domain/repositories/patient_care_repository.dart';
 import '../features/patient/domain/repositories/patient_orders_repository.dart';
@@ -18,6 +22,7 @@ class AuthGate extends StatefulWidget {
     SessionEvents? sessionEvents,
     this.patientOrdersRepository,
     this.patientCareRepository,
+    this.verificationRepository,
   })  : secureStorage = secureStorage ?? SecureStorage(),
         sessionEvents = sessionEvents ?? SessionEvents.instance;
 
@@ -25,6 +30,9 @@ class AuthGate extends StatefulWidget {
   final SessionEvents sessionEvents;
   final PatientOrdersRepository? patientOrdersRepository;
   final PatientCareRepository? patientCareRepository;
+
+  /// Reads `verification_status` for pharmacists and couriers.
+  final VerificationRepository? verificationRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -107,13 +115,32 @@ class _AuthGateState extends State<AuthGate> {
       );
     }
 
-    return AppRouter.authenticatedHome(
-      user: _user!,
+    final user = _user!;
+    final home = AppRouter.authenticatedHome(
+      user: user,
       onLogout: _logout,
       patientOrdersRepository: widget.patientOrdersRepository,
       patientCareRepository: widget.patientCareRepository,
     );
+
+    // Patients and admins have no verification step.
+    if (user.role != UserRole.pharmacist && user.role != UserRole.courier) {
+      return home;
+    }
+
+    return VerificationGate(
+      // A new account must not inherit the previous one's gate state.
+      key: ValueKey('verification-${user.id}'),
+      user: user,
+      repository: _verification,
+      onLogout: _logout,
+      sessionEvents: widget.sessionEvents,
+      child: home,
+    );
   }
+
+  late final VerificationRepository _verification =
+      widget.verificationRepository ?? VerificationRepositoryImpl(ApiClient());
 }
 
 class _SessionLoadingPage extends StatelessWidget {
