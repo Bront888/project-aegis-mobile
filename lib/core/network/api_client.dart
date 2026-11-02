@@ -19,7 +19,7 @@ class ApiClient {
             ) {
     if (client == null) {
       dio.interceptors.add(
-        AuthInterceptor(secureStorage ?? SecureStorage()),
+        AuthInterceptor(secureStorage ?? SecureStorage())..attach(dio),
       );
     }
   }

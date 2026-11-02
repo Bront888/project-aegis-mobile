@@ -16,7 +16,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final request = LoginRequestModel(email: email, password: password, role: role);
     final response = await _apiClient.dio.post('/users/login', data: request.toJson());
     final user = AuthenticatedUserModel.fromJson(response.data as Map<String, dynamic>);
-    await _secureStorage.saveSession(userId: user.id, fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber, role: user.role.name, accessToken: user.accessToken, tokenType: user.tokenType, profilePicture: user.profilePicture);
+    await _secureStorage.saveSession(userId: user.id, fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber, role: user.role.name, accessToken: user.accessToken, tokenType: user.tokenType, profilePicture: user.profilePicture, refreshToken: user.refreshToken);
     return user;
   }
 

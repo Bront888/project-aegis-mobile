@@ -12,7 +12,12 @@ class AuthenticatedUserModel extends AuthenticatedUser {
     super.dateOfBirth,
     super.residentialAddress,
     super.profilePicture,
+    this.refreshToken,
   });
+
+  /// Kept on the model only, so it can be handed to secure storage at login
+  /// and is not part of the [AuthenticatedUser] the screens hold.
+  final String? refreshToken;
 
   factory AuthenticatedUserModel.fromJson(Map<String, dynamic> json) {
     final dateOfBirth = json['date_of_birth'] as String?;
@@ -30,6 +35,7 @@ class AuthenticatedUserModel extends AuthenticatedUser {
           dateOfBirth == null ? null : DateTime.tryParse(dateOfBirth),
       residentialAddress: json['residential_address'] as String?,
       profilePicture: json['profile_picture'] as String?,
+      refreshToken: json['refresh_token'] as String?,
     );
   }
 }
