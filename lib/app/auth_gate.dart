@@ -6,7 +6,9 @@ import '../core/network/api_client.dart';
 import '../core/network/session_events.dart';
 import '../core/storage/secure_storage.dart';
 import '../features/auth/domain/entities/authenticated_user.dart';
+import '../features/auth/data/repositories/contract_repository_impl.dart';
 import '../features/auth/data/repositories/verification_repository_impl.dart';
+import '../features/auth/domain/repositories/contract_repository.dart';
 import '../features/auth/domain/repositories/verification_repository.dart';
 import '../features/auth/presentation/widgets/verification_gate.dart';
 import '../features/guest/presentation/pages/guest_entry_page.dart';
@@ -23,6 +25,7 @@ class AuthGate extends StatefulWidget {
     this.patientOrdersRepository,
     this.patientCareRepository,
     this.verificationRepository,
+    this.contractRepository,
   })  : secureStorage = secureStorage ?? SecureStorage(),
         sessionEvents = sessionEvents ?? SessionEvents.instance;
 
@@ -33,6 +36,7 @@ class AuthGate extends StatefulWidget {
 
   /// Reads `verification_status` for pharmacists and couriers.
   final VerificationRepository? verificationRepository;
+  final ContractRepository? contractRepository;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -133,12 +137,15 @@ class _AuthGateState extends State<AuthGate> {
       key: ValueKey('verification-${user.id}'),
       user: user,
       repository: _verification,
+      contractRepository: _contracts,
       onLogout: _logout,
       sessionEvents: widget.sessionEvents,
       child: home,
     );
   }
 
+  late final ContractRepository _contracts =
+      widget.contractRepository ?? ContractRepositoryImpl(ApiClient());
   late final VerificationRepository _verification =
       widget.verificationRepository ?? VerificationRepositoryImpl(ApiClient());
 }

@@ -6,7 +6,10 @@ import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
 import 'package:project_aegis_mobile/core/network/session_events.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/verification_status.dart';
+import 'package:project_aegis_mobile/features/auth/domain/entities/partner_contract.dart';
+import 'package:project_aegis_mobile/features/auth/domain/repositories/contract_repository.dart';
 import 'package:project_aegis_mobile/features/auth/domain/repositories/verification_repository.dart';
+import 'package:project_aegis_mobile/features/auth/presentation/pages/contract_signing_page.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/pages/verification_review_page.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/widgets/verification_gate.dart';
 
@@ -45,11 +48,13 @@ Widget _host({
   required VerificationRepository repository,
   SessionEvents? events,
   VoidCallback? onLogout,
+  ContractRepository? contracts,
 }) =>
     MaterialApp(
       home: VerificationGate(
         user: _user(role),
         repository: repository,
+        contractRepository: contracts,
         sessionEvents: events ?? SessionEvents(),
         onLogout: onLogout ?? () {},
         pollInterval: const Duration(seconds: 20),
@@ -222,4 +227,92 @@ void main() {
 
     expect(repository.calls, calls);
   });
+
+  group('contract signing', () {
+    testWidgets('an unsigned pending account is asked to sign first',
+        (tester) async {
+      useTallScreen(tester);
+      final repository = _FakeVerification(
+        const VerificationStatus(
+          state: VerificationState.pending,
+          contractSigned: false,
+        ),
+      );
+      await tester.pumpWidget(
+        _host(
+          role: UserRole.pharmacist,
+          repository: repository,
+          contracts: _NoContracts(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(ContractSigningPage), findsOneWidget);
+      expect(find.byType(VerificationReviewPage), findsNothing);
+      expect(find.text('WORKSPACE'), findsNothing);
+    });
+
+    testWidgets('a signed or unknown contract state goes to the review screen',
+        (tester) async {
+      useTallScreen(tester);
+      for (final signed in <bool?>[true, null]) {
+        final repository = _FakeVerification(
+          VerificationStatus(
+            state: VerificationState.pending,
+            contractSigned: signed,
+          ),
+        );
+        await tester.pumpWidget(
+          _host(
+            role: UserRole.pharmacist,
+            repository: repository,
+            contracts: _NoContracts(),
+          ),
+        );
+        await tester.pump();
+        await settle(tester);
+
+        expect(find.byType(VerificationReviewPage), findsOneWidget);
+        expect(find.byType(ContractSigningPage), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a rejected account is never asked to sign', (tester) async {
+      useTallScreen(tester);
+      final repository = _FakeVerification(
+        const VerificationStatus(
+          state: VerificationState.rejected,
+          contractSigned: false,
+        ),
+      );
+      await tester.pumpWidget(
+        _host(
+          role: UserRole.pharmacist,
+          repository: repository,
+          contracts: _NoContracts(),
+        ),
+      );
+      await tester.pump();
+      await settle(tester);
+
+      expect(find.byType(ContractSigningPage), findsNothing);
+      expect(find.byType(VerificationReviewPage), findsOneWidget);
+    });
+  });
+}
+
+class _NoContracts implements ContractRepository {
+  @override
+  // Never completes: the gate tests only care which page is shown.
+  Future<PartnerContract> getCurrent(String role) =>
+      Completer<PartnerContract>().future;
+
+  @override
+  Future<ContractSignature> sign({
+    required int contractId,
+    required String signedName,
+  }) async =>
+      const ContractSignature();
 }

@@ -7,7 +7,9 @@ import '../../../../core/live/live_poller.dart';
 import '../../../../core/network/session_events.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/entities/verification_status.dart';
+import '../../domain/repositories/contract_repository.dart';
 import '../../domain/repositories/verification_repository.dart';
+import '../pages/contract_signing_page.dart';
 import '../pages/verification_review_page.dart';
 
 /// Lets verified accounts through and holds everyone else on the review
@@ -24,6 +26,7 @@ class VerificationGate extends StatefulWidget {
     required this.repository,
     required this.onLogout,
     required this.child,
+    this.contractRepository,
     this.sessionEvents,
     this.pollInterval = const Duration(seconds: 20),
     super.key,
@@ -33,6 +36,11 @@ class VerificationGate extends StatefulWidget {
   final VerificationRepository repository;
   final VoidCallback onLogout;
   final Widget child;
+
+  /// Needed only to show "Sign your contract". The screen appears only when
+  /// the server itself reports `contract_signed: false`, so it never shows
+  /// before the contract endpoints are live.
+  final ContractRepository? contractRepository;
   final SessionEvents? sessionEvents;
   final Duration pollInterval;
 
@@ -44,6 +52,7 @@ class _VerificationGateState extends State<VerificationGate> {
   LivePoller<VerificationStatus>? _poller;
   StreamSubscription<void>? _requiredSubscription;
   bool _checking = false;
+  bool _signedHere = false;
 
   bool get _needsCheck =>
       widget.user.role == UserRole.pharmacist ||
@@ -115,6 +124,25 @@ class _VerificationGateState extends State<VerificationGate> {
     }
 
     final status = poller.data;
+    final contracts = widget.contractRepository;
+    if (status != null &&
+        contracts != null &&
+        status.state == VerificationState.pending &&
+        status.contractSigned == false &&
+        !_signedHere) {
+      return ContractSigningPage(
+        user: widget.user,
+        repository: contracts,
+        onSigned: () {
+          // Skip straight to the review screen without waiting for the next
+          // poll; the poll then confirms it with the server.
+          setState(() => _signedHere = true);
+          _recheck();
+        },
+        onLogout: widget.onLogout,
+      );
+    }
+
     if (status != null && status.blocksWork) {
       return VerificationReviewPage(
         user: widget.user,
