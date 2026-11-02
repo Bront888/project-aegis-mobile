@@ -156,6 +156,7 @@ class _FakeSecureStorage implements SecureStorage {
     required String role,
     required String accessToken,
     required String tokenType,
+    String? refreshToken,
   }) async {
     session = {
       'id': userId,
@@ -176,6 +177,16 @@ class _FakeSecureStorage implements SecureStorage {
 
     return AuthenticatedUserModel.fromJson(data);
   }
+
+  @override
+  Future<String?> readRefreshToken() async => null;
+
+  @override
+  Future<void> saveRotatedTokens({
+    required String accessToken,
+    required String refreshToken,
+    required String tokenType,
+  }) async {}
 
   @override
   Future<void> clearSession() async {
