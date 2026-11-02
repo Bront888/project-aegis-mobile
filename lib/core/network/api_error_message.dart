@@ -45,3 +45,13 @@ String apiErrorMessage(
 
   return fallback;
 }
+
+/// True for the 409 "Payment required" a pharmacist gets when they try to
+/// process a catalog order the patient has not paid for yet.
+bool isPaymentRequired(Object error) {
+  if (error is! DioException) return false;
+  if (error.response?.statusCode != 409) return false;
+  final data = error.response?.data;
+  final detail = data is Map ? data['detail'] : null;
+  return detail is String && detail.toLowerCase().contains('payment required');
+}

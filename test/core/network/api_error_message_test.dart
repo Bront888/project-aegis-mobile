@@ -15,6 +15,8 @@ DioException _error({int? status, Object? data, DioExceptionType? type}) {
 }
 
 void main() {
+  _paymentRequiredTests();
+
   test('recognises the verification-required 403', () {
     final error = _error(status: 403, data: {'detail': verificationRequiredDetail});
     expect(isVerificationRequired(error), isTrue);
@@ -38,5 +40,35 @@ void main() {
 
   test('non-Dio errors use the fallback', () {
     expect(apiErrorMessage(StateError('x'), fallback: 'Oops'), 'Oops');
+  });
+}
+
+void _paymentRequiredTests() {
+  group('isPaymentRequired', () {
+    DioException conflict(Object? data, {int status = 409}) {
+      final options = RequestOptions(path: '/orders/1/transition');
+      return DioException(
+        requestOptions: options,
+        response: Response<dynamic>(
+          requestOptions: options,
+          statusCode: status,
+          data: data,
+        ),
+      );
+    }
+
+    test('recognises the 409 Payment required answer', () {
+      expect(isPaymentRequired(conflict({'detail': 'Payment required'})), isTrue);
+    });
+
+    test('ignores other 409s and other statuses', () {
+      expect(isPaymentRequired(conflict({'detail': 'Not enough stock'})), isFalse);
+      expect(
+        isPaymentRequired(conflict({'detail': 'Payment required'}, status: 400)),
+        isFalse,
+      );
+      expect(isPaymentRequired(conflict(null)), isFalse);
+      expect(isPaymentRequired(Exception('x')), isFalse);
+    });
   });
 }
