@@ -170,6 +170,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               onLogout: widget.onLogout,
               shopDependencies: _shop,
               cart: _cart,
+              ordersRepository: widget.patientOrdersRepository,
             ),
             PatientOrdersPage(repository: widget.patientOrdersRepository),
             PatientCarePage(repository: widget.patientCareRepository),
