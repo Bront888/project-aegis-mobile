@@ -105,9 +105,10 @@ class _PharmacistOrdersPageState extends State<PharmacistOrdersPage> {
     _poller = LivePoller<List<PharmacistOrder>>(
       fetch: _repository.getOrders,
       interval: widget.interval,
-    )
-      ..addListener(_onPolled)
-      ..start();
+    )..addListener(_onPolled);
+    // Start only after the field is assigned: start() notifies synchronously
+    // and _onPolled reads _poller.
+    _poller.start();
   }
 
   @override
