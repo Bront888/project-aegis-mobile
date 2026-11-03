@@ -101,8 +101,11 @@ void main() {
     events.notifySessionExpired();
     await tester.pumpAndSettle();
 
-    expect(find.byType(PatientHomePage), findsNothing);
-    expect(find.byType(GuestEntryPage), findsOneWidget);
+    // Sign-in is pushed on top of the guest entry page, so that page is
+    // offstage. Look offstage too, which also proves the old home is gone
+    // rather than just hidden.
+    expect(find.byType(PatientHomePage, skipOffstage: false), findsNothing);
+    expect(find.byType(GuestEntryPage, skipOffstage: false), findsOneWidget);
     expect(secureStorage.session, isNull);
     expect(
       find.text('Your session expired. Please sign in again.'),
