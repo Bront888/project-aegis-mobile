@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../domain/entities/upload_problem.dart';
 import '../../domain/repositories/document_upload_repository.dart';
 
 /// A form field that replaces a typed "document reference". The person taps to
@@ -58,6 +59,9 @@ class _DocumentUploadFieldState extends State<DocumentUploadField> {
         _fileName = document.fileName;
         field.didChange(document.reference);
       }
+    } on UploadException catch (error) {
+      if (!mounted) return;
+      _failure = error.message;
     } catch (_) {
       if (!mounted) return;
       _failure = 'Upload failed. Check your connection and try again.';
