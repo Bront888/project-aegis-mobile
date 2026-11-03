@@ -3,9 +3,15 @@ import 'package:flutter/material.dart';
 import '../../features/auth/domain/entities/authenticated_user.dart';
 import '../../features/patient/domain/repositories/patient_care_repository.dart';
 import '../../features/patient/domain/repositories/patient_orders_repository.dart';
+import '../../features/pharmacist/domain/repositories/payout_account_repository.dart';
+import '../../features/pharmacist/domain/repositories/pharmacist_inventory_repository.dart';
 import '../../features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import '../../features/pharmacist/domain/repositories/pharmacist_stats_repository.dart';
+import '../../features/shop/presentation/shop_dependencies.dart';
 import '../presentation/pages/authenticated_shell.dart';
 import 'role_route_guard.dart';
+import '../../features/courier/domain/repositories/courier_jobs_repository.dart';
+import '../../features/courier/domain/repositories/courier_stats_repository.dart';
 
 class AppRouter {
   const AppRouter._();
@@ -16,6 +22,12 @@ class AppRouter {
     PatientOrdersRepository? patientOrdersRepository,
     PatientCareRepository? patientCareRepository,
     PharmacistOrdersRepository? pharmacistOrdersRepository,
+    PharmacistStatsRepository? pharmacistStatsRepository,
+    PharmacistInventoryRepository? pharmacistInventoryRepository,
+    PayoutAccountRepository? payoutAccountRepository,
+    CourierStatsRepository? courierStatsRepository,
+    CourierJobsRepository? courierJobsRepository,
+    ShopDependencies? shopDependencies,
     Widget? adminVerificationPage,
   }) {
     return AuthenticatedShell(
@@ -24,6 +36,12 @@ class AppRouter {
       patientOrdersRepository: patientOrdersRepository,
       patientCareRepository: patientCareRepository,
       pharmacistOrdersRepository: pharmacistOrdersRepository,
+      pharmacistStatsRepository: pharmacistStatsRepository,
+      pharmacistInventoryRepository: pharmacistInventoryRepository,
+      payoutAccountRepository: payoutAccountRepository,
+      courierStatsRepository: courierStatsRepository,
+      courierJobsRepository: courierJobsRepository,
+      shopDependencies: shopDependencies,
       adminVerificationPage: adminVerificationPage,
     );
   }

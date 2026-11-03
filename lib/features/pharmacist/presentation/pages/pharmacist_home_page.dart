@@ -7,6 +7,7 @@ import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../domain/entities/pharmacist_order.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PharmacistHomePage extends StatefulWidget {
   const PharmacistHomePage({
@@ -113,8 +114,8 @@ class _PharmacistHomePageState extends State<PharmacistHomePage> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 48),
-                        child: Center(child: CircularProgressIndicator()),
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: SkeletonRows(count: 3),
                       );
                     }
 

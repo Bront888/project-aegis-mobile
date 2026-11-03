@@ -7,6 +7,7 @@ import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/authenticated_user.dart';
 import '../../domain/repositories/auth_repository.dart';
+import 'forgot_password_page.dart';
 import 'signup_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -107,6 +108,16 @@ class _LoginPageState extends State<LoginPage> {
       return 'Unable to reach OSBRONT. Check your connection and try again.';
     }
     return 'Unable to sign in. Please try again.';
+  }
+
+  void _openForgotPassword() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ForgotPasswordPage(
+          initialEmail: _emailController.text.trim(),
+        ),
+      ),
+    );
   }
 
   void _openSignup() {
@@ -224,7 +235,14 @@ class _LoginPageState extends State<LoginPage> {
                               ? 'Enter your password'
                               : null,
                     ),
-                    const SizedBox(height: 24),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _isLoading ? null : _openForgotPassword,
+                        child: const Text('Forgot password?'),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                     FilledButton(
                       onPressed: _isLoading ? null : _submit,
                       child: _isLoading

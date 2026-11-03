@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/auth_gate.dart';
 import 'package:project_aegis_mobile/app/theme/app_theme.dart';
+import 'package:project_aegis_mobile/core/network/session_events.dart';
 import 'package:project_aegis_mobile/core/storage/secure_storage.dart';
 import 'package:project_aegis_mobile/features/auth/data/models/authenticated_user_model.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
@@ -68,9 +69,50 @@ void main() {
       scrollable: find.byType(Scrollable).last,
     );
     await tester.tap(find.text('Log out'));
-    await tester.pump();
+    await tester.pumpAndSettle();
+
+    // Logging out asks for confirmation first.
+    expect(find.text('Log out?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
+    await tester.pumpAndSettle();
 
     expect(find.byType(GuestEntryPage), findsOneWidget);
+  });
+
+  testWidgets('an expired session returns to sign-in with an explanation',
+      (tester) async {
+    final events = SessionEvents();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AuthGate(
+          secureStorage: secureStorage,
+          sessionEvents: events,
+          patientOrdersRepository: patientOrdersRepository,
+          patientCareRepository: patientCareRepository,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(PatientHomePage), findsOneWidget);
+
+    events.notifySessionExpired();
+    await tester.pumpAndSettle();
+
+    // Sign-in is pushed on top of the guest entry page, so that page is
+    // offstage. Look offstage too, which also proves the old home is gone
+    // rather than just hidden.
+    expect(find.byType(PatientHomePage, skipOffstage: false), findsNothing);
+    expect(find.byType(GuestEntryPage, skipOffstage: false), findsOneWidget);
+    expect(secureStorage.session, isNull);
+    expect(
+      find.text('Your session expired. Please sign in again.'),
+      findsOneWidget,
+    );
+    // Sign-in opens straight away.
+    expect(find.text('Sign in as'), findsOneWidget);
   });
 }
 
@@ -117,6 +159,7 @@ class _FakeSecureStorage implements SecureStorage {
     required String role,
     required String accessToken,
     required String tokenType,
+    String? refreshToken,
   }) async {
     session = {
       'id': userId,
@@ -137,6 +180,16 @@ class _FakeSecureStorage implements SecureStorage {
 
     return AuthenticatedUserModel.fromJson(data);
   }
+
+  @override
+  Future<String?> readRefreshToken() async => null;
+
+  @override
+  Future<void> saveRotatedTokens({
+    required String accessToken,
+    required String refreshToken,
+    required String tokenType,
+  }) async {}
 
   @override
   Future<void> clearSession() async {

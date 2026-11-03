@@ -57,7 +57,11 @@ void main() {
       ),
     );
 
-    await tester.pumpAndSettle();
+    // The "Needs you" header has a LiveDot that pulses for as long as orders
+    // wait, so pumpAndSettle would never settle. Pump past the first load and
+    // the entrance animations instead.
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
 
     expect(find.text('Orders'), findsOneWidget);
     expect(find.text('Amoxicillin'), findsOneWidget);
@@ -67,7 +71,11 @@ void main() {
     expect(find.text('Prescription'), findsOneWidget);
 
     await tester.tap(find.text('Amoxicillin'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    // The prescription card's FutureBuilder is created once the order loads,
+    // so it needs one more frame to show its result.
+    await tester.pump();
 
     expect(find.text('Order details'), findsOneWidget);
     expect(find.text('Order information'), findsOneWidget);

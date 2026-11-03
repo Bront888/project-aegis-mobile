@@ -16,7 +16,7 @@ class AuthRepositoryImpl implements AuthRepository {
     final request = LoginRequestModel(email: email, password: password, role: role);
     final response = await _apiClient.dio.post('/users/login', data: request.toJson());
     final user = AuthenticatedUserModel.fromJson(response.data as Map<String, dynamic>);
-    await _secureStorage.saveSession(userId: user.id, fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber, role: user.role.name, accessToken: user.accessToken, tokenType: user.tokenType, profilePicture: user.profilePicture);
+    await _secureStorage.saveSession(userId: user.id, fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber, role: user.role.name, accessToken: user.accessToken, tokenType: user.tokenType, profilePicture: user.profilePicture, refreshToken: user.refreshToken);
     return user;
   }
 
@@ -31,19 +31,13 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<void> registerPharmacist({required Map<String, dynamic> data}) async {
+    // No auto-login: the account stays unverified until an admin approves it.
     await _apiClient.dio.post('/users/register/pharmacist', data: data);
-    final email = data['email']; final password = data['password'];
-    if (email is String && password is String && password.isNotEmpty) {
-      await login(email: email, password: password, role: UserRole.pharmacist.name);
-    }
   }
 
   @override
   Future<void> registerCourier({required Map<String, dynamic> data}) async {
+    // No auto-login: the account stays unverified until an admin approves it.
     await _apiClient.dio.post('/users/register/courier', data: data);
-    final email = data['email']; final password = data['password'];
-    if (email is String && password is String && password.isNotEmpty) {
-      await login(email: email, password: password, role: UserRole.courier.name);
-    }
   }
 }

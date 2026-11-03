@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/presentation/widgets/osbront_entrance.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
+import '../../../../app/presentation/widgets/state_views.dart';
+import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/live/live_poller.dart';
 import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_care_repository_impl.dart';
 import '../../domain/entities/patient_care_update.dart';
 import '../../domain/repositories/patient_care_repository.dart';
 
+/// Care plans, follow-ups and health updates. Checks for new ones now and
+/// then while it is open.
 class PatientCarePage extends StatefulWidget {
   const PatientCarePage({
     super.key,
@@ -19,19 +26,22 @@ class PatientCarePage extends StatefulWidget {
 
 class _PatientCarePageState extends State<PatientCarePage> {
   late final PatientCareRepository _repository;
-  late Future<List<PatientCareUpdate>> _updatesFuture;
+  late final LivePoller<List<PatientCareUpdate>> _poller;
 
   @override
   void initState() {
     super.initState();
     _repository = widget.repository ?? PatientCareRepositoryImpl(ApiClient());
-    _updatesFuture = _repository.getUpdates();
+    _poller = LivePoller<List<PatientCareUpdate>>(
+      fetch: _repository.getUpdates,
+      interval: const Duration(seconds: 60),
+    )..start();
   }
 
-  void _reload() {
-    setState(() {
-      _updatesFuture = _repository.getUpdates();
-    });
+  @override
+  void dispose() {
+    _poller.dispose();
+    super.dispose();
   }
 
   @override
@@ -41,134 +51,98 @@ class _PatientCarePageState extends State<PatientCarePage> {
         title: const Text('Care & follow-up'),
         actions: [
           IconButton(
-            onPressed: _reload,
+            onPressed: _poller.refresh,
             tooltip: 'Refresh care updates',
             icon: const Icon(Icons.refresh),
           ),
         ],
       ),
-      body: FutureBuilder<List<PatientCareUpdate>>(
-        future: _updatesFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+      body: ListenableBuilder(
+        listenable: _poller,
+        builder: (context, _) {
+          if (_poller.isInitialLoading) {
+            return const SkeletonWithWakeHint(child: SkeletonList());
           }
 
-          if (snapshot.hasError) {
-            return _CareMessage(
+          if (_poller.hasBlockingError) {
+            return ErrorState(
               title: 'We couldn’t load your care updates',
-              message: 'Check your connection and try again.',
-              actionLabel: 'Try again',
-              onAction: _reload,
+              onRetry: _poller.retry,
             );
           }
 
-          final updates = snapshot.data ?? const <PatientCareUpdate>[];
+          final updates = _poller.data ?? const <PatientCareUpdate>[];
           if (updates.isEmpty) {
-            return _CareMessage(
+            return const EmptyState(
               icon: Icons.health_and_safety_outlined,
               title: 'Your care journey',
               message: 'Care plans, follow-ups, and health updates will appear here.',
             );
           }
 
-          return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-            itemCount: updates.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final update = updates[index];
-              return Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.health_and_safety_outlined,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              update.title,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w800),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(update.message),
-                            const SizedBox(height: 8),
-                            Text(
-                              _dateLabel(update.createdAt),
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+          return RefreshIndicator(
+            onRefresh: _poller.refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              children: [
+                if (_poller.isStale) const StaleBanner(),
+                for (var i = 0; i < updates.length; i++) ...[
+                  OsbrontEntrance(
+                    delay: Duration(milliseconds: 40 * i.clamp(0, 8)),
+                    child: _UpdateCard(update: updates[i]),
                   ),
-                ),
-              );
-            },
+                  const SizedBox(height: AppSpacing.md),
+                ],
+              ],
+            ),
           );
         },
       ),
     );
   }
+}
 
-  String _dateLabel(DateTime date) {
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard({required this.update});
+
+  final PatientCareUpdate update;
+
+  static String _dateLabel(DateTime date) {
     final localDate = date.toLocal();
     return '${localDate.year}-${localDate.month.toString().padLeft(2, '0')}-${localDate.day.toString().padLeft(2, '0')}';
   }
-}
-
-class _CareMessage extends StatelessWidget {
-  const _CareMessage({
-    required this.title,
-    required this.message,
-    this.icon = Icons.cloud_off_outlined,
-    this.actionLabel,
-    this.onAction,
-  });
-
-  final IconData icon;
-  final String title;
-  final String message;
-  final String? actionLabel;
-  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Center(
+    return Card(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        padding: const EdgeInsets.all(18),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 56, color: theme.colorScheme.primary),
-            const SizedBox(height: 20),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w700,
+            Icon(Icons.health_and_safety_outlined, color: theme.colorScheme.primary),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    update.title,
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(update.message),
+                  const SizedBox(height: 8),
+                  Text(
+                    _dateLabel(update.createdAt),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            Text(message, textAlign: TextAlign.center),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: onAction,
-                child: Text(actionLabel!),
-              ),
-            ],
           ],
         ),
       ),

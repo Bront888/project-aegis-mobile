@@ -56,7 +56,41 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+
+    // Nothing happens until the person confirms.
+    expect(loggedOut, isFalse);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Log out'));
+    await tester.pumpAndSettle();
 
     expect(loggedOut, isTrue);
+  });
+
+  testWidgets('cancelling the logout confirmation keeps the session',
+      (tester) async {
+    var loggedOut = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PatientProfilePage(
+          user: user,
+          onLogout: () => loggedOut = true,
+        ),
+      ),
+    );
+
+    await tester.scrollUntilVisible(
+      find.text('Log out'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(loggedOut, isFalse);
+    expect(find.text('Log out?'), findsNothing);
   });
 }

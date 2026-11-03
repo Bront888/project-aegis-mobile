@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/format/money.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/network/api_error_message.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../domain/entities/pharmacist_order.dart';
 import '../../domain/repositories/pharmacist_orders_repository.dart';
 import '../../../prescription/data/repositories/prescription_repository_impl.dart';
 import '../../../prescription/domain/entities/prescription.dart';
 import '../../../prescription/domain/repositories/prescription_repository.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
 
 class PharmacistOrderDetailPage extends StatefulWidget {
   const PharmacistOrderDetailPage({
@@ -88,13 +91,18 @@ class _PharmacistOrderDetailPageState
           ),
         ),
       );
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
 
       setState(() => _reviewing = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('The order could not be updated. Please try again.'),
+        SnackBar(
+          content: Text(
+            isPaymentRequired(error)
+                ? 'The patient has not paid yet. You can process this order '
+                    'once the payment goes through.'
+                : 'The order could not be updated. Please try again.',
+          ),
         ),
       );
     }
@@ -182,6 +190,21 @@ class _PharmacistOrderDetailPageState
     };
   }
 
+  /// Where a catalog order stands on payment, for the pharmacist.
+  String? _paymentNote(PharmacistOrder order) {
+    if (!order.isCatalogOrder || order.status != 'pending') return null;
+
+    if (order.prescriptionRequired && order.prescriptionReview == 'pending') {
+      return 'Check the prescription first. The patient can only pay after '
+          'you approve it.';
+    }
+    if (order.paymentAllowed == true) {
+      return 'Waiting for the patient to pay. You can process the order as '
+          'soon as the payment goes through.';
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -203,7 +226,7 @@ class _PharmacistOrderDetailPageState
         future: _orderFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const SkeletonDetail();
           }
 
           if (snapshot.hasError) {
@@ -295,6 +318,14 @@ class _PharmacistOrderDetailPageState
                     ),
                   ],
                 ),
+                if (order.isCatalogOrder) ...[
+                  const SizedBox(height: 16),
+                  _ItemsCard(order: order),
+                ],
+                if (_paymentNote(order) != null) ...[
+                  const SizedBox(height: 16),
+                  _PaymentNote(message: _paymentNote(order)!),
+                ],
                 if (order.prescriptionRequired) ...[
                   const SizedBox(height: 16),
                   FutureBuilder<Prescription?>(
@@ -518,11 +549,8 @@ class _PrescriptionCardLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Card(
-      child: SizedBox(
-        height: 92,
-        child: Center(child: CircularProgressIndicator()),
-      ),
+    return const SkeletonShimmer(
+      child: SkeletonBox(height: 92, radius: 16),
     );
   }
 }
@@ -610,6 +638,115 @@ class _PrescriptionReviewCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+/// The medicines on a catalog order, with what the pharmacy earns from it.
+/// Service and delivery fees are not the pharmacy's, so they are not shown.
+class _ItemsCard extends StatelessWidget {
+  const _ItemsCard({required this.order});
+
+  final PharmacistOrder order;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Items',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final line in order.items)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text('${line.quantity} × ${line.medicineName}'),
+                    ),
+                    Text(formatNaira(line.lineTotalKobo)),
+                  ],
+                ),
+              ),
+            if (order.subtotalKobo != null) ...[
+              const Divider(height: 24),
+              _TotalRow(label: 'Medicines', kobo: order.subtotalKobo!),
+            ],
+            if (order.pharmacyPayoutKobo != null)
+              _TotalRow(
+                label: 'Your share',
+                kobo: order.pharmacyPayoutKobo!,
+                bold: true,
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TotalRow extends StatelessWidget {
+  const _TotalRow({required this.label, required this.kobo, this.bold = false});
+
+  final String label;
+  final int kobo;
+  final bool bold;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontWeight: bold ? FontWeight.w800 : null,
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: style)),
+          Text(formatNaira(kobo), style: style),
+        ],
+      ),
+    );
+  }
+}
+
+class _PaymentNote extends StatelessWidget {
+  const _PaymentNote({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: colors.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded, size: 20, color: colors.primary),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(height: 1.4),
+            ),
+          ),
+        ],
       ),
     );
   }

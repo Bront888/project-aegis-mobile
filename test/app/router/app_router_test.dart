@@ -9,8 +9,17 @@ import 'package:project_aegis_mobile/features/patient/domain/repositories/patien
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_orders_repository.dart';
 import 'package:project_aegis_mobile/features/patient/presentation/pages/patient_home_page.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_order.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/inventory_item.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/entities/pharmacist_stats.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_inventory_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
+import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_stats_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_job.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_stats.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_jobs_repository.dart';
+import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_stats_repository.dart';
+import 'package:project_aegis_mobile/features/courier/presentation/pages/courier_home_page.dart';
 
 class _FakePatientOrdersRepository implements PatientOrdersRepository {
   @override
@@ -41,6 +50,77 @@ class _FakePharmacistOrdersRepository implements PharmacistOrdersRepository {
   @override
   Future<PharmacistOrder> reviewOrder(int orderId, String status) async =>
       throw UnimplementedError('reviewOrder is not used by router tests');
+}
+
+class _FakePharmacistStatsRepository implements PharmacistStatsRepository {
+  @override
+  Future<PharmacistStats> getStats({int days = 7}) async => const PharmacistStats(
+        rangeDays: 7,
+        totalOrders: 0,
+        prescriptionOrders: 0,
+        revenueKobo: 0,
+        queue: PharmacistQueue(
+          pending: 0,
+          processing: 0,
+          readyForDelivery: 0,
+          prescriptionsAwaitingReview: 0,
+        ),
+        statusBreakdown: [],
+        ordersPerDay: [],
+        revenuePerDay: [],
+        topMedicines: [],
+      );
+}
+
+class _FakePharmacistInventoryRepository
+    implements PharmacistInventoryRepository {
+  @override
+  Future<List<InventoryItem>> list() async => const [];
+
+  @override
+  Future<InventoryItem> save({
+    required int medicineId,
+    required int priceKobo,
+    required int stockQuantity,
+    required bool isAvailable,
+  }) async =>
+      InventoryItem(
+        medicineId: medicineId,
+        name: 'Test',
+        priceKobo: priceKobo,
+        stockQuantity: stockQuantity,
+        isAvailable: isAvailable,
+      );
+
+  @override
+  Future<void> remove(int medicineId) async {}
+}
+
+class _FakeCourierStatsRepository implements CourierStatsRepository {
+  @override
+  Future<CourierStats> getStats({int days = 7}) async => const CourierStats(
+        rangeDays: 7,
+        deliveries: 0,
+        earningsKobo: 0,
+        averageEarningKobo: 0,
+        activeDeliveries: 0,
+        availableJobs: 0,
+        deliveriesPerDay: [],
+      );
+}
+
+class _FakeCourierJobsRepository implements CourierJobsRepository {
+  @override
+  Future<CourierJobsSnapshot> getJobs() async => const CourierJobsSnapshot();
+
+  @override
+  Future<void> acceptJob(int orderId) async {}
+
+  @override
+  Future<void> startDelivery(int orderId) async {}
+
+  @override
+  Future<void> completeDelivery(int orderId) async {}
 }
 
 void main() {
@@ -79,6 +159,16 @@ void main() {
           pharmacistOrdersRepository: role == UserRole.pharmacist
               ? _FakePharmacistOrdersRepository()
               : null,
+          pharmacistStatsRepository: role == UserRole.pharmacist
+              ? _FakePharmacistStatsRepository()
+              : null,
+          pharmacistInventoryRepository: role == UserRole.pharmacist
+              ? _FakePharmacistInventoryRepository()
+              : null,
+          courierStatsRepository:
+              role == UserRole.courier ? _FakeCourierStatsRepository() : null,
+          courierJobsRepository:
+              role == UserRole.courier ? _FakeCourierJobsRepository() : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
                   title: 'Professional Verification',
@@ -112,9 +202,10 @@ void main() {
   testWidgets('routes courier to courier destination', (tester) async {
     await pumpRoleHome(tester, UserRole.courier);
 
-    expect(find.text('Welcome Test'), findsOneWidget);
-    expect(find.text('Courier'), findsOneWidget);
-    expect(find.text('My deliveries'), findsOneWidget);
+    expect(find.byType(CourierHomePage), findsOneWidget);
+    expect(find.text('Hello, Test'), findsOneWidget);
+    expect(find.text('Deliveries'), findsOneWidget);
+    expect(find.text('Earnings'), findsOneWidget);
   });
 
   testWidgets('routes admin to admin console', (tester) async {

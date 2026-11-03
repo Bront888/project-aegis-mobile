@@ -7,6 +7,10 @@ import '../../domain/entities/patient_order.dart';
 import '../../domain/entities/patient_prescription.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
 import '../../domain/repositories/patient_prescriptions_repository.dart';
+import '../../../../app/presentation/widgets/order_timeline.dart';
+import '../../../../app/presentation/widgets/skeleton.dart';
+import '../../../../app/presentation/widgets/state_views.dart';
+import '../../../../core/live/live_poller.dart';
 
 class PatientOrderDetailPage extends StatefulWidget {
   const PatientOrderDetailPage({
@@ -27,7 +31,7 @@ class PatientOrderDetailPage extends StatefulWidget {
 class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
   late final PatientOrdersRepository _repository;
   late final PatientPrescriptionsRepository _prescriptionRepository;
-  late Future<PatientOrder> _orderFuture;
+  late final LivePoller<PatientOrder> _poller;
 
   @override
   void initState() {
@@ -36,14 +40,27 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
     _repository = widget.repository ?? PatientOrdersRepositoryImpl(apiClient);
     _prescriptionRepository = widget.prescriptionRepository ??
         PatientPrescriptionsRepositoryImpl(apiClient);
-    _orderFuture = _repository.getOrder(widget.orderId);
+    // The order updates itself while the screen is open, so the patient sees
+    // "On the way" without having to come back and refresh.
+    _poller = LivePoller<PatientOrder>(
+      fetch: () => _repository.getOrder(widget.orderId),
+    )..addListener(_onPolled);
+    _poller.start();
   }
 
-  void _retry() {
-    setState(() {
-      _orderFuture = _repository.getOrder(widget.orderId);
-    });
+  @override
+  void dispose() {
+    _poller.dispose();
+    super.dispose();
   }
+
+  /// Delivered and declined orders will not change again: stop asking.
+  void _onPolled() {
+    final status = _poller.data?.status;
+    if (status == 'delivered' || status == 'rejected') _poller.stop();
+  }
+
+  Future<void> _retry() => _poller.retry();
 
   String _statusLabel(String status) {
     switch (status) {
@@ -57,6 +74,8 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
         return 'Out for delivery';
       case 'delivered':
         return 'Delivered';
+      case 'delivery_failed':
+        return 'Delivery failed';
       case 'rejected':
         return 'Order declined';
       default:
@@ -81,6 +100,8 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
         return 'Your order is on its way.';
       case 'delivered':
         return 'This order was delivered.';
+      case 'delivery_failed':
+        return 'We could not deliver this order. The pharmacy will be in touch.';
       case 'rejected':
         return 'This order was declined. Please contact the pharmacy if you need help.';
       default:
@@ -94,6 +115,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
       case 'delivered':
         return colors.primary;
       case 'rejected':
+      case 'delivery_failed':
         return colors.error;
       case 'processing':
       case 'ready_for_delivery':
@@ -117,14 +139,14 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
           ),
         ],
       ),
-      body: FutureBuilder<PatientOrder>(
-        future: _orderFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+      body: ListenableBuilder(
+        listenable: _poller,
+        builder: (context, _) {
+          if (_poller.isInitialLoading) {
+            return const SkeletonWithWakeHint(child: SkeletonDetail());
           }
 
-          if (snapshot.hasError) {
+          if (_poller.hasBlockingError) {
             return _OrderDetailMessage(
               title: 'We couldn’t load this order',
               message: 'Check your connection and try again.',
@@ -133,7 +155,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
             );
           }
 
-          final order = snapshot.data;
+          final order = _poller.data;
           if (order == null) {
             return const _OrderDetailMessage(
               title: 'Order unavailable',
@@ -144,9 +166,13 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
           final theme = Theme.of(context);
           final statusColor = _statusColor(context, order.status);
 
-          return ListView(
+          return RefreshIndicator(
+            onRefresh: _poller.refresh,
+            child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
             children: [
+              if (_poller.isStale) const StaleBanner(),
               Text(
                 order.medicineName,
                 style: theme.textTheme.headlineSmall?.copyWith(
@@ -186,6 +212,10 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                         _statusMessage(order.status),
                         style: theme.textTheme.bodyLarge,
                       ),
+                      if (OrderTimeline.currentStep(order.status) != null) ...[
+                        const SizedBox(height: 16),
+                        OrderTimeline(status: order.status),
+                      ],
                     ],
                   ),
                 ),
@@ -220,6 +250,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                 ),
               ),
             ],
+            ),
           );
         },
       ),
@@ -311,7 +342,16 @@ class _PrescriptionCardState extends State<_PrescriptionCard> {
                 ),
                 const SizedBox(height: 8),
                 if (snapshot.connectionState == ConnectionState.waiting)
-                  const LinearProgressIndicator()
+                  const SkeletonShimmer(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonLine(widthFactor: 0.4),
+                        SizedBox(height: 8),
+                        SkeletonLine(widthFactor: 0.7),
+                      ],
+                    ),
+                  )
                 else if (snapshot.hasError)
                   const Text('We couldn’t load prescription status.')
                 else if (prescription != null) ...[

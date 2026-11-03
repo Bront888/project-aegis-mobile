@@ -1,39 +1,124 @@
 import 'package:flutter/material.dart';
 
+import '../../core/network/api_client.dart';
 import '../../features/auth/domain/entities/authenticated_user.dart';
-import '../presentation/widgets/osbront_bottom_nav.dart';
+import '../../features/patient/data/repositories/patient_profile_repository_impl.dart';
+import '../../features/patient/domain/entities/patient_profile.dart';
+import '../../features/patient/domain/repositories/patient_profile_repository.dart';
+import '../../features/pharmacist/data/repositories/mock_pharmacist_repositories.dart';
+import '../../features/pharmacist/domain/repositories/payout_account_repository.dart';
+import '../../features/pharmacist/presentation/pages/payout_account_page.dart';
+import '../presentation/widgets/edit_profile_dialog.dart';
+import '../presentation/widgets/osbront_dialogs.dart';
 
-class RoleProfilePage extends StatelessWidget {
-  const RoleProfilePage({required this.user, required this.onLogout, super.key});
+/// Profile for pharmacist, courier and admin accounts.
+///
+/// It is shown as a tab inside the shell, or pushed from a role home page, so
+/// it carries no bottom navigation of its own.
+class RoleProfilePage extends StatefulWidget {
+  const RoleProfilePage({
+    required this.user,
+    required this.onLogout,
+    this.profileRepository,
+    this.payoutAccountRepository,
+    super.key,
+  });
 
   final AuthenticatedUser user;
   final VoidCallback onLogout;
+  final PatientProfileRepository? profileRepository;
 
-  String get roleLabel {
-    switch (user.role) {
-      case UserRole.patient:
-        return 'Patient';
-      case UserRole.pharmacist:
-        return 'Pharmacist';
-      case UserRole.courier:
-        return 'Courier';
-      case UserRole.admin:
-        return 'Administrator';
-    }
+  /// Pharmacists only. Mocked until the payout endpoints are live.
+  final PayoutAccountRepository? payoutAccountRepository;
+
+  @override
+  State<RoleProfilePage> createState() => _RoleProfilePageState();
+}
+
+class _RoleProfilePageState extends State<RoleProfilePage> {
+  late final PatientProfileRepository _repository;
+
+  /// Built on first use, so only pharmacists create it.
+  late final PayoutAccountRepository _payoutAccounts =
+      widget.payoutAccountRepository ?? MockPayoutAccountRepository();
+
+  late String _fullName;
+  late String _phoneNumber;
+  late String _address;
+  String? _profilePicture;
+
+  @override
+  void initState() {
+    super.initState();
+    _repository =
+        widget.profileRepository ?? PatientProfileRepositoryImpl(ApiClient());
+    _fullName = widget.user.fullName;
+    _phoneNumber = widget.user.phoneNumber;
+    _address = widget.user.residentialAddress ?? '';
+    _profilePicture = widget.user.profilePicture;
+  }
+
+  String get _roleLabel => roleLabelFor(widget.user.role);
+
+  /// The details sheet and support sheet read from this snapshot so they
+  /// reflect edits made on this page.
+  AuthenticatedUser get _currentUser => AuthenticatedUser(
+        id: widget.user.id,
+        fullName: _fullName,
+        email: widget.user.email,
+        phoneNumber: _phoneNumber,
+        role: widget.user.role,
+        accessToken: widget.user.accessToken,
+        tokenType: widget.user.tokenType,
+        dateOfBirth: widget.user.dateOfBirth,
+        residentialAddress: _address,
+        profilePicture: _profilePicture,
+      );
+
+  Future<void> _editProfile() async {
+    final result = await showEditProfileDialog(
+      context,
+      repository: _repository,
+      fullName: _fullName,
+      phoneNumber: _phoneNumber,
+      address: _address,
+      profilePicture: _profilePicture,
+    );
+
+    if (result == null || !mounted) return;
+    setState(() => _applyProfile(result));
+  }
+
+  void _applyProfile(PatientProfile profile) {
+    _fullName = profile.fullName;
+    _phoneNumber = profile.phoneNumber;
+    _address = profile.residentialAddress ?? '';
+    _profilePicture = profile.profilePicture;
+  }
+
+  void _openPayoutAccount() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PayoutAccountPage(repository: _payoutAccounts),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final hasPicture = _profilePicture != null && _profilePicture!.isNotEmpty;
 
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
-        leading: const BackButton(),
         title: const Text('Profile'),
         actions: [
-          TextButton(onPressed: () {}, child: const Text('Edit profile')),
+          TextButton(
+            onPressed: _editProfile,
+            child: const Text('Edit profile'),
+          ),
         ],
       ),
       body: ListView(
@@ -44,16 +129,30 @@ class RoleProfilePage extends StatelessWidget {
               CircleAvatar(
                 radius: 32,
                 backgroundColor: colors.primary.withValues(alpha: 0.10),
-                child: Icon(Icons.person_outline, size: 32, color: colors.primary),
+                backgroundImage:
+                    hasPicture ? NetworkImage(_profilePicture!) : null,
+                child: hasPicture
+                    ? null
+                    : Icon(Icons.person_outline, size: 32, color: colors.primary),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(user.fullName, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                    Text(
+                      _fullName,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
                     const SizedBox(height: 3),
-                    Text(roleLabel, style: theme.textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant)),
+                    Text(
+                      _roleLabel,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -77,44 +176,64 @@ class RoleProfilePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  user.role == UserRole.admin ? 'Platform overview' : 'Account overview',
-                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+                  widget.user.role == UserRole.admin
+                      ? 'Platform overview'
+                      : 'Account overview',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Expanded(child: _Metric(title: 'Account ID', value: user.id.toString())),
+                    Expanded(
+                      child: _Metric(
+                        title: 'Account ID',
+                        value: widget.user.id.toString(),
+                      ),
+                    ),
                     const SizedBox(width: 10),
-                    Expanded(child: _Metric(title: 'Status', value: 'Active')),
+                    const Expanded(
+                      child: _Metric(title: 'Status', value: 'Active'),
+                    ),
                   ],
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          _ProfileListCard(
-            children: [
-              _ProfileAction(icon: Icons.person_outline, title: 'Account details'),
-              _ProfileAction(icon: Icons.settings_outlined, title: 'Settings'),
-              _ProfileAction(icon: Icons.help_outline_rounded, title: 'Support'),
-            ],
+          Card(
+            child: Column(
+              children: [
+                _ProfileAction(
+                  icon: Icons.person_outline,
+                  title: 'Account details',
+                  onTap: () => showAccountDetailsSheet(context, _currentUser),
+                ),
+                if (widget.user.role == UserRole.pharmacist)
+                  _ProfileAction(
+                    icon: Icons.account_balance_outlined,
+                    title: 'Payout account',
+                    onTap: _openPayoutAccount,
+                  ),
+                _ProfileAction(
+                  icon: Icons.settings_outlined,
+                  title: 'Settings',
+                  onTap: () => showSettingsSheet(context),
+                ),
+                _ProfileAction(
+                  icon: Icons.help_outline_rounded,
+                  title: 'Support',
+                  onTap: () => showSupportSheet(context, _currentUser),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 18),
           OutlinedButton(
-            onPressed: onLogout,
+            onPressed: () => requestLogout(context, widget.onLogout),
             child: const Text('Log out'),
           ),
-        ],
-      ),
-      bottomNavigationBar: OsbrontBottomNav(
-        currentIndex: 4,
-        onSelected: (_) {},
-        items: const [
-          OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-          OsbrontNavItem(icon: Icons.inventory_2_outlined, label: 'Workspace'),
-          OsbrontNavItem(icon: Icons.bar_chart_outlined, label: 'Reports'),
-          OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],
       ),
     );
@@ -139,33 +258,35 @@ class _Metric extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+          Text(
+            title,
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+          ),
           const SizedBox(height: 5),
-          Text(value, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+          ),
         ],
       ),
     );
   }
 }
 
-class _ProfileListCard extends StatelessWidget {
-  const _ProfileListCard({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Column(children: children),
-    );
-  }
-}
-
 class _ProfileAction extends StatelessWidget {
-  const _ProfileAction({required this.icon, required this.title});
+  const _ProfileAction({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String title;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -174,6 +295,7 @@ class _ProfileAction extends StatelessWidget {
       leading: Icon(icon, color: colors.primary),
       title: Text(title),
       trailing: const Icon(Icons.chevron_right_rounded),
+      onTap: onTap,
     );
   }
 }
