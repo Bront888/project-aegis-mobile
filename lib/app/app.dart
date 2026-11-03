@@ -12,8 +12,8 @@ class AegisApp extends StatelessWidget {
       title: 'OSBRONT',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      // Light only: the device's dark mode setting is ignored on purpose.
+      themeMode: ThemeMode.light,
       home: AuthGate(),
     );
   }

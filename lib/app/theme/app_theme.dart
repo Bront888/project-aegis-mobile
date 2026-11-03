@@ -13,9 +13,9 @@ class AppTheme {
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFDC2626);
 
-  static TextTheme _textTheme(Brightness brightness) {
+  static TextTheme _textTheme() {
     final base = GoogleFonts.manropeTextTheme();
-    final foreground = brightness == Brightness.dark ? pureWhite : deepNavy;
+    const foreground = deepNavy;
     return base.copyWith(
       displayLarge: base.displayLarge?.copyWith(color: foreground, fontWeight: FontWeight.w800),
       displayMedium: base.displayMedium?.copyWith(color: foreground, fontWeight: FontWeight.w800),
@@ -35,22 +35,18 @@ class AppTheme {
     );
   }
 
-  static ThemeData light() => _build(Brightness.light);
-
-  static ThemeData dark() => _build(Brightness.dark);
-
-  static ThemeData _build(Brightness brightness) {
-    final isDark = brightness == Brightness.dark;
-    final surface = isDark ? const Color(0xFF0D234B) : pureWhite;
-    final background = isDark ? deepNavy : softCloud;
-    final foreground = isDark ? pureWhite : deepNavy;
-    final border = isDark ? const Color(0xFF23416F) : const Color(0xFFD7E0EA);
+  /// OSBRONT is light only. There is deliberately no dark theme.
+  static ThemeData light() {
+    const surface = pureWhite;
+    const background = softCloud;
+    const foreground = deepNavy;
+    const border = Color(0xFFD7E0EA);
 
     return ThemeData(
       useMaterial3: true,
-      brightness: brightness,
-      colorScheme: ColorScheme(
-        brightness: brightness,
+      brightness: Brightness.light,
+      colorScheme: const ColorScheme(
+        brightness: Brightness.light,
         primary: osbrontBlue,
         onPrimary: pureWhite,
         secondary: reachCyan,
@@ -59,13 +55,13 @@ class AppTheme {
         onError: pureWhite,
         surface: surface,
         onSurface: foreground,
-        surfaceContainerHighest: isDark ? const Color(0xFF17345F) : const Color(0xFFEAF0F6),
-        onSurfaceVariant: isDark ? const Color(0xFFB9C7D9) : const Color(0xFF53657A),
+        surfaceContainerHighest: Color(0xFFEAF0F6),
+        onSurfaceVariant: Color(0xFF53657A),
         outline: border,
         outlineVariant: border,
       ),
       scaffoldBackgroundColor: background,
-      textTheme: _textTheme(brightness),
+      textTheme: _textTheme(),
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
         foregroundColor: foreground,
@@ -145,7 +141,7 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? const Color(0xFF102A55) : deepNavy,
+        backgroundColor: deepNavy,
         contentTextStyle: GoogleFonts.manrope(color: pureWhite, fontWeight: FontWeight.w500),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

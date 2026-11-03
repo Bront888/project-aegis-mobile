@@ -224,13 +224,12 @@ Future<void> showSupportSheet(
   );
 }
 
-/// Settings entry point. Appearance currently follows the device.
+/// Settings entry point.
 Future<void> showSettingsSheet(BuildContext context) {
   return showOsbrontSheet(
     context,
     icon: Icons.settings_outlined,
     title: 'Settings',
-    message: 'OSBRONT follows your device appearance, so light and dark mode '
-        'switch automatically. More options are on the way.',
+    message: 'More options are on the way.',
   );
 }
