@@ -59,14 +59,18 @@ class _ContractSigningPageState extends State<ContractSigningPage> {
   void initState() {
     super.initState();
     _scroll.addListener(_checkEnd);
-    _name.addListener(() => setState(() {}));
+    _name.addListener(_onNameChanged);
     _load();
   }
+
+  void _onNameChanged() => setState(() {});
 
   @override
   void dispose() {
     _scroll.dispose();
-    // The typed name is not kept around after the screen closes.
+    // The typed name is not kept around after the screen closes. Detach first:
+    // clear() notifies, and this element can no longer rebuild.
+    _name.removeListener(_onNameChanged);
     _name.clear();
     _name.dispose();
     super.dispose();

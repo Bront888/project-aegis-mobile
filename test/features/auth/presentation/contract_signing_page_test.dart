@@ -172,7 +172,10 @@ void main() {
     await tester.pumpWidget(_host(repository, allowDraft: true));
     await tester.pump(const Duration(seconds: 1));
 
-    // Short text needs no scrolling, so it counts as read.
+    // Short text needs no scrolling, so it counts as read. That check runs
+    // after the first frame with the text and rebuilds on the next one.
+    await tester.pump();
+    expect(find.text('Thank you. You can sign below.'), findsOneWidget);
     await _fillAndAgree(tester, 'Ada Obi');
     expect(_enabled(tester), isTrue);
   });
