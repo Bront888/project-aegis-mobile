@@ -72,6 +72,11 @@ class PharmacistOrdersPage extends StatefulWidget {
     return groups;
   }
 
+  /// How many orders are waiting on the pharmacy (the "Needs you" group).
+  static int needsYouCount(Iterable<PharmacistOrder> orders) => orders
+      .where((o) => QueueGroup.of(o.status) == QueueGroup.needsYou)
+      .length;
+
   /// Ids of pending orders in [now] that were not pending in [before].
   static Set<int> newPending(
     Iterable<PharmacistOrder> before,

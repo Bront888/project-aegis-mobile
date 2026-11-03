@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/live/live_poller.dart';
 import '../../../features/admin/presentation/pages/admin_verification_page.dart';
 import '../../../core/network/api_client.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
@@ -18,6 +19,7 @@ import '../../../features/patient/presentation/pages/patient_home_page.dart';
 import '../../../features/patient/presentation/pages/patient_orders_page.dart';
 import '../../../features/patient/presentation/pages/patient_profile_page.dart';
 import '../../../features/pharmacist/data/repositories/mock_pharmacist_repositories.dart';
+import '../../../features/pharmacist/data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../../features/pharmacist/data/repositories/pharmacist_stats_repository_impl.dart';
 import '../../../features/pharmacist/domain/repositories/payout_account_repository.dart';
 import '../../../features/pharmacist/domain/repositories/pharmacist_inventory_repository.dart';
@@ -76,8 +78,31 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
   late final ShopDependencies _shop =
       widget.shopDependencies ?? ShopDependencies();
 
+  /// Shared by the pharmacist's pages and the "needs you" badge.
+  late final PharmacistOrdersRepository _pharmacistOrders =
+      widget.pharmacistOrdersRepository ??
+      PharmacistOrdersRepositoryImpl(ApiClient());
+
+  /// Orders waiting on a pharmacist, for the badge on the Orders tab. A failed
+  /// check just shows no badge; it never shows a wrong number.
+  LivePoller<int>? _needsYou;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.user.role == UserRole.pharmacist) {
+      _needsYou = LivePoller<int>(
+        fetch: () async => PharmacistOrdersPage.needsYouCount(
+          await _pharmacistOrders.getOrders(),
+        ),
+        interval: const Duration(seconds: 20),
+      )..start();
+    }
+  }
+
   @override
   void dispose() {
+    _needsYou?.dispose();
     _cart.dispose();
     super.dispose();
   }
@@ -107,29 +132,34 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
 
   List<OsbrontNavItem> get _items => switch (widget.user.role) {
         UserRole.patient => const [
-            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-            OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-            OsbrontNavItem(icon: Icons.favorite_border_rounded, label: 'Care'),
-            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+            OsbrontNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+            OsbrontNavItem(icon: Icons.receipt_long_outlined, selectedIcon: Icons.receipt_long_rounded, label: 'Orders'),
+            OsbrontNavItem(icon: Icons.favorite_border_rounded, selectedIcon: Icons.favorite_rounded, label: 'Care'),
+            OsbrontNavItem(icon: Icons.person_outline, selectedIcon: Icons.person_rounded, label: 'Profile'),
           ],
-        UserRole.pharmacist => const [
-            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-            OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
-            OsbrontNavItem(icon: Icons.inventory_2_outlined, label: 'Inventory'),
-            OsbrontNavItem(icon: Icons.insights_rounded, label: 'Insights'),
-            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+        UserRole.pharmacist => [
+            const OsbrontNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+            OsbrontNavItem(
+              icon: Icons.receipt_long_outlined,
+              selectedIcon: Icons.receipt_long_rounded,
+              label: 'Orders',
+              badge: _needsYou?.data,
+            ),
+            const OsbrontNavItem(icon: Icons.inventory_2_outlined, selectedIcon: Icons.inventory_2_rounded, label: 'Inventory'),
+            const OsbrontNavItem(icon: Icons.insights_rounded, label: 'Insights'),
+            const OsbrontNavItem(icon: Icons.person_outline, selectedIcon: Icons.person_rounded, label: 'Profile'),
           ],
         UserRole.courier => const [
-            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-            OsbrontNavItem(icon: Icons.local_shipping_outlined, label: 'Deliveries'),
-            OsbrontNavItem(icon: Icons.account_balance_wallet_outlined, label: 'Earnings'),
-            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+            OsbrontNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+            OsbrontNavItem(icon: Icons.local_shipping_outlined, selectedIcon: Icons.local_shipping_rounded, label: 'Deliveries'),
+            OsbrontNavItem(icon: Icons.account_balance_wallet_outlined, selectedIcon: Icons.account_balance_wallet_rounded, label: 'Earnings'),
+            OsbrontNavItem(icon: Icons.person_outline, selectedIcon: Icons.person_rounded, label: 'Profile'),
           ],
         UserRole.admin => const [
-            OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-            OsbrontNavItem(icon: Icons.people_outline, label: 'Users'),
-            OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacies'),
-            OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
+            OsbrontNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+            OsbrontNavItem(icon: Icons.people_outline, selectedIcon: Icons.people_rounded, label: 'Users'),
+            OsbrontNavItem(icon: Icons.local_pharmacy_outlined, selectedIcon: Icons.local_pharmacy_rounded, label: 'Pharmacies'),
+            OsbrontNavItem(icon: Icons.person_outline, selectedIcon: Icons.person_rounded, label: 'Profile'),
           ],
       };
 
@@ -149,9 +179,9 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             PharmacistHomePage(
               user: widget.user,
               onLogout: widget.onLogout,
-              ordersRepository: widget.pharmacistOrdersRepository,
+              ordersRepository: _pharmacistOrders,
             ),
-            PharmacistOrdersPage(repository: widget.pharmacistOrdersRepository),
+            PharmacistOrdersPage(repository: _pharmacistOrders),
             PharmacistInventoryPage(
               repository: _pharmacistInventory,
               showAppBar: false,
@@ -199,10 +229,13 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
         body: AuthenticatedShellScope(
           child: IndexedStack(index: _currentIndex, children: _pages),
         ),
-        bottomNavigationBar: OsbrontBottomNav(
-          items: _items,
-          currentIndex: _currentIndex,
-          onSelected: _openTab,
+        bottomNavigationBar: ListenableBuilder(
+          listenable: _needsYou ?? Listenable.merge(const <Listenable>[]),
+          builder: (context, _) => OsbrontBottomNav(
+            items: _items,
+            currentIndex: _currentIndex,
+            onSelected: _openTab,
+          ),
         ),
       );
 }
