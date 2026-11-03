@@ -19,3 +19,8 @@ abstract class PasswordRecoveryRepository {
 class InvalidResetCodeException implements Exception {
   const InvalidResetCodeException();
 }
+
+/// Thrown on a 429: too many reset requests or attempts for now.
+class ResetRateLimitedException implements Exception {
+  const ResetRateLimitedException();
+}

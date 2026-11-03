@@ -2,23 +2,24 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
-import '../../data/repositories/mock_password_recovery_repository.dart';
+import '../../../../core/network/api_client.dart';
+import '../../data/repositories/password_recovery_repository_impl.dart';
 import '../../domain/repositories/password_recovery_repository.dart';
 
 enum _RecoveryStage { email, reset, done }
 
 /// Three short steps: ask for the email, enter the code and a new password,
-/// then confirm. Talks to [PasswordRecoveryRepository], which is a mock until
-/// `POST /auth/forgot-password` and `/auth/reset-password` are live.
+/// then confirm. Uses the live `POST /auth/forgot-password` and
+/// `/auth/reset-password` unless a repository is passed in (tests, demos).
 class ForgotPasswordPage extends StatefulWidget {
   const ForgotPasswordPage({
     super.key,
     this.initialEmail = '',
-    this.repository = const MockPasswordRecoveryRepository(),
+    this.repository,
   });
 
   final String initialEmail;
-  final PasswordRecoveryRepository repository;
+  final PasswordRecoveryRepository? repository;
 
   @override
   State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
@@ -31,6 +32,9 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _code = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
+
+  late final PasswordRecoveryRepository _repository =
+      widget.repository ?? PasswordRecoveryRepositoryImpl(ApiClient());
 
   _RecoveryStage _stage = _RecoveryStage.email;
   bool _busy = false;
@@ -62,9 +66,12 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     try {
-      await widget.repository.requestReset(email: _email.text.trim());
+      await _repository.requestReset(email: _email.text.trim());
       if (!mounted) return;
       setState(() => _stage = _RecoveryStage.reset);
+    } on ResetRateLimitedException {
+      if (!mounted) return;
+      _toast('Too many attempts. Please try again later.');
     } catch (_) {
       if (!mounted) return;
       _toast('Unable to send the code. Check your connection and try again.');
@@ -78,16 +85,23 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     try {
-      await widget.repository.resetPassword(
+      await _repository.resetPassword(
         email: _email.text.trim(),
         code: _code.text.trim(),
         newPassword: _password.text,
       );
       if (!mounted) return;
+      // The new password is not kept around once it has been used.
+      _password.clear();
+      _confirm.clear();
+      _code.clear();
       setState(() => _stage = _RecoveryStage.done);
     } on InvalidResetCodeException {
       if (!mounted) return;
       _toast('That code is incorrect or has expired.');
+    } on ResetRateLimitedException {
+      if (!mounted) return;
+      _toast('Too many attempts. Please try again later.');
     } catch (_) {
       if (!mounted) return;
       _toast('Unable to reset your password. Please try again.');
@@ -233,6 +247,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
             controller: _code,
             keyboardType: TextInputType.number,
             textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.oneTimeCode],
             decoration: const InputDecoration(
               labelText: 'Reset code',
               prefixIcon: Icon(Icons.pin_outlined),
@@ -258,8 +273,14 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                 ),
               ),
             ),
-            validator: (value) =>
-                (value ?? '').length < 8 ? 'Use at least 8 characters' : null,
+            enableSuggestions: false,
+            autocorrect: false,
+            validator: (value) {
+              final length = (value ?? '').length;
+              if (length < 8) return 'Use at least 8 characters';
+              if (length > 128) return 'Use 128 characters or fewer';
+              return null;
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           TextFormField(

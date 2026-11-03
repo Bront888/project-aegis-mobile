@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:project_aegis_mobile/features/auth/data/repositories/mock_password_recovery_repository.dart';
+import 'package:project_aegis_mobile/features/auth/domain/repositories/password_recovery_repository.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/pages/forgot_password_page.dart';
 
 void main() {
@@ -66,4 +67,35 @@ void main() {
     expect(find.text('That code is incorrect or has expired.'), findsOneWidget);
     expect(find.text('Password updated'), findsNothing);
   });
+
+  testWidgets('being throttled shows a plain message and stays on the email step',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ForgotPasswordPage(repository: _ThrottledRecovery()),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextFormField), 'ada@example.com');
+    await tapButton(tester, 'Send code');
+
+    expect(find.text('Too many attempts. Please try again later.'), findsOneWidget);
+    expect(find.text('Check your email'), findsNothing);
+  });
+}
+
+class _ThrottledRecovery implements PasswordRecoveryRepository {
+  const _ThrottledRecovery();
+
+  @override
+  Future<void> requestReset({required String email}) =>
+      Future<void>.error(const ResetRateLimitedException());
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) =>
+      Future<void>.error(const ResetRateLimitedException());
 }
