@@ -12,6 +12,11 @@ import '../../../shop/presentation/controllers/cart_controller.dart';
 import '../../../shop/presentation/pages/cart_page.dart';
 import '../../../shop/presentation/pages/catalog_page.dart';
 import '../../../shop/presentation/shop_dependencies.dart';
+import '../../../../core/network/api_client.dart';
+import '../../data/repositories/patient_orders_repository_impl.dart';
+import '../../domain/repositories/patient_orders_repository.dart';
+import '../widgets/active_order_card.dart';
+import 'patient_order_detail_page.dart';
 import 'patient_orders_page.dart';
 import 'patient_care_page.dart';
 import 'patient_profile_page.dart';
@@ -22,6 +27,7 @@ class PatientHomePage extends StatefulWidget {
     required this.onLogout,
     this.shopDependencies,
     this.cart,
+    this.ordersRepository,
     super.key,
   });
 
@@ -35,6 +41,9 @@ class PatientHomePage extends StatefulWidget {
   /// Shared so the cart survives moving between tabs.
   final CartController? cart;
 
+  /// Reads the patient's orders for the in-progress card. Real by default.
+  final PatientOrdersRepository? ordersRepository;
+
   @override
   State<PatientHomePage> createState() => _PatientHomePageState();
 }
@@ -45,6 +54,8 @@ class _PatientHomePageState extends State<PatientHomePage> {
   late final ShopDependencies _shop =
       widget.shopDependencies ?? ShopDependencies();
   late final CartController _cart = widget.cart ?? CartController();
+  late final PatientOrdersRepository _orders =
+      widget.ordersRepository ?? PatientOrdersRepositoryImpl(ApiClient());
 
   @override
   void dispose() {
@@ -71,6 +82,8 @@ class _PatientHomePageState extends State<PatientHomePage> {
   void _openCart() => _push(CartPage(cart: _cart, dependencies: _shop));
 
   void _openOrders() => _push(const PatientOrdersPage());
+
+  void _openOrder(int orderId) => _push(PatientOrderDetailPage(orderId: orderId));
 
   void _openCare() => _push(const PatientCarePage());
 
@@ -239,6 +252,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
             padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                ActiveOrderCard(repository: _orders, onOpen: _openOrder),
                 OsbrontEntrance(
                   delay: const Duration(milliseconds: 60),
                   child: _HomeNotice(
