@@ -27,6 +27,9 @@ class _PressScaleState extends State<PressScale> {
     if (MediaQuery.disableAnimationsOf(context)) return widget.child;
 
     return Listener(
+      // Translucent: react to a press anywhere on the child, even parts that
+      // do not hit-test themselves, without stopping the child's own taps.
+      behavior: HitTestBehavior.translucent,
       onPointerDown: (_) => _set(true),
       onPointerUp: (_) => _set(false),
       onPointerCancel: (_) => _set(false),
