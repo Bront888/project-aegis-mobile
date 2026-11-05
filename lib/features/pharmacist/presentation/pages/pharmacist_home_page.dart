@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
+import '../../../../app/presentation/widgets/count_up_text.dart';
 import '../../../../app/presentation/widgets/osbront_brand_header.dart';
+import '../../../../app/presentation/widgets/osbront_entrance.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../data/repositories/pharmacist_orders_repository_impl.dart';
@@ -134,23 +136,32 @@ class _PharmacistHomePageState extends State<PharmacistHomePage> {
                         Row(
                           children: [
                             Expanded(
-                              child: _MetricCard(
-                                label: 'Pending',
-                                value: '$pending',
+                              child: OsbrontEntrance(
+                                delay: const Duration(milliseconds: 0),
+                                child: _MetricCard(
+                                  label: 'Pending',
+                                  value: pending,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: _MetricCard(
-                                label: 'Processing',
-                                value: '$processing',
+                              child: OsbrontEntrance(
+                                delay: const Duration(milliseconds: 60),
+                                child: _MetricCard(
+                                  label: 'Processing',
+                                  value: processing,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
-                              child: _MetricCard(
-                                label: 'Ready',
-                                value: '$ready',
+                              child: OsbrontEntrance(
+                                delay: const Duration(milliseconds: 120),
+                                child: _MetricCard(
+                                  label: 'Ready',
+                                  value: ready,
+                                ),
                               ),
                             ),
                           ],
@@ -242,7 +253,7 @@ class _MetricCard extends StatelessWidget {
   const _MetricCard({required this.label, required this.value});
 
   final String label;
-  final String value;
+  final int value;
 
   @override
   Widget build(BuildContext context) {
@@ -258,8 +269,8 @@ class _MetricCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Text(
-            value,
+          CountUpText(
+            value: value,
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w800,
             ),
