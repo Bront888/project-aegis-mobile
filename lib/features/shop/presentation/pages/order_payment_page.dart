@@ -83,7 +83,7 @@ class _OrderPaymentPageState extends State<OrderPaymentPage> {
       if (!opened) {
         setState(
           () => _payFailure =
-              'Paying inside the app is not connected yet. Your order is saved and waiting.',
+              'We could not open the payment page. Your order is saved. Tap Pay to try again.',
         );
       } else {
         // The person pays on Paystack; polling picks up the new status.

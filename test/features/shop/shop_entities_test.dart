@@ -119,5 +119,24 @@ void main() {
         isFalse,
       );
     });
+
+    test('refuses embedded credentials, odd ports and custom schemes', () {
+      for (final address in [
+        'https://user:pass@checkout.paystack.com/abc',
+        'https://checkout.paystack.com:8443/abc',
+        'paystack://checkout.paystack.com/abc',
+        'intent://checkout.paystack.com/abc',
+        'https://evilpaystack.com/abc',
+      ]) {
+        expect(PaymentSession.isTrusted(Uri.parse(address)), isFalse,
+            reason: address);
+      }
+      expect(
+        PaymentSession.isTrusted(
+          Uri.parse('https://checkout.paystack.com:443/abc'),
+        ),
+        isTrue,
+      );
+    });
   });
 }

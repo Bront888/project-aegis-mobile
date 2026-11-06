@@ -615,6 +615,40 @@ void main() {
       expect(checkout.paymentKeys.first, checkout.paymentKeys.last);
     });
 
+    testWidgets('a page that will not open says so plainly, without the URL', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final order = _order();
+      final launcher = _RecordingLauncher()..result = false;
+      await tester.pumpWidget(
+        _host(
+          OrderPaymentPage(
+            orderId: order.id,
+            initialOrder: order,
+            dependencies: _deps(
+              checkout: _FakeCheckout(order),
+              payment: launcher,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Pay now'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'We could not open the payment page. Your order is saved. '
+          'Tap Pay to try again.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('paystack.com'), findsNothing);
+      expect(find.text('Pay now'), findsOneWidget);
+    });
+
     testWidgets('the delivery code is hidden until the patient shows it', (
       tester,
     ) async {

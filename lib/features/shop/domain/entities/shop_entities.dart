@@ -210,5 +210,8 @@ class PaymentSession {
 
   static bool isTrusted(Uri uri) =>
       uri.scheme == 'https' &&
-      (uri.host == 'paystack.com' || uri.host.endsWith('.paystack.com'));
+      (uri.host == 'paystack.com' || uri.host.endsWith('.paystack.com')) &&
+      // No embedded credentials and no unusual port.
+      uri.userInfo.isEmpty &&
+      uri.port == 443;
 }
