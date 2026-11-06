@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../app/presentation/widgets/staging_badge.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
@@ -142,6 +143,12 @@ class _LoginPageState extends State<LoginPage> {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Center(child: StagingBadge()),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Center(

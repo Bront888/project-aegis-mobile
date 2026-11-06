@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../config/api_config.dart';
 import '../storage/secure_storage.dart';
 import 'auth_interceptor.dart';
 
@@ -8,7 +9,7 @@ class ApiClient {
       : dio = client ??
             Dio(
               BaseOptions(
-                baseUrl: 'https://project-aegis-backend-8b7n.onrender.com',
+                baseUrl: ApiConfig.baseUrl,
                 connectTimeout: const Duration(seconds: 60),
                 receiveTimeout: const Duration(seconds: 60),
                 sendTimeout: const Duration(seconds: 60),
