@@ -2,8 +2,8 @@ import '../entities/uploaded_document.dart';
 
 /// Lets an applicant choose a file and upload it.
 ///
-/// The real implementation will use `POST /uploads` once that endpoint is
-/// live. Until then [MockDocumentUploadRepository] stands in.
+/// Production uses `ApiDocumentUploadRepository` (`POST /uploads`).
+/// `MockDocumentUploadRepository` is for tests and demos only.
 abstract class DocumentUploadRepository {
   /// Opens the file chooser and uploads the choice.
   ///

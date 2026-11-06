@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
+import 'package:project_aegis_mobile/features/auth/data/repositories/mock_document_upload_repository.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/uploaded_document.dart';
 import 'package:project_aegis_mobile/features/auth/domain/repositories/document_upload_repository.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_prescription.dart';
@@ -127,6 +128,33 @@ class _FakeCheckout implements CheckoutRepository {
   }
 }
 
+/// Production defaults to real uploads, so every test passes the upload mock
+/// explicitly.
+ShopDependencies _deps({
+  CatalogRepository? catalog,
+  CheckoutRepository? checkout,
+  DocumentUploadRepository? uploads,
+  PatientPrescriptionsRepository? prescriptions,
+  PaymentLauncher? payment,
+}) {
+  final explicitUploads =
+      uploads ?? const MockDocumentUploadRepository(delay: Duration.zero);
+  return payment == null
+      ? ShopDependencies(
+          catalog: catalog,
+          checkout: checkout,
+          uploads: explicitUploads,
+          prescriptions: prescriptions,
+        )
+      : ShopDependencies(
+          catalog: catalog,
+          checkout: checkout,
+          uploads: explicitUploads,
+          prescriptions: prescriptions,
+          payment: payment,
+        );
+}
+
 class _FakeUploads implements DocumentUploadRepository {
   @override
   Future<UploadedDocument?> pickAndUpload({required String kind}) async =>
@@ -211,7 +239,7 @@ void main() {
     testWidgets('shows a skeleton first, never a spinner', (tester) async {
       final catalog = _FakeCatalog()..gate = Completer<void>();
       await tester.pumpWidget(
-        _host(CatalogPage(dependencies: ShopDependencies(catalog: catalog))),
+        _host(CatalogPage(dependencies: _deps(catalog: catalog))),
       );
 
       expect(find.byType(SkeletonShimmer), findsWidgets);
@@ -224,9 +252,7 @@ void main() {
 
     testWidgets('marks prescription medicines', (tester) async {
       await tester.pumpWidget(
-        _host(
-          CatalogPage(dependencies: ShopDependencies(catalog: _FakeCatalog())),
-        ),
+        _host(CatalogPage(dependencies: _deps(catalog: _FakeCatalog()))),
       );
       await tester.pumpAndSettle();
 
@@ -236,7 +262,7 @@ void main() {
     testWidgets('a failed load offers a retry', (tester) async {
       final catalog = _FakeCatalog()..failure = Exception('offline');
       await tester.pumpWidget(
-        _host(CatalogPage(dependencies: ShopDependencies(catalog: catalog))),
+        _host(CatalogPage(dependencies: _deps(catalog: catalog))),
       );
       await tester.pumpAndSettle();
 
@@ -251,7 +277,7 @@ void main() {
     testWidgets('typing searches the catalog', (tester) async {
       final catalog = _FakeCatalog();
       await tester.pumpWidget(
-        _host(CatalogPage(dependencies: ShopDependencies(catalog: catalog))),
+        _host(CatalogPage(dependencies: _deps(catalog: catalog))),
       );
       await tester.pumpAndSettle();
 
@@ -271,7 +297,7 @@ void main() {
         _host(
           CartPage(
             cart: CartController(),
-            dependencies: ShopDependencies(catalog: _FakeCatalog()),
+            dependencies: _deps(catalog: _FakeCatalog()),
           ),
         ),
       );
@@ -287,7 +313,7 @@ void main() {
         _host(
           CartPage(
             cart: cart,
-            dependencies: ShopDependencies(catalog: _FakeCatalog()),
+            dependencies: _deps(catalog: _FakeCatalog()),
           ),
         ),
       );
@@ -306,7 +332,7 @@ void main() {
         _host(
           CartPage(
             cart: cart,
-            dependencies: ShopDependencies(catalog: _FakeCatalog()),
+            dependencies: _deps(catalog: _FakeCatalog()),
           ),
         ),
       );
@@ -339,7 +365,7 @@ void main() {
         _host(
           CheckoutPage(
             cart: cart,
-            dependencies: ShopDependencies(checkout: checkout),
+            dependencies: _deps(checkout: checkout),
           ),
         ),
       );
@@ -366,7 +392,7 @@ void main() {
         _host(
           CheckoutPage(
             cart: cart,
-            dependencies: ShopDependencies(checkout: checkout),
+            dependencies: _deps(checkout: checkout),
           ),
         ),
       );
@@ -398,7 +424,7 @@ void main() {
         _host(
           CheckoutPage(
             cart: cart,
-            dependencies: ShopDependencies(
+            dependencies: _deps(
               checkout: _FakeCheckout(
                 _order(
                   review: PrescriptionReview.pending,
@@ -440,7 +466,7 @@ void main() {
         _host(
           CheckoutPage(
             cart: cart,
-            dependencies: ShopDependencies(checkout: checkout),
+            dependencies: _deps(checkout: checkout),
           ),
         ),
       );
@@ -474,7 +500,7 @@ void main() {
           OrderPaymentPage(
             orderId: order.id,
             initialOrder: order,
-            dependencies: ShopDependencies(checkout: _FakeCheckout(order)),
+            dependencies: _deps(checkout: _FakeCheckout(order)),
           ),
         ),
       );
@@ -495,7 +521,7 @@ void main() {
           OrderPaymentPage(
             orderId: order.id,
             initialOrder: order,
-            dependencies: ShopDependencies(checkout: _FakeCheckout(order)),
+            dependencies: _deps(checkout: _FakeCheckout(order)),
           ),
         ),
       );
@@ -517,7 +543,7 @@ void main() {
           OrderPaymentPage(
             orderId: order.id,
             initialOrder: order,
-            dependencies: ShopDependencies(
+            dependencies: _deps(
               checkout: _FakeCheckout(order),
               payment: launcher,
             ),
@@ -543,7 +569,7 @@ void main() {
           OrderPaymentPage(
             orderId: order.id,
             initialOrder: order,
-            dependencies: ShopDependencies(
+            dependencies: _deps(
               checkout: _UntrustedCheckout(order),
               payment: launcher,
             ),
@@ -574,10 +600,7 @@ void main() {
           OrderPaymentPage(
             orderId: order.id,
             initialOrder: order,
-            dependencies: ShopDependencies(
-              checkout: checkout,
-              payment: launcher,
-            ),
+            dependencies: _deps(checkout: checkout, payment: launcher),
           ),
         ),
       );
@@ -602,7 +625,7 @@ void main() {
           OrderPaymentPage(
             orderId: order.id,
             initialOrder: order,
-            dependencies: ShopDependencies(checkout: _FakeCheckout(order)),
+            dependencies: _deps(checkout: _FakeCheckout(order)),
           ),
         ),
       );

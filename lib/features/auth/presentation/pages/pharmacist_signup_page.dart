@@ -5,10 +5,10 @@ import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../patient/data/repositories/patient_pharmacy_repository_impl.dart';
 import '../../data/repositories/auth_repository_impl.dart';
-import '../../data/repositories/mock_document_upload_repository.dart';
 import '../../data/repositories/signup_draft_store.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/document_upload_repository.dart';
+import '../live_document_uploads.dart';
 import '../widgets/document_upload_field.dart';
 import '../widgets/pharmacy_picker_field.dart';
 import '../widgets/signup_navigation.dart';
@@ -17,7 +17,10 @@ import '../widgets/signup_step.dart';
 import '../widgets/signup_trust_note.dart';
 
 class PharmacistSignupPage extends StatefulWidget {
-  const PharmacistSignupPage({super.key});
+  const PharmacistSignupPage({this.uploads, super.key});
+
+  /// Defaults to real uploads. Tests and demos pass a mock here.
+  final DocumentUploadRepository? uploads;
 
   @override
   State<PharmacistSignupPage> createState() => _PharmacistSignupPageState();
@@ -40,8 +43,8 @@ class _PharmacistSignupPageState extends State<PharmacistSignupPage> {
 
   late final AuthRepository _authRepository;
   late final PatientPharmacyRepositoryImpl _pharmacyRepository;
-  // Swap for the real upload repository once POST /uploads is live.
-  final DocumentUploadRepository _uploads = const MockDocumentUploadRepository();
+  late final DocumentUploadRepository _uploads =
+      widget.uploads ?? liveDocumentUploads();
   final SignupDraftStore _draftStore = SignupDraftStore();
   int _currentStep = 0;
   bool _isLoading = false;

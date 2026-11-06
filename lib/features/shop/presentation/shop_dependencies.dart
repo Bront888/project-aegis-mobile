@@ -1,5 +1,5 @@
-import '../../auth/data/repositories/mock_document_upload_repository.dart';
 import '../../auth/domain/repositories/document_upload_repository.dart';
+import '../../auth/presentation/live_document_uploads.dart';
 import '../../patient/domain/repositories/patient_prescriptions_repository.dart';
 import '../data/mock_prescriptions_repository.dart';
 import '../data/mock_shop_repositories.dart';
@@ -8,8 +8,9 @@ import '../domain/repositories/catalog_repository.dart';
 import '../domain/repositories/checkout_repository.dart';
 
 /// Everything the shop screens need, in one place so pages stay small.
-/// Defaults are the mocks: the catalog and checkout endpoints are PLANNED,
-/// not live (contract updates #2 and #3).
+/// Defaults are the mocks for the catalog and checkout (contract updates #2
+/// and #3). Prescription uploads are real (`POST /uploads`); tests pass a
+/// mock explicitly.
 class ShopDependencies {
   ShopDependencies({
     CatalogRepository? catalog,
@@ -19,7 +20,7 @@ class ShopDependencies {
     this.payment = const UnconnectedPaymentLauncher(),
   }) : catalog = catalog ?? MockCatalogRepository(),
        checkout = checkout ?? MockCheckoutRepository(),
-       uploads = uploads ?? const MockDocumentUploadRepository(),
+       uploads = uploads ?? liveDocumentUploads(),
        prescriptions = prescriptions ?? MockPrescriptionsRepository();
 
   final CatalogRepository catalog;

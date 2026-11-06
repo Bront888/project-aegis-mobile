@@ -17,6 +17,9 @@ enum UploadProblem {
   /// Choosing files is not set up in this build.
   pickerUnavailable,
 
+  /// The person did not allow the camera or photos.
+  permissionDenied,
+
   other,
 }
 
@@ -37,6 +40,9 @@ class UploadException implements Exception {
           'Upload failed. Check your connection and try again.',
         UploadProblem.pickerUnavailable =>
           'Choosing a file is not available in this version of the app yet.',
+        UploadProblem.permissionDenied =>
+          'OSBRONT was not allowed to open your camera or photos. '
+              'You can allow it in your phone settings, or choose another option.',
         UploadProblem.other => 'Upload failed. Please try again.',
       };
 

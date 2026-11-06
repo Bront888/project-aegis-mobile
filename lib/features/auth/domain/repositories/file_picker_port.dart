@@ -8,6 +8,9 @@ class PickedFile {
   final Uint8List bytes;
 }
 
+/// Where the person chose to take a file from.
+enum PickSource { camera, gallery, pdf }
+
 /// Opens the system file or photo chooser. The platform adapter (built on
 /// `image_picker` / `file_picker`) implements this; keeping it behind a port
 /// means upload rules can be tested without a device.

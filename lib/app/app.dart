@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'app_navigator.dart';
 import 'auth_gate.dart';
 import 'theme/app_theme.dart';
 
@@ -10,6 +11,7 @@ class AegisApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'OSBRONT',
+      navigatorKey: appNavigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       // Light only: the device's dark mode setting is ignored on purpose.

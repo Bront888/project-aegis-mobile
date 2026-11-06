@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>OSBRONT uses the camera only to photograph a document that verifies your pharmacy or rider application, or a prescription you choose to upload.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>OSBRONT uses the photo you choose only to verify your pharmacy or rider application, or as a prescription you choose to upload.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

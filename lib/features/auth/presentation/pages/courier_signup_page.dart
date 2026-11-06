@@ -4,10 +4,10 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
-import '../../data/repositories/mock_document_upload_repository.dart';
 import '../../data/repositories/signup_draft_store.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../domain/repositories/document_upload_repository.dart';
+import '../live_document_uploads.dart';
 import '../widgets/document_upload_field.dart';
 import '../widgets/signup_navigation.dart';
 import '../widgets/signup_progress_indicator.dart';
@@ -15,7 +15,10 @@ import '../widgets/signup_step.dart';
 import '../widgets/signup_trust_note.dart';
 
 class CourierSignupPage extends StatefulWidget {
-  const CourierSignupPage({super.key});
+  const CourierSignupPage({this.uploads, super.key});
+
+  /// Defaults to real uploads. Tests and demos pass a mock here.
+  final DocumentUploadRepository? uploads;
 
   @override
   State<CourierSignupPage> createState() => _CourierSignupPageState();
@@ -36,8 +39,8 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
   static const _neverSaved = {'password', 'confirm_password'};
 
   late final AuthRepository _authRepository;
-  // Swap for the real upload repository once POST /uploads is live.
-  final DocumentUploadRepository _uploads = const MockDocumentUploadRepository();
+  late final DocumentUploadRepository _uploads =
+      widget.uploads ?? liveDocumentUploads();
   final SignupDraftStore _draftStore = SignupDraftStore();
   int _currentStep = 0;
   bool _isLoading = false;
