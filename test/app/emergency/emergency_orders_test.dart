@@ -12,7 +12,7 @@ Map<String, dynamic> _patient({Object? emergency}) => {
       'medicine_name': 'Paracetamol',
       'quantity': 2,
       'status': 'pending',
-      if (emergency != null) 'is_emergency': emergency,
+      'is_emergency': ?emergency,
     };
 
 PharmacistOrder _order(int id, {bool emergency = false}) => PharmacistOrder(
@@ -39,7 +39,7 @@ void main() {
             'medicine_name': 'X',
             'quantity': 1,
             'status': 'pending',
-            if (v != null) 'is_emergency': v,
+            'is_emergency': ?v,
           };
       expect(PharmacistOrderModel.fromJson(json(true)).isEmergency, isTrue);
       expect(PharmacistOrderModel.fromJson(json(null)).isEmergency, isFalse);
