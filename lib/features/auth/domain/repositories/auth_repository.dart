@@ -7,6 +7,15 @@ abstract class AuthRepository {
     required String role,
   });
 
+  /// Signs in with an E.164 phone number instead of an email (contract update
+  /// #9, A). Only real repositories override this.
+  Future<AuthenticatedUser> loginWithPhone({
+    required String phone,
+    required String password,
+    required String role,
+  }) =>
+      throw UnsupportedError('Phone sign-in is not available.');
+
   Future<void> logout();
 
   Future<void> registerPatient({

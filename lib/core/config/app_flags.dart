@@ -6,4 +6,9 @@ class AppFlags {
   /// "DRAFT, NOT FOR SIGNING" placeholder can be signed only when this is set,
   /// so a real partner can never sign unreviewed wording in a production build.
   static const bool staging = bool.fromEnvironment('OSBRONT_STAGING');
+
+  /// Phone number sign-in next to email (contract update #9, A). Off until the
+  /// backend marks it LIVE, because a server without it would reject the
+  /// request. Set `--dart-define=OSBRONT_PHONE_AUTH=true` on staging to try it.
+  static const bool phoneAuth = bool.fromEnvironment('OSBRONT_PHONE_AUTH');
 }

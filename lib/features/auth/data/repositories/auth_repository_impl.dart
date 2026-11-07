@@ -21,6 +21,15 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<AuthenticatedUser> loginWithPhone({required String phone, required String password, required String role}) async {
+    final request = LoginRequestModel(phone: phone, password: password, role: role);
+    final response = await _apiClient.dio.post('/users/login', data: request.toJson());
+    final user = AuthenticatedUserModel.fromJson(response.data as Map<String, dynamic>);
+    await _secureStorage.saveSession(userId: user.id, fullName: user.fullName, email: user.email, phoneNumber: user.phoneNumber, role: user.role.name, accessToken: user.accessToken, tokenType: user.tokenType, profilePicture: user.profilePicture, refreshToken: user.refreshToken);
+    return user;
+  }
+
+  @override
   Future<void> logout() async => _secureStorage.clearSession();
 
   @override

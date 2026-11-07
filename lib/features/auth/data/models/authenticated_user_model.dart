@@ -24,8 +24,10 @@ class AuthenticatedUserModel extends AuthenticatedUser {
     return AuthenticatedUserModel(
       id: json['id'] as int,
       fullName: json['full_name'] as String,
-      email: json['email'] as String,
-      phoneNumber: json['phone_number'] as String,
+      // An account made with a phone number may have no email yet.
+      email: json['email'] as String? ?? '',
+      phoneNumber:
+          (json['phone_number'] ?? json['phone']) as String? ?? '',
       role: UserRole.values.firstWhere(
         (role) => role.name == json['role'],
       ),

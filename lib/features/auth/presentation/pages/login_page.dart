@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/widgets/staging_badge.dart';
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/config/app_flags.dart';
+import '../../../../core/phone/ng_phone.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -24,9 +26,11 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
   late final AuthRepository _authRepository;
   bool _obscurePassword = true;
+  bool _usePhone = false;
   bool _isLoading = false;
 
   @override
@@ -38,6 +42,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void dispose() {
     _emailController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
@@ -61,11 +66,18 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
     setState(() => _isLoading = true);
     try {
-      final user = await _authRepository.login(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-        role: widget.role.name,
-      );
+      final phone = _usePhone ? NgPhone.normalize(_phoneController.text) : null;
+      final user = phone != null
+          ? await _authRepository.loginWithPhone(
+              phone: phone,
+              password: _passwordController.text,
+              role: widget.role.name,
+            )
+          : await _authRepository.login(
+              email: _emailController.text.trim(),
+              password: _passwordController.text,
+              role: widget.role.name,
+            );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Welcome, ${user.fullName}.')),
@@ -91,7 +103,9 @@ class _LoginPageState extends State<LoginPage> {
     final statusCode = error.response?.statusCode;
     final data = error.response?.data;
     if (statusCode == 401) {
-      return 'Incorrect email or password.';
+      return _usePhone
+          ? 'Incorrect phone number or password.'
+          : 'Incorrect email or password.';
     }
     if (statusCode == 403) {
       return 'This account is not currently eligible to sign in.';
@@ -197,24 +211,63 @@ class _LoginPageState extends State<LoginPage> {
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 32),
-                    TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'Email address',
-                        prefixIcon: Icon(Icons.email_outlined),
+                    if (AppFlags.phoneAuth) ...[
+                      SegmentedButton<bool>(
+                        segments: const [
+                          ButtonSegment(
+                            value: false,
+                            icon: Icon(Icons.email_outlined),
+                            label: Text('Email'),
+                          ),
+                          ButtonSegment(
+                            value: true,
+                            icon: Icon(Icons.phone_outlined),
+                            label: Text('Phone'),
+                          ),
+                        ],
+                        selected: {_usePhone},
+                        onSelectionChanged: _isLoading
+                            ? null
+                            : (value) =>
+                                setState(() => _usePhone = value.first),
                       ),
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Enter your email address';
-                        }
-                        if (!value.contains('@')) {
-                          return 'Enter a valid email address';
-                        }
-                        return null;
-                      },
-                    ),
+                      const SizedBox(height: 14),
+                    ],
+                    if (_usePhone)
+                      TextFormField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        textInputAction: TextInputAction.next,
+                        autofillHints: const [AutofillHints.telephoneNumber],
+                        decoration: const InputDecoration(
+                          labelText: 'Phone number',
+                          hintText: '0803 123 4567',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                        validator: (value) =>
+                            value == null || NgPhone.normalize(value) == null
+                                ? 'Enter a valid Nigerian mobile number'
+                                : null,
+                      )
+                    else
+                      TextFormField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        decoration: const InputDecoration(
+                          labelText: 'Email address',
+                          prefixIcon: Icon(Icons.email_outlined),
+                        ),
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'Enter your email address';
+                          }
+                          if (!value.contains('@')) {
+                            return 'Enter a valid email address';
+                          }
+                          return null;
+                        },
+                      ),
                     const SizedBox(height: 14),
                     TextFormField(
                       controller: _passwordController,
