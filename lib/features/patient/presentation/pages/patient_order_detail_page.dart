@@ -11,7 +11,11 @@ import '../../domain/repositories/patient_prescriptions_repository.dart';
 import '../../../../app/presentation/widgets/order_timeline.dart';
 import '../../../../app/presentation/widgets/skeleton.dart';
 import '../../../../app/presentation/widgets/state_views.dart';
+import '../../../../core/config/app_flags.dart';
 import '../../../../core/live/live_poller.dart';
+import '../../../tracking/data/tracking_repositories.dart';
+import '../../../tracking/domain/tracking_ports.dart';
+import '../../../tracking/presentation/widgets/rider_tracking_card.dart';
 
 class PatientOrderDetailPage extends StatefulWidget {
   const PatientOrderDetailPage({
@@ -19,11 +23,17 @@ class PatientOrderDetailPage extends StatefulWidget {
     required this.orderId,
     this.repository,
     this.prescriptionRepository,
+    this.trackingRepository,
+    this.showTracking = AppFlags.liveTracking,
   });
 
   final int orderId;
   final PatientOrdersRepository? repository;
   final PatientPrescriptionsRepository? prescriptionRepository;
+
+  /// Live rider tracking (contract update #9, B). Off until the backend has it.
+  final TrackingRepository? trackingRepository;
+  final bool showTracking;
 
   @override
   State<PatientOrderDetailPage> createState() => _PatientOrderDetailPageState();
@@ -33,6 +43,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
   late final PatientOrdersRepository _repository;
   late final PatientPrescriptionsRepository _prescriptionRepository;
   late final LivePoller<PatientOrder> _poller;
+  late final TrackingRepository _tracking;
 
   @override
   void initState() {
@@ -41,6 +52,7 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
     _repository = widget.repository ?? PatientOrdersRepositoryImpl(apiClient);
     _prescriptionRepository = widget.prescriptionRepository ??
         PatientPrescriptionsRepositoryImpl(apiClient);
+    _tracking = widget.trackingRepository ?? TrackingRepositoryImpl(apiClient);
     // The order updates itself while the screen is open, so the patient sees
     // "On the way" without having to come back and refresh.
     _poller = LivePoller<PatientOrder>(
@@ -225,6 +237,14 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                       if (OrderTimeline.currentStep(order.status) != null) ...[
                         const SizedBox(height: 16),
                         OrderTimeline(status: order.status),
+                      ],
+                      if (widget.showTracking &&
+                          order.status == 'out_for_delivery') ...[
+                        const SizedBox(height: 16),
+                        RiderTrackingCard(
+                          orderId: order.id,
+                          repository: _tracking,
+                        ),
                       ],
                     ],
                   ),

@@ -11,4 +11,8 @@ class AppFlags {
   /// backend marks it LIVE, because a server without it would reject the
   /// request. Set `--dart-define=OSBRONT_PHONE_AUTH=true` on staging to try it.
   static const bool phoneAuth = bool.fromEnvironment('OSBRONT_PHONE_AUTH');
+
+  /// Live rider tracking and rider location sharing (contract update #9, B).
+  /// Off until the backend marks it LIVE.
+  static const bool liveTracking = bool.fromEnvironment('OSBRONT_LIVE_TRACKING');
 }

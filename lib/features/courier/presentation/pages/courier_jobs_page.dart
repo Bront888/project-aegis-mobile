@@ -8,7 +8,13 @@ import '../../../../app/presentation/widgets/stat_tile.dart';
 import '../../../../app/presentation/widgets/state_views.dart';
 import '../../../../app/presentation/widgets/status_chip.dart';
 import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/config/app_flags.dart';
 import '../../../../core/format/money.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../tracking/data/tracking_repositories.dart';
+import '../../../tracking/domain/tracking_ports.dart';
+import '../../../tracking/presentation/location_sharing_controller.dart';
+import '../../../tracking/presentation/widgets/sharing_indicator.dart';
 import '../../../../core/network/api_error_message.dart';
 import '../../domain/entities/courier_job.dart';
 import '../../domain/repositories/courier_jobs_repository.dart';
@@ -20,11 +26,17 @@ class CourierJobsPage extends StatefulWidget {
   const CourierJobsPage({
     required this.repository,
     this.pollInterval = const Duration(seconds: 10),
+    this.sharing,
     super.key,
   });
 
   final CourierJobsRepository repository;
   final Duration pollInterval;
+
+  /// Shares the rider's position during a started delivery (contract update
+  /// #9, B). Null means off: it is created only when `OSBRONT_LIVE_TRACKING`
+  /// is set.
+  final LocationSharingController? sharing;
 
   @override
   State<CourierJobsPage> createState() => _CourierJobsPageState();
@@ -36,14 +48,39 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
     interval: widget.pollInterval,
   );
 
+  late final LocationSharingController? _sharing = widget.sharing ??
+      (AppFlags.liveTracking
+          ? LocationSharingController(
+              // A real position source needs the geolocator package; until it
+              // is added nothing is read or sent.
+              location: const UnavailableLocationPort(),
+              reporter: LocationReportRepositoryImpl(ApiClient()),
+            )
+          : null);
+
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_syncSharing);
     _controller.start();
+  }
+
+  /// Share only while one of this rider's deliveries is under way.
+  void _syncSharing() {
+    final sharing = _sharing;
+    if (sharing == null) return;
+    final started = _controller.snapshot.active.where((job) => job.isStarted);
+    if (started.isEmpty) {
+      sharing.stop();
+    } else {
+      sharing.start(started.first.id);
+    }
   }
 
   @override
   void dispose() {
+    _controller.removeListener(_syncSharing);
+    _sharing?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -147,6 +184,7 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
           if (poller.isStale) const StaleBanner(),
+          if (_sharing != null) SharingIndicator(controller: _sharing),
           if (snapshot.isEmpty)
             const SizedBox(
               height: 380,
