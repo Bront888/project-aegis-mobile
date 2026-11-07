@@ -7,6 +7,7 @@ class CourierJob {
     this.pharmacyName,
     this.deliveryAddress,
     this.earningKobo,
+    this.isEmergency = false,
   });
 
   /// The order id.
@@ -21,6 +22,9 @@ class CourierJob {
   final String? deliveryAddress;
   final int? earningKobo;
 
+  /// Emergency jobs are listed first.
+  final bool isEmergency;
+
   bool get isStarted => status == 'out_for_delivery';
 
   CourierJob copyWith({String? status}) => CourierJob(
@@ -30,6 +34,7 @@ class CourierJob {
         pharmacyName: pharmacyName,
         deliveryAddress: deliveryAddress,
         earningKobo: earningKobo,
+        isEmergency: isEmergency,
       );
 }
 
@@ -44,4 +49,15 @@ class CourierJobsSnapshot {
   final List<CourierJob> active;
 
   bool get isEmpty => available.isEmpty && active.isEmpty;
+
+  /// The same jobs with emergency ones first. Order is otherwise unchanged.
+  CourierJobsSnapshot get emergencyFirst => CourierJobsSnapshot(
+        available: _emergencyFirst(available),
+        active: _emergencyFirst(active),
+      );
+
+  static List<CourierJob> _emergencyFirst(List<CourierJob> jobs) => [
+        ...jobs.where((job) => job.isEmergency),
+        ...jobs.where((job) => !job.isEmergency),
+      ];
 }

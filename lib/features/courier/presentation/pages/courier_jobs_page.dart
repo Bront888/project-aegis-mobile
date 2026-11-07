@@ -1,3 +1,4 @@
+import '../../../../app/presentation/widgets/emergency_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -261,6 +262,12 @@ class _JobCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (job.isEmergency) ...[
+              const EmergencyBadge(),
+              const SizedBox(height: AppSpacing.sm),
+              const EmergencyNotice(),
+              const SizedBox(height: AppSpacing.md),
+            ],
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

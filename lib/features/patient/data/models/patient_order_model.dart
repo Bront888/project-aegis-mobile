@@ -7,6 +7,7 @@ class PatientOrderModel extends PatientOrder {
     required super.quantity,
     required super.status,
     super.prescriptionRequired,
+    super.isEmergency,
   });
 
   factory PatientOrderModel.fromJson(Map<String, dynamic> json) {
@@ -16,6 +17,7 @@ class PatientOrderModel extends PatientOrder {
       quantity: json['quantity'] as int,
       status: json['status'] as String,
       prescriptionRequired: json['prescription_required'] as bool? ?? false,
+      isEmergency: json['is_emergency'] == true,
     );
   }
 }

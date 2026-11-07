@@ -1,3 +1,4 @@
+import '../../../../app/presentation/widgets/emergency_badge.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/network/api_client.dart';
@@ -173,6 +174,15 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
             children: [
               if (_poller.isStale) const StaleBanner(),
+              if (order.isEmergency) ...[
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: EmergencyBadge(),
+                ),
+                const SizedBox(height: 10),
+                const EmergencyNotice(),
+                const SizedBox(height: 16),
+              ],
               Text(
                 order.medicineName,
                 style: theme.textTheme.headlineSmall?.copyWith(

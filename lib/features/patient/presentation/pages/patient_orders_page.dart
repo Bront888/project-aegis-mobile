@@ -1,3 +1,4 @@
+import '../../../../app/presentation/widgets/emergency_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -202,6 +203,10 @@ class _OrderCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (order.isEmergency) ...[
+                        const EmergencyBadge(),
+                        const SizedBox(height: 6),
+                      ],
                       Text(
                         order.medicineName,
                         style: theme.textTheme.titleMedium?.copyWith(

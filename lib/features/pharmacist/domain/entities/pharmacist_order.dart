@@ -25,6 +25,7 @@ class PharmacistOrder {
     this.pharmacyPayoutKobo,
     this.prescriptionReview,
     this.paymentAllowed,
+    this.isEmergency = false,
   });
 
   final int id;
@@ -51,6 +52,9 @@ class PharmacistOrder {
   /// True once the pharmacist has approved the prescription, so the patient
   /// can pay.
   final bool? paymentAllowed;
+
+  /// Server-computed; emergency orders go first in the queue.
+  final bool isEmergency;
 
   bool get isCatalogOrder => items.isNotEmpty;
 }

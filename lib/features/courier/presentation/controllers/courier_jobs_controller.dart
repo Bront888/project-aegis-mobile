@@ -29,7 +29,7 @@ class CourierJobsController extends ChangeNotifier {
   void start() => poller.start();
 
   CourierJobsSnapshot get snapshot =>
-      poller.data ?? const CourierJobsSnapshot();
+      (poller.data ?? const CourierJobsSnapshot()).emergencyFirst;
 
   /// True while the app has no job endpoints to talk to.
   bool get notConnected => poller.error is CourierJobsUnavailable;

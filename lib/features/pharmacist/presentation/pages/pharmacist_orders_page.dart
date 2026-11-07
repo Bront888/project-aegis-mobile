@@ -1,3 +1,4 @@
+import '../../../../app/presentation/widgets/emergency_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -66,7 +67,11 @@ class PharmacistOrdersPage extends StatefulWidget {
     for (final order in orders) {
       groups[QueueGroup.of(order.status)]!.add(order);
     }
-    groups[QueueGroup.needsYou]!.sort((a, b) => a.id.compareTo(b.id));
+    // Emergency orders first, then the longest-waiting.
+    groups[QueueGroup.needsYou]!.sort((a, b) {
+      if (a.isEmergency != b.isEmergency) return a.isEmergency ? -1 : 1;
+      return a.id.compareTo(b.id);
+    });
     groups[QueueGroup.onItsWay]!.sort((a, b) => b.id.compareTo(a.id));
     groups[QueueGroup.done]!.sort((a, b) => b.id.compareTo(a.id));
     return groups;
@@ -269,6 +274,7 @@ class _OrderCard extends StatelessWidget {
       button: true,
       label: '${order.medicineName}, order ${order.id}, '
           '${OrderStatusChip.labelFor(order.status)}'
+          '${order.isEmergency ? ', emergency' : ''}'
           '${order.prescriptionRequired ? ', prescription required' : ''}',
       excludeSemantics: true,
       child: Card(
@@ -288,6 +294,10 @@ class _OrderCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (order.isEmergency) ...[
+                        const EmergencyBadge(),
+                        const SizedBox(height: 6),
+                      ],
                       Text(
                         order.medicineName,
                         style: theme.textTheme.titleMedium?.copyWith(

@@ -1,3 +1,4 @@
+import '../../../../app/presentation/widgets/emergency_badge.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/format/money.dart';
@@ -273,6 +274,12 @@ class _PharmacistOrderDetailPageState
                         size: 30,
                       ),
                       const SizedBox(height: 18),
+                      if (order.isEmergency) ...[
+                        const EmergencyBadge(),
+                        const SizedBox(height: 10),
+                        const EmergencyNotice(onDark: true),
+                        const SizedBox(height: 12),
+                      ],
                       Text(
                         order.medicineName,
                         style: theme.textTheme.headlineSmall?.copyWith(
