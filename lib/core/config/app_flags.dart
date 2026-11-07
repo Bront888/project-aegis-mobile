@@ -15,4 +15,12 @@ class AppFlags {
   /// Live rider tracking and rider location sharing (contract update #9, B).
   /// Off until the backend marks it LIVE.
   static const bool liveTracking = bool.fromEnvironment('OSBRONT_LIVE_TRACKING');
+
+  /// Map style URL for the rider tracking map (contract update #9, B). OSBRONT
+  /// hosts its own OpenStreetMap file, so there is no third-party map key. Empty
+  /// means "no map yet": the tracking card shows a placeholder.
+  static const String mapStyleUrl = String.fromEnvironment('OSBRONT_MAP_STYLE_URL');
+
+  /// Only an https style URL is ever used.
+  static bool get hasMap => mapStyleUrl.startsWith('https://');
 }

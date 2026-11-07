@@ -46,6 +46,7 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
   late final CourierJobsController _controller = CourierJobsController(
     widget.repository,
     interval: widget.pollInterval,
+    onDeliveryFinished: () => _sharing?.stop(),
   );
 
   late final LocationSharingController? _sharing = widget.sharing ??

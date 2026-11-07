@@ -5,6 +5,7 @@ import '../../../../app/presentation/widgets/stat_tile.dart';
 import '../../../../core/live/live_poller.dart';
 import '../../domain/tracking.dart';
 import '../../domain/tracking_ports.dart';
+import 'rider_map_view.dart';
 
 /// "Where is my rider?" for the patient (contract update #9, B).
 ///
@@ -87,7 +88,7 @@ class _RiderTrackingCardState extends State<RiderTrackingCard> {
               'You’ll still see every status update here.';
         }
 
-        return Container(
+        final card = Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: colors.primary.withValues(alpha: 0.06),
@@ -123,6 +124,16 @@ class _RiderTrackingCardState extends State<RiderTrackingCard> {
               ),
             ],
           ),
+        );
+
+        if (!tracking.trackingAvailable || location == null) return card;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            card,
+            const SizedBox(height: 12),
+            RiderMapView(lat: location.lat, lng: location.lng),
+          ],
         );
       },
     );

@@ -59,12 +59,24 @@ class ContractRepositoryImpl implements ContractRepository {
     return detail is String && detail.toLowerCase().contains('already');
   }
 
+  static String _detail(DioException error) {
+    final data = error.response?.data;
+    final detail = data is Map ? data['detail'] : null;
+    return detail is String ? detail : '';
+  }
+
   static ContractProblem problemFor(DioException error, {required bool reading}) {
     switch (error.response?.statusCode) {
       case 404:
       case 410:
         return reading ? ContractProblem.notReady : ContractProblem.contractChanged;
       case 409:
+        // Live wording (contract update #7): "This contract version is no
+        // longer current", "This contract is a draft and cannot be signed",
+        // and a 409 when the application is not pending any more.
+        final detail = _detail(error).toLowerCase();
+        if (detail.contains('draft')) return ContractProblem.draft;
+        if (detail.contains('pending')) return ContractProblem.other;
         return ContractProblem.contractChanged;
       case 422:
         return ContractProblem.nameMismatch;

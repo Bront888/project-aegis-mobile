@@ -167,6 +167,8 @@ class _ContractSigningPageState extends State<ContractSigningPage> {
           'That doesn’t match the name on your account. Type it exactly as you registered.',
         ContractProblem.contractChanged =>
           'The contract was updated. Please read the new version and sign again.',
+        ContractProblem.draft =>
+          'This contract isn’t ready to sign yet. We’ll let you know.',
         ContractProblem.rateLimited => 'Too many attempts. Try again shortly.',
         ContractProblem.offline =>
           'Unable to reach OSBRONT. Check your connection and try again.',

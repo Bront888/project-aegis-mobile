@@ -13,6 +13,7 @@ class CourierJobsController extends ChangeNotifier {
   CourierJobsController(
     CourierJobsRepository repository, {
     Duration interval = const Duration(seconds: 10),
+    this.onDeliveryFinished,
   })  : _repository = repository,
         poller = LivePoller<CourierJobsSnapshot>(
           fetch: repository.getJobs,
@@ -22,6 +23,10 @@ class CourierJobsController extends ChangeNotifier {
   }
 
   final CourierJobsRepository _repository;
+
+  /// Called the moment a delivery is completed, before the board refreshes, so
+  /// location sharing can stop at once (contract update #9, B).
+  final VoidCallback? onDeliveryFinished;
   final LivePoller<CourierJobsSnapshot> poller;
   final Set<int> _busy = <int>{};
   bool _disposed = false;
@@ -42,8 +47,10 @@ class CourierJobsController extends ChangeNotifier {
   Future<String?> startDelivery(int orderId) =>
       _run(orderId, () => _repository.startDelivery(orderId));
 
-  Future<String?> complete(int orderId) =>
-      _run(orderId, () => _repository.completeDelivery(orderId));
+  Future<String?> complete(int orderId) => _run(orderId, () async {
+        await _repository.completeDelivery(orderId);
+        onDeliveryFinished?.call();
+      });
 
   Future<String?> _run(int orderId, Future<void> Function() action) async {
     if (_busy.contains(orderId)) return null;

@@ -56,6 +56,10 @@ enum ContractProblem {
   /// The contract that was shown is no longer the active one.
   contractChanged,
 
+  /// The server still marks this contract version as a draft (production
+  /// refuses to let anyone sign it).
+  draft,
+
   rateLimited,
   offline,
   other,

@@ -63,6 +63,30 @@ void main() {
       controller.dispose();
     });
 
+    testWidgets('completing a delivery tells the page at once, a failure does not',
+        (tester) async {
+      var finished = 0;
+      final controller = CourierJobsController(
+        MockCourierJobsRepository(delay: Duration.zero),
+        interval: quiet,
+        onDeliveryFinished: () => finished++,
+      )..start();
+      await pumpLoaded(tester);
+
+      await settle(tester, controller.accept(101));
+      await settle(tester, controller.startDelivery(101));
+      expect(finished, 0);
+
+      await settle(tester, controller.complete(101));
+      expect(finished, 1);
+
+      // A job that is gone cannot be completed: nothing is announced.
+      await settle(tester, controller.complete(999));
+      expect(finished, 1);
+
+      controller.dispose();
+    });
+
     testWidgets('a taken job reports a message and refreshes the board',
         (tester) async {
       final controller = CourierJobsController(_FailingActions(), interval: quiet)

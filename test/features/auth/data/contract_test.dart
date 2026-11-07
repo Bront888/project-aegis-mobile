@@ -72,6 +72,22 @@ void main() {
       expect(sign(_error(422)), ContractProblem.nameMismatch);
     });
 
+    test('the live 409 wordings map to the right problem', () {
+      expect(
+        sign(_error(409, data: {'detail': 'This contract version is no longer current'})),
+        ContractProblem.contractChanged,
+      );
+      expect(
+        sign(_error(409, data: {'detail': 'This contract is a draft and cannot be signed'})),
+        ContractProblem.draft,
+      );
+      expect(
+        sign(_error(409, data: {'detail': 'Application is not pending'})),
+        ContractProblem.other,
+      );
+      expect(sign(_error(403)), ContractProblem.other);
+    });
+
     test('a 409 that is not "already signed" means the contract changed', () {
       expect(
         sign(_error(409, data: {'detail': 'Contract is not active'})),

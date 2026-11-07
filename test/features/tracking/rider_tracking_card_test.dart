@@ -63,6 +63,32 @@ void main() {
     expect(find.text('Last seen 35 seconds ago'), findsOneWidget);
   });
 
+  testWidgets('the map placeholder carries the OpenStreetMap credit', (tester) async {
+    await _show(
+      tester,
+      _Repo(
+        OrderTracking(
+          status: 'out_for_delivery',
+          trackingAvailable: true,
+          lastLocation: RiderLocation(lat: 7.19, lng: 8.13, recordedAt: _now),
+        ),
+      ),
+    );
+
+    expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+    // The coordinates themselves are never printed.
+    expect(find.textContaining('7.19'), findsNothing);
+  });
+
+  testWidgets('no map without a live position', (tester) async {
+    await _show(
+      tester,
+      _Repo(const OrderTracking(status: 'out_for_delivery', trackingAvailable: true)),
+    );
+
+    expect(find.text('© OpenStreetMap contributors'), findsNothing);
+  });
+
   testWidgets('waits politely when sharing is on but no point has arrived', (tester) async {
     await _show(
       tester,
