@@ -35,7 +35,15 @@ class _PhoneCodePageState extends State<PhoneCodePage> {
   final _code = TextEditingController();
   bool _busy = false;
   String? _error;
-  late DateTime _nextResend = widget.clock().add(widget.resendCooldown);
+  late DateTime _nextResend;
+
+  @override
+  void initState() {
+    super.initState();
+    // The first code was sent just before this page opened, so the wait
+    // starts now, not at the first tap on "Send a new code".
+    _nextResend = widget.clock().add(widget.resendCooldown);
+  }
 
   @override
   void dispose() {
@@ -60,6 +68,8 @@ class _PhoneCodePageState extends State<PhoneCodePage> {
       await widget.repository.verify(phone: widget.phone, code: code);
       if (!mounted) return;
       _code.clear();
+      // Stop the button's spinner even if the caller keeps this page open.
+      setState(() => _busy = false);
       widget.onVerified();
     } on PhoneCodeRejectedException {
       _fail('That code is wrong or has expired. Ask for a new one.');
