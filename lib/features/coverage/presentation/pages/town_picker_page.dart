@@ -41,7 +41,12 @@ class _TownPickerPageState extends State<TownPickerPage> {
     super.dispose();
   }
 
-  void _retry() => setState(() => _future = widget.repository.towns());
+  // A block body: an arrow would hand the Future back to setState, which
+  // Flutter rejects. The failure can arrive before the FutureBuilder listens
+  // on the next frame, so mark it handled here; the builder still sees it.
+  void _retry() => setState(() {
+    _future = widget.repository.towns()..ignore();
+  });
 
   Future<void> _choose(Town town) async {
     await widget.store.select(town);

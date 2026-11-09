@@ -222,8 +222,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final result = await catalog.search();
-      final detail = await catalog.detail(result.items.first.id);
+      // The mock waits on a timer, which the test clock only fires when
+      // pumped; read the sample data on the real clock instead.
+      final result = (await tester.runAsync(() => catalog.search()))!;
+      final detail = (await tester.runAsync(
+        () => catalog.detail(result.items.first.id),
+      ))!;
       cart.add(result.items.first, detail.offers.first);
       expect(cart.itemCount, 1);
 
