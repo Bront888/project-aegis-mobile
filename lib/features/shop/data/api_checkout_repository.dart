@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../coverage/domain/coverage.dart';
 import '../domain/entities/shop_entities.dart';
 import '../domain/repositories/checkout_repository.dart';
 import 'shop_api_errors.dart';
@@ -28,16 +29,34 @@ class ApiCheckoutRepository implements CheckoutRepository {
     required int pharmacyId,
     required String deliveryAddress,
     required List<CheckoutItem> items,
-  }) => {
-    'pharmacy_id': pharmacyId,
-    'delivery_address': deliveryAddress.trim(),
-    'items': [for (final item in items) item.toJson()],
-  };
+    String? deliveryTown,
+  }) {
+    final town = deliveryTown?.trim() ?? '';
+    return {
+      'pharmacy_id': pharmacyId,
+      'delivery_address': deliveryAddress.trim(),
+      if (town.isNotEmpty)
+        'delivery_town': town.length > maxTownLength
+            ? town.substring(0, maxTownLength)
+            : town,
+      'items': [for (final item in items) item.toJson()],
+    };
+  }
 
-  /// [deliveryTown] (roadmap #8) is accepted but not sent yet: the live
-  /// CheckoutRequest in openapi.json (contract update #5) has no
-  /// `delivery_town`, and town coverage is not live. Send it once the server
-  /// declares it.
+  static const maxTownLength = 80;
+
+  /// The server's refusal when the pharmacy does not serve the town. The
+  /// checkout screen offers "Choose another town" when it sees this text.
+  static String? notHereYet(DioException error) {
+    if (error.response?.statusCode != 422) return null;
+    final detail = serverDetail(error);
+    return detail != null &&
+            detail.toLowerCase() == notHereYetText.toLowerCase()
+        ? notHereYetText
+        : null;
+  }
+
+  /// [deliveryTown] (roadmap #8) is sent as `delivery_town`.
   @override
   Future<CheckoutOrder> checkout({
     required int pharmacyId,
@@ -62,17 +81,19 @@ class ApiCheckoutRepository implements CheckoutRepository {
           pharmacyId: pharmacyId,
           deliveryAddress: address,
           items: items,
+          deliveryTown: deliveryTown,
         ),
       );
       return _order(response.data);
     } on DioException catch (error) {
       throw CheckoutRejected(
-        shopErrorMessage(
-          error,
-          on400: ShopMessages.itemNotSold,
-          on404: ShopMessages.pharmacyNotFound,
-          on429: ShopMessages.tooManyUnpaidOrders,
-        ),
+        notHereYet(error) ??
+            shopErrorMessage(
+              error,
+              on400: ShopMessages.itemNotSold,
+              on404: ShopMessages.pharmacyNotFound,
+              on429: ShopMessages.tooManyUnpaidOrders,
+            ),
       );
     }
   }

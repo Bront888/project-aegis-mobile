@@ -22,10 +22,12 @@ class ApiCatalogRepository implements CatalogRepository {
     String? category,
     int offset = 0,
     int limit = 20,
+    String? town,
   }) {
     final search = query.trim();
     final cat = category?.trim() ?? '';
     return {
+      ...townQuery(town),
       if (search.isNotEmpty)
         'search': search.length > maxSearchLength
             ? search.substring(0, maxSearchLength)
@@ -39,9 +41,21 @@ class ApiCatalogRepository implements CatalogRepository {
     };
   }
 
-  /// [town] (roadmap #8) is accepted but not sent yet: the live contract
-  /// (openapi.json, contract update #5) declares no town parameter, and town
-  /// coverage is not live. Send it once the server declares it.
+  static const maxTownLength = 80;
+
+  /// `{town}` for the patient's town (roadmap #8), cut to 80 characters, or
+  /// nothing when no town is chosen.
+  static Map<String, Object> townQuery(String? town) {
+    final text = town?.trim() ?? '';
+    if (text.isEmpty) return const {};
+    return {
+      'town': text.length > maxTownLength
+          ? text.substring(0, maxTownLength)
+          : text,
+    };
+  }
+
+  /// Only pharmacies serving [town] count (roadmap #8).
   @override
   Future<CatalogResult> search({
     String query = '',
@@ -57,6 +71,7 @@ class ApiCatalogRepository implements CatalogRepository {
         category: category,
         offset: offset,
         limit: limit,
+        town: town,
       ),
     );
     final data = response.data;
@@ -72,11 +87,12 @@ class ApiCatalogRepository implements CatalogRepository {
     );
   }
 
-  /// [town] is not sent yet, for the same reason as in [search].
+  /// Only offers from pharmacies serving [town] (roadmap #8).
   @override
   Future<MedicineDetail> detail(int medicineId, {String? town}) async {
     final response = await _apiClient.dio.get<Object?>(
       '/catalog/medicines/$medicineId',
+      queryParameters: townQuery(town),
     );
     final data = response.data;
     if (data is! Map) throw const FormatException('Unexpected medicine reply');

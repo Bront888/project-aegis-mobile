@@ -3,6 +3,7 @@ import '../../../core/network/api_client.dart';
 import '../../auth/data/repositories/mock_document_upload_repository.dart';
 import '../../auth/domain/repositories/document_upload_repository.dart';
 import '../../auth/presentation/live_document_uploads.dart';
+import '../../coverage/data/coverage_repository_impl.dart';
 import '../../coverage/data/mock_coverage_repository.dart';
 import '../../coverage/domain/coverage.dart';
 import '../../coverage/presentation/town_store.dart';
@@ -25,7 +26,8 @@ import '../domain/repositories/checkout_repository.dart';
 /// in, or in a demo build (`--dart-define=OSBRONT_MOCKS=true`), which shows
 /// a "Demo data" label on every screen.
 ///
-/// Town coverage (roadmap #8) is not live yet and stays on its mock.
+/// Town coverage (roadmap #8) is live too: `/coverage/towns` and
+/// `/coverage/check`.
 class ShopDependencies {
   ShopDependencies({
     CatalogRepository? catalog,
@@ -54,7 +56,11 @@ class ShopDependencies {
            (demo
                ? MockPrescriptionsRepository()
                : PatientPrescriptionsRepositoryImpl(ApiClient())),
-       coverage = coverage ?? MockCoverageRepository(),
+       coverage =
+           coverage ??
+           (demo
+               ? MockCoverageRepository()
+               : CoverageRepositoryImpl(ApiClient())),
        towns = towns ?? TownStore(storage: SecureTownStorage());
 
   final CatalogRepository catalog;
