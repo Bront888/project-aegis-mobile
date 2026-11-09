@@ -206,6 +206,15 @@ class _CatalogPageState extends State<CatalogPage> {
     if (_error != null) {
       return ErrorState(onRetry: _load);
     }
+    if (_items.isEmpty && _category == null && _search.text.trim().isEmpty) {
+      // Nothing listed at all yet (a new pharmacy network, or staging).
+      return const EmptyState(
+        icon: Icons.local_pharmacy_outlined,
+        title: 'No medicines yet',
+        message:
+            'Pharmacies are still adding their medicines. Please check back soon.',
+      );
+    }
     if (_items.isEmpty) {
       return const EmptyState(
         icon: Icons.search_off_rounded,

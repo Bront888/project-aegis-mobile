@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
+import 'package:project_aegis_mobile/app/presentation/widgets/state_views.dart';
 import 'package:project_aegis_mobile/features/auth/data/repositories/mock_document_upload_repository.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/uploaded_document.dart';
 import 'package:project_aegis_mobile/features/auth/domain/repositories/document_upload_repository.dart';
@@ -248,6 +249,19 @@ void main() {
       catalog.gate!.complete();
       await tester.pumpAndSettle();
       expect(find.text('Paracetamol 500 mg'), findsOneWidget);
+    });
+
+    testWidgets('an empty catalog is a friendly empty state, not an error', (
+      tester,
+    ) async {
+      final catalog = _FakeCatalog()..items = const [];
+      await tester.pumpWidget(
+        _host(CatalogPage(dependencies: _deps(catalog: catalog))),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('No medicines yet'), findsOneWidget);
+      expect(find.byType(ErrorState), findsNothing);
     });
 
     testWidgets('marks prescription medicines', (tester) async {
