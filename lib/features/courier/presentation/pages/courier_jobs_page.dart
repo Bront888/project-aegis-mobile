@@ -11,8 +11,8 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/config/app_flags.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../tracking/data/geolocator_location_port.dart';
 import '../../../tracking/data/tracking_repositories.dart';
-import '../../../tracking/domain/tracking_ports.dart';
 import '../../../tracking/presentation/location_sharing_controller.dart';
 import '../../../tracking/presentation/widgets/sharing_indicator.dart';
 import '../../../../core/network/api_error_message.dart';
@@ -52,9 +52,8 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
   late final LocationSharingController? _sharing = widget.sharing ??
       (AppFlags.liveTracking
           ? LocationSharingController(
-              // A real position source needs the geolocator package; until it
-              // is added nothing is read or sent.
-              location: const UnavailableLocationPort(),
+              // Foreground-only GPS, used only on live-tracking builds.
+              location: const GeolocatorLocationPort(),
               reporter: LocationReportRepositoryImpl(ApiClient()),
             )
           : null);
