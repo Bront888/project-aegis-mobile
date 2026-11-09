@@ -149,6 +149,7 @@ class MockCatalogRepository implements CatalogRepository {
     String? category,
     int offset = 0,
     int limit = 20,
+    String? town,
   }) async {
     await Future<void>.delayed(delay);
     final q = query.trim().toLowerCase();
@@ -167,7 +168,7 @@ class MockCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<MedicineDetail> detail(int medicineId) async {
+  Future<MedicineDetail> detail(int medicineId, {String? town}) async {
     await Future<void>.delayed(delay);
     final item = _catalog.firstWhere(
       (i) => i.medicine.id == medicineId,
@@ -209,6 +210,7 @@ class MockCheckoutRepository implements CheckoutRepository {
     required int pharmacyId,
     required String deliveryAddress,
     required List<CheckoutItem> items,
+    String? deliveryTown,
   }) async {
     await Future<void>.delayed(delay);
     if (items.isEmpty) throw const CheckoutRejected('Your cart is empty.');
@@ -272,6 +274,7 @@ class MockCheckoutRepository implements CheckoutRepository {
       paymentAllowed: !rx,
       deliveryCode: _newCode(),
       createdAt: DateTime.now(),
+      deliveryTown: deliveryTown,
     );
     _orders[id] = order;
     return order;
@@ -336,5 +339,6 @@ class MockCheckoutRepository implements CheckoutRepository {
     paymentAllowed: paymentAllowed,
     deliveryCode: o.deliveryCode,
     createdAt: o.createdAt,
+    deliveryTown: o.deliveryTown,
   );
 }

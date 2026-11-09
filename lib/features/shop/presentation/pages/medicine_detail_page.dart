@@ -28,12 +28,15 @@ class MedicineDetailPage extends StatefulWidget {
 }
 
 class _MedicineDetailPageState extends State<MedicineDetailPage> {
-  late Future<MedicineDetail> _future = widget.dependencies.catalog.detail(
+  late Future<MedicineDetail> _future = _fetch();
+
+  Future<MedicineDetail> _fetch() => widget.dependencies.catalog.detail(
     widget.medicine.id,
+    town: widget.dependencies.towns.town?.displayName,
   );
 
   void _retry() => setState(() {
-    _future = widget.dependencies.catalog.detail(widget.medicine.id);
+    _future = _fetch();
   });
 
   Future<void> _add(MedicineOffer offer) async {

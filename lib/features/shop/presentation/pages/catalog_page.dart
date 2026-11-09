@@ -7,6 +7,7 @@ import '../../../../app/presentation/widgets/state_views.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/format/money.dart';
+import '../../../coverage/presentation/pages/town_picker_page.dart';
 import '../../domain/entities/shop_entities.dart';
 import '../controllers/cart_controller.dart';
 import '../shop_dependencies.dart';
@@ -45,7 +46,10 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   void initState() {
     super.initState();
-    _load();
+    // Read the saved town first: the catalog depends on it.
+    widget.dependencies.towns.load().then((_) {
+      if (mounted && widget.dependencies.towns.town != null) _load();
+    });
   }
 
   @override
@@ -71,6 +75,7 @@ class _CatalogPageState extends State<CatalogPage> {
         category: _category,
         offset: more ? _items.length : 0,
         limit: _pageSize,
+        town: widget.dependencies.towns.town?.displayName,
       );
       // A newer search started meanwhile: drop this answer.
       if (!mounted || request != _request) return;
@@ -131,8 +136,65 @@ class _CatalogPageState extends State<CatalogPage> {
     );
   }
 
+  /// Changing town changes which pharmacies count, so the cart is emptied
+  /// (the person is told) and the list reloads.
+  Future<void> _changeTown() async {
+    final before = widget.dependencies.towns.town;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TownPickerPage(
+          repository: widget.dependencies.coverage,
+          store: widget.dependencies.towns,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    final after = widget.dependencies.towns.town;
+    if (after == null || after == before) return;
+    if (widget.cart.itemCount > 0) {
+      widget.cart.clear();
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Your cart was emptied because you changed town to ${after.displayName}.',
+            ),
+          ),
+        );
+    }
+    _load();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final towns = widget.dependencies.towns;
+    return ListenableBuilder(
+      listenable: towns,
+      builder: (context, _) {
+        if (!towns.isLoaded) {
+          return const Scaffold(
+            body: SafeArea(
+              child: Padding(
+                padding: EdgeInsets.all(20),
+                child: SkeletonRows(count: 4),
+              ),
+            ),
+          );
+        }
+        if (towns.town == null) {
+          return TownPickerPage(
+            repository: widget.dependencies.coverage,
+            store: towns,
+            onChosen: _load,
+          );
+        }
+        return _catalog(context);
+      },
+    );
+  }
+
+  Widget _catalog(BuildContext context) {
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -170,6 +232,28 @@ class _CatalogPageState extends State<CatalogPage> {
                 hintText: 'Search medicines',
                 prefixIcon: Icon(Icons.search_outlined),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            child: Row(
+              children: [
+                Icon(Icons.location_on_outlined,
+                    size: 18, color: theme.colorScheme.primary),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Delivering to ${widget.dependencies.towns.town?.displayName ?? ''}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _changeTown,
+                  child: const Text('Change'),
+                ),
+              ],
             ),
           ),
           if (_categories.isNotEmpty)

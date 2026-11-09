@@ -289,7 +289,9 @@ class _PharmacistOrderDetailPageState
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Order #${order.id}',
+                        order.deliveryTown == null
+                            ? 'Order #${order.id}'
+                            : 'Order #${order.id} · Delivery town: ${order.deliveryTown}',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: colors.onPrimary.withValues(alpha: 0.82),
                         ),

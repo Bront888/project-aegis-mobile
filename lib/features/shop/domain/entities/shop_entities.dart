@@ -158,6 +158,7 @@ class CheckoutOrder {
     required this.paymentAllowed,
     this.deliveryCode,
     this.createdAt,
+    this.deliveryTown,
   });
 
   factory CheckoutOrder.fromJson(Map<String, dynamic> json) => CheckoutOrder(
@@ -178,12 +179,17 @@ class CheckoutOrder {
     paymentAllowed: json['payment_allowed'] as bool? ?? false,
     deliveryCode: json['delivery_code'] as String?,
     createdAt: DateTime.tryParse(json['created_at'] as String? ?? ''),
+    deliveryTown: json['delivery_town'] as String?,
   );
 
   final int id;
   final String status;
   final bool prescriptionRequired;
   final String deliveryAddress;
+
+  /// The pharmacy's own spelling of the town, frozen on the order. Null on
+  /// orders placed before the town rule.
+  final String? deliveryTown;
   final List<OrderLine> items;
   final int subtotalKobo;
   final int serviceFeeKobo;

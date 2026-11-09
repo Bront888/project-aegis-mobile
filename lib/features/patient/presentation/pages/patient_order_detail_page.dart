@@ -203,7 +203,9 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Order #${order.id}',
+                order.deliveryTown == null
+                    ? 'Order #${order.id}'
+                    : 'Order #${order.id} · ${order.deliveryTown}',
                 style: theme.textTheme.bodyLarge?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

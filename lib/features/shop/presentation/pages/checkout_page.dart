@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/format/money.dart';
 import '../../../auth/presentation/widgets/document_upload_field.dart';
+import '../../../coverage/domain/coverage.dart';
+import '../../../coverage/presentation/pages/town_picker_page.dart';
 import '../../domain/repositories/checkout_repository.dart';
 import '../controllers/cart_controller.dart';
 import '../shop_dependencies.dart';
@@ -38,6 +40,25 @@ class _CheckoutPageState extends State<CheckoutPage> {
     super.dispose();
   }
 
+  /// After a refused town the cart no longer fits, so it is emptied and the
+  /// person goes back to browse in the new town.
+  Future<void> _changeTown() async {
+    final before = widget.dependencies.towns.town;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => TownPickerPage(
+          repository: widget.dependencies.coverage,
+          store: widget.dependencies.towns,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (widget.dependencies.towns.town != before) {
+      widget.cart.clear();
+      Navigator.of(context).maybePop();
+    }
+  }
+
   Future<void> _place() async {
     if (_placing) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
@@ -54,6 +75,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         pharmacyId: pharmacyId,
         deliveryAddress: _address.text.trim(),
         items: widget.cart.toCheckoutItems(),
+        deliveryTown: widget.dependencies.towns.town?.displayName,
       );
 
       final reference = _prescription.text.trim();
@@ -107,6 +129,22 @@ class _CheckoutPageState extends State<CheckoutPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (widget.dependencies.towns.town != null) ...[
+              Row(
+                children: [
+                  Icon(Icons.location_on_outlined,
+                      size: 18, color: theme.colorScheme.primary),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Town: ${widget.dependencies.towns.town!.displayName}',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             TextFormField(
               controller: _address,
               maxLines: 3,
@@ -201,6 +239,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   ),
                 ),
               ),
+              // The server's fixed refusal: this pharmacy does not serve the
+              // chosen town. Offer a way out instead of a dead end.
+              if (_failure == notHereYetText)
+                TextButton(
+                  onPressed: _changeTown,
+                  child: const Text('Choose another town'),
+                ),
             ],
             const SizedBox(height: AppSpacing.xl),
             FilledButton.icon(

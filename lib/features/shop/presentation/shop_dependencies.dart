@@ -1,3 +1,6 @@
+import '../../coverage/data/mock_coverage_repository.dart';
+import '../../coverage/domain/coverage.dart';
+import '../../coverage/presentation/town_store.dart';
 import '../../auth/domain/repositories/document_upload_repository.dart';
 import '../../auth/presentation/live_document_uploads.dart';
 import '../../patient/domain/repositories/patient_prescriptions_repository.dart';
@@ -18,15 +21,23 @@ class ShopDependencies {
     CheckoutRepository? checkout,
     DocumentUploadRepository? uploads,
     PatientPrescriptionsRepository? prescriptions,
+    CoverageRepository? coverage,
+    TownStore? towns,
     this.payment = const UrlPaymentLauncher(),
   }) : catalog = catalog ?? MockCatalogRepository(),
        checkout = checkout ?? MockCheckoutRepository(),
        uploads = uploads ?? liveDocumentUploads(),
-       prescriptions = prescriptions ?? MockPrescriptionsRepository();
+       prescriptions = prescriptions ?? MockPrescriptionsRepository(),
+       coverage = coverage ?? MockCoverageRepository(),
+       towns = towns ?? TownStore(storage: SecureTownStorage());
 
   final CatalogRepository catalog;
   final CheckoutRepository checkout;
   final DocumentUploadRepository uploads;
   final PatientPrescriptionsRepository prescriptions;
   final PaymentLauncher payment;
+
+  /// Which towns we serve, and the one the patient chose (roadmap #8).
+  final CoverageRepository coverage;
+  final TownStore towns;
 }
