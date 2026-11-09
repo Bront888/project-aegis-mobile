@@ -18,6 +18,8 @@ import '../../../features/patient/presentation/pages/patient_care_page.dart';
 import '../../../features/patient/presentation/pages/patient_home_page.dart';
 import '../../../features/patient/presentation/pages/patient_orders_page.dart';
 import '../../../features/patient/presentation/pages/patient_profile_page.dart';
+import '../../../core/config/app_flags.dart';
+import '../../../features/pharmacist/data/repositories/api_pharmacist_inventory_repository.dart';
 import '../../../features/pharmacist/data/repositories/mock_pharmacist_repositories.dart';
 import '../../../features/pharmacist/data/repositories/pharmacist_orders_repository_impl.dart';
 import '../../../features/pharmacist/data/repositories/pharmacist_stats_repository_impl.dart';
@@ -114,7 +116,9 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
 
   late final PharmacistInventoryRepository _pharmacistInventory =
       widget.pharmacistInventoryRepository ??
-      MockPharmacistInventoryRepository();
+      (AppFlags.mocks
+          ? MockPharmacistInventoryRepository()
+          : ApiPharmacistInventoryRepository(ApiClient()));
 
   // Created on first use, so only couriers build them.
   late final CourierStatsRepository _courierStats =

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'app_navigator.dart';
 import 'auth_gate.dart';
+import 'presentation/widgets/demo_data_label.dart';
 import 'theme/app_theme.dart';
 
 class AegisApp extends StatelessWidget {
@@ -16,6 +17,8 @@ class AegisApp extends StatelessWidget {
       theme: AppTheme.light(),
       // Light only: the device's dark mode setting is ignored on purpose.
       themeMode: ThemeMode.light,
+      builder: (context, child) =>
+          DemoDataLabel(child: child ?? const SizedBox.shrink()),
       home: AuthGate(),
     );
   }

@@ -7,6 +7,11 @@ class AppFlags {
   /// so a real partner can never sign unreviewed wording in a production build.
   static const bool staging = bool.fromEnvironment('OSBRONT_STAGING');
 
+  /// Demo builds only: the shop and pharmacist inventory use sample data
+  /// instead of the live API, and every screen shows a "Demo data" label.
+  /// Never set in a production build.
+  static const bool mocks = bool.fromEnvironment('OSBRONT_MOCKS');
+
   /// Phone number sign-in next to email (contract update #9, A). Off until the
   /// backend marks it LIVE, because a server without it would reject the
   /// request. Set `--dart-define=OSBRONT_PHONE_AUTH=true` on staging to try it.

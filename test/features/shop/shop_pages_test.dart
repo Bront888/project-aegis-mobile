@@ -9,6 +9,8 @@ import 'package:project_aegis_mobile/features/auth/domain/entities/uploaded_docu
 import 'package:project_aegis_mobile/features/auth/domain/repositories/document_upload_repository.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_prescription.dart';
 import 'package:project_aegis_mobile/features/patient/domain/repositories/patient_prescriptions_repository.dart';
+import 'package:project_aegis_mobile/features/shop/data/mock_prescriptions_repository.dart';
+import 'package:project_aegis_mobile/features/shop/data/mock_shop_repositories.dart';
 import 'package:project_aegis_mobile/features/shop/domain/entities/shop_entities.dart';
 import 'package:project_aegis_mobile/features/shop/domain/payment_launcher.dart';
 import 'package:project_aegis_mobile/features/shop/domain/repositories/catalog_repository.dart';
@@ -140,8 +142,8 @@ class _FakeCheckout implements CheckoutRepository {
   }
 }
 
-/// Production defaults to real uploads, so every test passes the upload mock
-/// explicitly.
+/// Production defaults to the live API, so every test passes its fakes or
+/// the mocks explicitly and nothing here can reach the network.
 ShopDependencies _deps({
   CatalogRepository? catalog,
   CheckoutRepository? checkout,
@@ -149,20 +151,25 @@ ShopDependencies _deps({
   PatientPrescriptionsRepository? prescriptions,
   PaymentLauncher? payment,
 }) {
+  final explicitCatalog =
+      catalog ?? MockCatalogRepository(delay: Duration.zero);
+  final explicitCheckout =
+      checkout ?? MockCheckoutRepository(delay: Duration.zero);
   final explicitUploads =
       uploads ?? const MockDocumentUploadRepository(delay: Duration.zero);
+  final explicitPrescriptions = prescriptions ?? MockPrescriptionsRepository();
   return payment == null
       ? ShopDependencies(
-          catalog: catalog,
-          checkout: checkout,
+          catalog: explicitCatalog,
+          checkout: explicitCheckout,
           uploads: explicitUploads,
-          prescriptions: prescriptions,
+          prescriptions: explicitPrescriptions,
         )
       : ShopDependencies(
-          catalog: catalog,
-          checkout: checkout,
+          catalog: explicitCatalog,
+          checkout: explicitCheckout,
           uploads: explicitUploads,
-          prescriptions: prescriptions,
+          prescriptions: explicitPrescriptions,
           payment: payment,
         );
 }
