@@ -258,6 +258,8 @@ class _ContractSigningPageState extends State<ContractSigningPage> {
           textCapitalization: TextCapitalization.words,
           autocorrect: false,
           enableSuggestions: false,
+          // The server accepts a signed name of 2 to 120 characters.
+          maxLength: 120,
           decoration: InputDecoration(
             labelText: 'Your full name',
             helperText: 'Type it exactly as you registered: ${widget.user.fullName}',
