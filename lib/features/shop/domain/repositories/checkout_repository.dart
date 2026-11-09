@@ -27,4 +27,8 @@ abstract class CheckoutRepository {
     int orderId, {
     required String idempotencyKey,
   });
+
+  /// Cancels an order that has not been paid. A paid order cannot be
+  /// cancelled here: the server refuses (409) and the person contacts support.
+  Future<CheckoutOrder> cancel(int orderId);
 }

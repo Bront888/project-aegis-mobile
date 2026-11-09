@@ -42,7 +42,57 @@ class _OrderPaymentPageState extends State<OrderPaymentPage> {
   /// charged twice.
   String? _attemptKey;
   bool _paying = false;
+  bool _cancelling = false;
   String? _payFailure;
+
+  /// Only an order that has not been paid can be cancelled from the app.
+  static bool _canCancel(CheckoutOrder order) => order.status == 'pending';
+
+  Future<void> _cancel(CheckoutOrder order) async {
+    if (_cancelling || _paying) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Cancel this order?'),
+        content: const Text(
+          'Nothing has been charged. You can order again at any time.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Keep order'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Cancel order'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() {
+      _cancelling = true;
+      _payFailure = null;
+    });
+    try {
+      await widget.dependencies.checkout.cancel(order.id);
+      _attemptKey = null;
+      await _poller.refresh();
+    } on CheckoutRejected catch (error) {
+      if (mounted) setState(() => _payFailure = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(
+          () => _payFailure =
+              'The order could not be cancelled. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _cancelling = false);
+    }
+  }
 
   @override
   void initState() {
@@ -134,6 +184,12 @@ class _OrderPaymentPageState extends State<OrderPaymentPage> {
                 if (_poller.isStale) const StaleBanner(),
                 _ReviewState(order: order),
                 const SizedBox(height: AppSpacing.lg),
+                if (order.status == 'rejected' && !order.isRejected) ...[
+                  const _Notice(
+                    message: 'This order was cancelled. Nothing was charged.',
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 if (order.deliveryCode != null &&
                     order.deliveryCode!.isNotEmpty) ...[
                   DeliveryCodeCard(code: order.deliveryCode!),
@@ -160,6 +216,15 @@ class _OrderPaymentPageState extends State<OrderPaymentPage> {
                         : const Icon(Icons.lock_rounded),
                     label: Text(_paying ? 'Opening payment…' : 'Pay now'),
                   ),
+                if (_canCancel(order)) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  TextButton(
+                    onPressed: _cancelling || _paying
+                        ? null
+                        : () => _cancel(order),
+                    child: Text(_cancelling ? 'Cancelling…' : 'Cancel order'),
+                  ),
+                ],
               ],
             ),
           );

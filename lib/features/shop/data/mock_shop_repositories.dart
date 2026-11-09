@@ -315,6 +315,35 @@ class MockCheckoutRepository implements CheckoutRepository {
     );
   }
 
+  @override
+  Future<CheckoutOrder> cancel(int orderId) async {
+    await Future<void>.delayed(delay);
+    final o = _orders[orderId];
+    if (o == null) throw const CheckoutRejected('Order not found.');
+    if (o.status != 'pending') {
+      throw const CheckoutRejected(
+        'This order has been paid, so it cannot be cancelled here. '
+        'Please contact support.',
+      );
+    }
+    final cancelled = CheckoutOrder(
+      id: o.id,
+      status: 'rejected',
+      prescriptionRequired: o.prescriptionRequired,
+      deliveryAddress: o.deliveryAddress,
+      items: o.items,
+      subtotalKobo: o.subtotalKobo,
+      serviceFeeKobo: o.serviceFeeKobo,
+      deliveryFeeKobo: o.deliveryFeeKobo,
+      totalKobo: o.totalKobo,
+      prescriptionReview: o.prescriptionReview,
+      paymentAllowed: false,
+      createdAt: o.createdAt,
+    );
+    _orders[orderId] = cancelled;
+    return cancelled;
+  }
+
   static String _newCode() =>
       Random.secure().nextInt(10000).toString().padLeft(4, '0');
 

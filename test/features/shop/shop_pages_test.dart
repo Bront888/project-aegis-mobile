@@ -127,6 +127,17 @@ class _FakeCheckout implements CheckoutRepository {
     }
     return PaymentSession(Uri.parse('https://checkout.paystack.com/$orderId'));
   }
+
+  final List<int> cancelled = [];
+  CheckoutRejected? cancelRejection;
+
+  @override
+  Future<CheckoutOrder> cancel(int orderId) async {
+    cancelled.add(orderId);
+    if (cancelRejection != null) throw cancelRejection!;
+    order = _order(status: 'rejected', paymentAllowed: false);
+    return order;
+  }
 }
 
 /// Production defaults to real uploads, so every test passes the upload mock
@@ -211,9 +222,10 @@ CheckoutOrder _order({
   PrescriptionReview review = PrescriptionReview.notRequired,
   bool paymentAllowed = true,
   String? deliveryCode,
+  String status = 'pending',
 }) => CheckoutOrder(
   id: 9001,
-  status: 'pending',
+  status: status,
   prescriptionRequired: review != PrescriptionReview.notRequired,
   deliveryAddress: '12 Admiralty Way, Lekki',
   items: const [
@@ -661,6 +673,87 @@ void main() {
       );
       expect(find.textContaining('paystack.com'), findsNothing);
       expect(find.text('Pay now'), findsOneWidget);
+    });
+
+    testWidgets('an unpaid order can be cancelled after confirming', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final order = _order();
+      final checkout = _FakeCheckout(order);
+      await tester.pumpWidget(
+        _host(
+          OrderPaymentPage(
+            orderId: order.id,
+            initialOrder: order,
+            dependencies: _deps(checkout: checkout),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Cancel order'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keep order'));
+      await tester.pumpAndSettle();
+      expect(checkout.cancelled, isEmpty);
+
+      await tester.tap(find.text('Cancel order'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel order'));
+      await tester.pumpAndSettle();
+
+      expect(checkout.cancelled, [order.id]);
+      expect(
+        find.text('This order was cancelled. Nothing was charged.'),
+        findsOneWidget,
+      );
+      expect(find.text('Pay now'), findsNothing);
+      expect(find.text('Cancel order'), findsNothing);
+    });
+
+    testWidgets('a paid order offers no cancel; a refusal is shown plainly', (
+      tester,
+    ) async {
+      useTallScreen(tester);
+      final paid = _order(status: 'processing', paymentAllowed: false);
+      await tester.pumpWidget(
+        _host(
+          OrderPaymentPage(
+            orderId: paid.id,
+            initialOrder: paid,
+            dependencies: _deps(checkout: _FakeCheckout(paid)),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('Cancel order'), findsNothing);
+
+      final order = _order();
+      final checkout = _FakeCheckout(order)
+        ..cancelRejection = const CheckoutRejected(
+          'This order has been paid. Please contact support.',
+        );
+      await tester.pumpWidget(
+        _host(
+          OrderPaymentPage(
+            key: const ValueKey('second'),
+            orderId: order.id,
+            initialOrder: order,
+            dependencies: _deps(checkout: checkout),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Cancel order'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, 'Cancel order'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('This order has been paid. Please contact support.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the delivery code is hidden until the patient shows it', (

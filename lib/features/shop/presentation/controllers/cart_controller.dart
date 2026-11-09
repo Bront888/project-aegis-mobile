@@ -28,7 +28,8 @@ class CartLine {
 /// no address, no payment detail and no price the server relies on.
 class CartController extends ChangeNotifier {
   static const int maxLines = 30;
-  static const int maxQuantityPerLine = 99;
+  // Contract update #5: at most 20 of one medicine.
+  static const int maxQuantityPerLine = 20;
 
   int? _pharmacyId;
   String? _pharmacyName;
