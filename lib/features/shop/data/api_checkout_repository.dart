@@ -34,11 +34,16 @@ class ApiCheckoutRepository implements CheckoutRepository {
     'items': [for (final item in items) item.toJson()],
   };
 
+  /// [deliveryTown] (roadmap #8) is accepted but not sent yet: the live
+  /// CheckoutRequest in openapi.json (contract update #5) has no
+  /// `delivery_town`, and town coverage is not live. Send it once the server
+  /// declares it.
   @override
   Future<CheckoutOrder> checkout({
     required int pharmacyId,
     required String deliveryAddress,
     required List<CheckoutItem> items,
+    String? deliveryTown,
   }) async {
     final address = deliveryAddress.trim();
     if (items.isEmpty) {

@@ -39,12 +39,16 @@ class ApiCatalogRepository implements CatalogRepository {
     };
   }
 
+  /// [town] (roadmap #8) is accepted but not sent yet: the live contract
+  /// (openapi.json, contract update #5) declares no town parameter, and town
+  /// coverage is not live. Send it once the server declares it.
   @override
   Future<CatalogResult> search({
     String query = '',
     String? category,
     int offset = 0,
     int limit = 20,
+    String? town,
   }) async {
     final response = await _apiClient.dio.get<Object?>(
       '/catalog/medicines',
@@ -68,8 +72,9 @@ class ApiCatalogRepository implements CatalogRepository {
     );
   }
 
+  /// [town] is not sent yet, for the same reason as in [search].
   @override
-  Future<MedicineDetail> detail(int medicineId) async {
+  Future<MedicineDetail> detail(int medicineId, {String? town}) async {
     final response = await _apiClient.dio.get<Object?>(
       '/catalog/medicines/$medicineId',
     );

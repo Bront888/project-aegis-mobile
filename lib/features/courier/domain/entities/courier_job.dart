@@ -8,6 +8,7 @@ class CourierJob {
     this.deliveryAddress,
     this.earningKobo,
     this.isEmergency = false,
+    this.deliveryTown,
   });
 
   /// The order id.
@@ -25,6 +26,9 @@ class CourierJob {
   /// Emergency jobs are listed first.
   final bool isEmergency;
 
+  /// The town to deliver to (roadmap #8).
+  final String? deliveryTown;
+
   bool get isStarted => status == 'out_for_delivery';
 
   CourierJob copyWith({String? status}) => CourierJob(
@@ -35,6 +39,7 @@ class CourierJob {
         deliveryAddress: deliveryAddress,
         earningKobo: earningKobo,
         isEmergency: isEmergency,
+        deliveryTown: deliveryTown,
       );
 }
 

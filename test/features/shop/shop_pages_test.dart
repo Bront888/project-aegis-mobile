@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
 import 'package:project_aegis_mobile/app/presentation/widgets/state_views.dart';
 import 'package:project_aegis_mobile/features/auth/data/repositories/mock_document_upload_repository.dart';
+import 'package:project_aegis_mobile/features/coverage/data/mock_coverage_repository.dart';
+import 'package:project_aegis_mobile/features/coverage/domain/coverage.dart';
+import 'package:project_aegis_mobile/features/coverage/presentation/town_store.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/uploaded_document.dart';
 import 'package:project_aegis_mobile/features/auth/domain/repositories/document_upload_repository.dart';
 import 'package:project_aegis_mobile/features/patient/domain/entities/patient_prescription.dart';
@@ -63,6 +66,8 @@ class _FakeCatalog implements CatalogRepository {
   Completer<void>? gate;
   Object? failure;
   String? lastQuery;
+  String? lastSearchTown;
+  String? lastDetailTown;
 
   @override
   Future<CatalogResult> search({
@@ -70,8 +75,10 @@ class _FakeCatalog implements CatalogRepository {
     String? category,
     int offset = 0,
     int limit = 20,
+    String? town,
   }) async {
     lastQuery = query;
+    lastSearchTown = town;
     if (gate != null) await gate!.future;
     if (failure != null) throw failure!;
     final matched = [
@@ -83,7 +90,8 @@ class _FakeCatalog implements CatalogRepository {
   }
 
   @override
-  Future<MedicineDetail> detail(int medicineId) async {
+  Future<MedicineDetail> detail(int medicineId, {String? town}) async {
+    lastDetailTown = town;
     if (failure != null) throw failure!;
     return MedicineDetail(
       medicine: items.firstWhere((m) => m.id == medicineId),
@@ -98,6 +106,7 @@ class _FakeCheckout implements CheckoutRepository {
   CheckoutOrder order;
   int? checkoutPharmacyId;
   String? checkoutAddress;
+  String? checkoutTown;
   List<CheckoutItem>? checkoutItems;
   CheckoutRejected? rejection;
   final List<String> paymentKeys = [];
@@ -107,8 +116,10 @@ class _FakeCheckout implements CheckoutRepository {
     required int pharmacyId,
     required String deliveryAddress,
     required List<CheckoutItem> items,
+    String? deliveryTown,
   }) async {
     checkoutPharmacyId = pharmacyId;
+    checkoutTown = deliveryTown;
     checkoutAddress = deliveryAddress;
     checkoutItems = items;
     if (rejection != null) throw rejection!;
@@ -150,11 +161,17 @@ ShopDependencies _deps({
   DocumentUploadRepository? uploads,
   PatientPrescriptionsRepository? prescriptions,
   PaymentLauncher? payment,
+  TownStore? towns,
 }) {
   final explicitCatalog =
       catalog ?? MockCatalogRepository(delay: Duration.zero);
   final explicitCheckout =
       checkout ?? MockCheckoutRepository(delay: Duration.zero);
+  // Shopping starts with a town; tests begin with one already chosen.
+  final chosenTowns =
+      towns ??
+      (TownStore()..select(const Town(town: 'otukpo', displayName: 'Otukpo')));
+  final coverage = MockCoverageRepository(delay: Duration.zero);
   final explicitUploads =
       uploads ?? const MockDocumentUploadRepository(delay: Duration.zero);
   final explicitPrescriptions = prescriptions ?? MockPrescriptionsRepository();
@@ -164,12 +181,16 @@ ShopDependencies _deps({
           checkout: explicitCheckout,
           uploads: explicitUploads,
           prescriptions: explicitPrescriptions,
+          coverage: coverage,
+          towns: chosenTowns,
         )
       : ShopDependencies(
           catalog: explicitCatalog,
           checkout: explicitCheckout,
           uploads: explicitUploads,
           prescriptions: explicitPrescriptions,
+          coverage: coverage,
+          towns: chosenTowns,
           payment: payment,
         );
 }
@@ -439,6 +460,7 @@ void main() {
 
       expect(checkout.checkoutPharmacyId, 1);
       expect(checkout.checkoutAddress, '12 Admiralty Way, Lekki');
+      expect(checkout.checkoutTown, 'Otukpo');
       expect(checkout.checkoutItems!.single.toJson(), {
         'medicine_id': 1,
         'quantity': 2,

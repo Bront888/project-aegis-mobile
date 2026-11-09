@@ -26,6 +26,7 @@ class PharmacistOrder {
     this.prescriptionReview,
     this.paymentAllowed,
     this.isEmergency = false,
+    this.deliveryTown,
   });
 
   final int id;
@@ -55,6 +56,9 @@ class PharmacistOrder {
 
   /// Server-computed; emergency orders go first in the queue.
   final bool isEmergency;
+
+  /// Town only. The pharmacist never receives the street address.
+  final String? deliveryTown;
 
   bool get isCatalogOrder => items.isNotEmpty;
 }

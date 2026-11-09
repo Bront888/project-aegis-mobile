@@ -3,6 +3,9 @@ import '../../../core/network/api_client.dart';
 import '../../auth/data/repositories/mock_document_upload_repository.dart';
 import '../../auth/domain/repositories/document_upload_repository.dart';
 import '../../auth/presentation/live_document_uploads.dart';
+import '../../coverage/data/mock_coverage_repository.dart';
+import '../../coverage/domain/coverage.dart';
+import '../../coverage/presentation/town_store.dart';
 import '../../patient/data/repositories/patient_prescriptions_repository_impl.dart';
 import '../../patient/domain/repositories/patient_prescriptions_repository.dart';
 import '../data/api_catalog_repository.dart';
@@ -21,12 +24,16 @@ import '../domain/repositories/checkout_repository.dart';
 /// the app computes no fees. Sample data is used only when a test passes it
 /// in, or in a demo build (`--dart-define=OSBRONT_MOCKS=true`), which shows
 /// a "Demo data" label on every screen.
+///
+/// Town coverage (roadmap #8) is not live yet and stays on its mock.
 class ShopDependencies {
   ShopDependencies({
     CatalogRepository? catalog,
     CheckoutRepository? checkout,
     DocumentUploadRepository? uploads,
     PatientPrescriptionsRepository? prescriptions,
+    CoverageRepository? coverage,
+    TownStore? towns,
     this.payment = const UrlPaymentLauncher(),
     bool demo = AppFlags.mocks,
   }) : catalog =
@@ -46,11 +53,17 @@ class ShopDependencies {
            prescriptions ??
            (demo
                ? MockPrescriptionsRepository()
-               : PatientPrescriptionsRepositoryImpl(ApiClient()));
+               : PatientPrescriptionsRepositoryImpl(ApiClient())),
+       coverage = coverage ?? MockCoverageRepository(),
+       towns = towns ?? TownStore(storage: SecureTownStorage());
 
   final CatalogRepository catalog;
   final CheckoutRepository checkout;
   final DocumentUploadRepository uploads;
   final PatientPrescriptionsRepository prescriptions;
   final PaymentLauncher payment;
+
+  /// Which towns we serve, and the one the patient chose (roadmap #8).
+  final CoverageRepository coverage;
+  final TownStore towns;
 }

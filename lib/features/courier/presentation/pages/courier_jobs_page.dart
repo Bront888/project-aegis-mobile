@@ -325,10 +325,13 @@ class _JobCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.md),
             if (job.pharmacyName != null)
               _DetailRow(icon: Icons.storefront_outlined, text: job.pharmacyName!),
-            if (job.deliveryAddress != null)
+            if (job.deliveryAddress != null || job.deliveryTown != null)
               _DetailRow(
                 icon: Icons.location_on_outlined,
-                text: job.deliveryAddress!,
+                text: [
+                  if (job.deliveryAddress != null) job.deliveryAddress!,
+                  if (job.deliveryTown != null) job.deliveryTown!,
+                ].join(', '),
               ),
             if (job.earningKobo != null)
               _DetailRow(

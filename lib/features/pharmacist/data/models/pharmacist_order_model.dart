@@ -13,6 +13,7 @@ class PharmacistOrderModel extends PharmacistOrder {
     super.prescriptionReview,
     super.paymentAllowed,
     super.isEmergency,
+    super.deliveryTown,
   });
 
   factory PharmacistOrderModel.fromJson(Map<String, dynamic> json) {
@@ -49,6 +50,7 @@ class PharmacistOrderModel extends PharmacistOrder {
       prescriptionReview: json['prescription_review'] as String?,
       paymentAllowed: json['payment_allowed'] as bool?,
       isEmergency: json['is_emergency'] == true,
+      deliveryTown: json['delivery_town'] as String?,
     );
   }
 }

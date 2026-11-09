@@ -365,7 +365,13 @@ class _OrderSummary extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 2),
-          Text(order.deliveryAddress, style: theme.textTheme.bodyMedium),
+          Text(
+            [
+              order.deliveryAddress,
+              if (order.deliveryTown != null) order.deliveryTown!,
+            ].join(', '),
+            style: theme.textTheme.bodyMedium,
+          ),
         ],
       ],
     );
