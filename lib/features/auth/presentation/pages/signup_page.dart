@@ -2,7 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_theme.dart';
+import '../../../../core/config/app_flags.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../location/domain/location.dart';
+import '../../../location/presentation/pages/location_picker_page.dart';
+import '../../../location/presentation/widgets/location_field.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
 import '../../domain/entities/authenticated_user.dart';
@@ -11,10 +15,21 @@ import 'courier_signup_page.dart';
 import 'pharmacist_signup_page.dart';
 
 class SignupPage extends StatefulWidget {
-  const SignupPage({super.key, this.role = UserRole.patient, this.onAuthenticated});
+  const SignupPage({
+    super.key,
+    this.role = UserRole.patient,
+    this.onAuthenticated,
+    this.location,
+    this.placeIds = AppFlags.townIds,
+  });
 
   final UserRole role;
   final VoidCallback? onAuthenticated;
+
+  /// The patient's usual town, picked from the list (contract update #10).
+  /// Shown only when [placeIds] is true (`OSBRONT_TOWN_IDS`).
+  final LocationRepository? location;
+  final bool placeIds;
 
   @override
   State<SignupPage> createState() => _SignupPageState();
@@ -73,6 +88,7 @@ class _SignupPageState extends State<SignupPage> {
         email: email,
         phoneNumber: _controller('phone_number').text.trim(),
         password: password,
+        placeIds: widget.placeIds ? _placeIds() : null,
       );
       await _authRepository.login(
         email: email,
@@ -97,6 +113,16 @@ class _SignupPageState extends State<SignupPage> {
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  Map<String, int>? _placeIds() {
+    final ids = {
+      'state_id': int.tryParse(_controller('state_id').text),
+      'lga_id': int.tryParse(_controller('lga_id').text),
+      'town_id': int.tryParse(_controller('town_id').text),
+    };
+    if (ids.values.any((v) => v == null)) return null;
+    return {for (final e in ids.entries) e.key: e.value!};
   }
 
   String _apiErrorMessage(DioException error) {
@@ -266,6 +292,20 @@ class _SignupPageState extends State<SignupPage> {
                     const SizedBox(height: 14),
                     _field('phone_number', theme, colorScheme.onSurface),
                     const SizedBox(height: 14),
+                    if (widget.placeIds) ...[
+                      LocationField(
+                        stateId: _controller('state_id'),
+                        lgaId: _controller('lga_id'),
+                        townId: _controller('town_id'),
+                        label: _controller('location_label'),
+                        repository:
+                            widget.location ?? defaultLocationRepository(),
+                        title: 'Where do you usually order?',
+                        labelText: 'Your usual town',
+                        enabled: !_isLoading,
+                      ),
+                      const SizedBox(height: 14),
+                    ],
                     _field('password', theme, colorScheme.onSurface),
                     const SizedBox(height: 14),
                     _field(

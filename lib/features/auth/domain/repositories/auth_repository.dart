@@ -23,6 +23,9 @@ abstract class AuthRepository {
     required String email,
     required String phoneNumber,
     required String password,
+
+    /// `state_id`, `lga_id` and `town_id` (contract update #10), or null.
+    Map<String, int>? placeIds,
   });
 
   Future<void> registerPharmacist({

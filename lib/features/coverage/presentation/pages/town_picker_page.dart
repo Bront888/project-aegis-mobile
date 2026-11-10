@@ -1,25 +1,32 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/widgets/skeleton.dart';
-import '../../../../app/presentation/widgets/state_views.dart';
+import '../../../location/domain/location.dart';
+import '../../../location/presentation/widgets/location_picker.dart';
 import '../../domain/coverage.dart';
 import '../town_store.dart';
 
-/// Asks which town the patient is in, from the list the server gives.
+/// Asks where the patient is, with the shared State → LGA → Town picker, then
+/// checks that OSBRONT delivers there (roadmap #8, contract update #10).
 ///
-/// No location permission is used: the patient picks a name. A town that is
-/// not on the list gets the plain "not here yet" message, with no form and no
-/// data collected.
+/// No location permission is used and nothing is typed. A town nobody serves
+/// gets the plain "not here yet" message, with no form and no data collected.
 class TownPickerPage extends StatefulWidget {
   const TownPickerPage({
     required this.repository,
+    required this.location,
     required this.store,
+    this.useIds = true,
     this.onChosen,
     super.key,
   });
 
   final CoverageRepository repository;
+  final LocationRepository location;
   final TownStore store;
+
+  /// False while the apps still send town names (see `AppFlags.townIds`).
+  final bool useIds;
 
   /// Called after a town is chosen. When null the page pops itself.
   final VoidCallback? onChosen;
@@ -28,27 +35,37 @@ class TownPickerPage extends StatefulWidget {
   State<TownPickerPage> createState() => _TownPickerPageState();
 }
 
+enum _Phase { picking, checking, notHere, failed }
+
 class _TownPickerPageState extends State<TownPickerPage> {
-  static const _searchFrom = 8;
+  _Phase _phase = _Phase.picking;
+  String _failure = '';
 
-  final _search = TextEditingController();
-  late Future<List<Town>> _future = widget.repository.towns();
-  bool _notListed = false;
-
-  @override
-  void dispose() {
-    _search.dispose();
-    super.dispose();
-  }
-
-  // A block body: an arrow would hand the Future back to setState, which
-  // Flutter rejects. The failure can arrive before the FutureBuilder listens
-  // on the next frame, so mark it handled here; the builder still sees it.
-  void _retry() => setState(() {
-    _future = widget.repository.towns()..ignore();
-  });
-
-  Future<void> _choose(Town town) async {
+  Future<void> _picked(PlaceChoice choice) async {
+    final town = Town.fromChoice(choice, withId: widget.useIds);
+    setState(() => _phase = _Phase.checking);
+    try {
+      if (!await widget.repository.covered(town)) {
+        if (mounted) setState(() => _phase = _Phase.notHere);
+        return;
+      }
+    } on CoverageRateLimited {
+      if (mounted) {
+        setState(() {
+          _phase = _Phase.failed;
+          _failure = 'Please try again in a moment.';
+        });
+      }
+      return;
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _phase = _Phase.failed;
+          _failure = 'We couldn’t check that town. Please try again.';
+        });
+      }
+      return;
+    }
     await widget.store.select(town);
     if (!mounted) return;
     final done = widget.onChosen;
@@ -64,12 +81,21 @@ class _TownPickerPageState extends State<TownPickerPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Where are you?')),
       body: SafeArea(
-        child: _notListed ? _notHere(context) : _list(context),
+        child: switch (_phase) {
+          _Phase.picking => LocationPicker(
+              repository: widget.location,
+              onPicked: _picked,
+              prompt: 'Choose the town you want your order delivered to.',
+            ),
+          _Phase.checking => const Center(child: _Checking()),
+          _Phase.notHere => _message(context, notHereYetText),
+          _Phase.failed => _message(context, _failure),
+        },
       ),
     );
   }
 
-  Widget _notHere(BuildContext context) {
+  Widget _message(BuildContext context, String text) {
     final theme = Theme.of(context);
     return Center(
       child: Padding(
@@ -81,15 +107,14 @@ class _TownPickerPageState extends State<TownPickerPage> {
                 size: 56, color: theme.colorScheme.primary),
             const SizedBox(height: 16),
             Text(
-              notHereYetText,
+              text,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-              ),
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 20),
             OutlinedButton(
-              onPressed: () => setState(() => _notListed = false),
+              onPressed: () => setState(() => _phase = _Phase.picking),
               child: const Text('Choose another town'),
             ),
           ],
@@ -97,83 +122,15 @@ class _TownPickerPageState extends State<TownPickerPage> {
       ),
     );
   }
+}
 
-  Widget _list(BuildContext context) {
-    return FutureBuilder<List<Town>>(
-      future: _future,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.all(20),
-            child: SkeletonRows(count: 4),
-          );
-        }
-        if (snapshot.hasError) {
-          final limited = snapshot.error is CoverageRateLimited;
-          return ErrorState(
-            message: limited
-                ? 'Please try again in a moment.'
-                : 'We couldn’t load the towns we serve.',
-            onRetry: _retry,
-          );
-        }
+/// Skeleton rows while the coverage check runs (no spinner).
+class _Checking extends StatelessWidget {
+  const _Checking();
 
-        final towns = snapshot.data ?? const <Town>[];
-        if (towns.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text(
-                notHereYetText,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-              ),
-            ),
-          );
-        }
-
-        final query = _search.text.trim().toLowerCase();
-        final shown = [
-          for (final t in towns)
-            if (query.isEmpty || t.displayName.toLowerCase().contains(query)) t,
-        ];
-
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-          children: [
-            Text(
-              'Choose the town you want your order delivered to.',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 12),
-            if (towns.length > _searchFrom) ...[
-              TextField(
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-                decoration: const InputDecoration(
-                  labelText: 'Search towns',
-                  prefixIcon: Icon(Icons.search),
-                ),
-              ),
-              const SizedBox(height: 8),
-            ],
-            for (final town in shown)
-              ListTile(
-                leading: const Icon(Icons.location_on_outlined),
-                title: Text(town.displayName),
-                onTap: () => _choose(town),
-              ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.help_outline),
-              title: const Text('My town isn’t here'),
-              onTap: () => setState(() => _notListed = true),
-            ),
-          ],
-        );
-      },
-    );
-  }
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: EdgeInsets.all(20),
+        child: SkeletonRows(count: 3),
+      );
 }

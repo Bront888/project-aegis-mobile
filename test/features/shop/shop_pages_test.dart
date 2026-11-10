@@ -76,6 +76,7 @@ class _FakeCatalog implements CatalogRepository {
     int offset = 0,
     int limit = 20,
     String? town,
+    int? townId,
   }) async {
     lastQuery = query;
     lastSearchTown = town;
@@ -90,7 +91,7 @@ class _FakeCatalog implements CatalogRepository {
   }
 
   @override
-  Future<MedicineDetail> detail(int medicineId, {String? town}) async {
+  Future<MedicineDetail> detail(int medicineId, {String? town, int? townId}) async {
     lastDetailTown = town;
     if (failure != null) throw failure!;
     return MedicineDetail(
@@ -117,6 +118,7 @@ class _FakeCheckout implements CheckoutRepository {
     required String deliveryAddress,
     required List<CheckoutItem> items,
     String? deliveryTown,
+    int? deliveryTownId,
   }) async {
     checkoutPharmacyId = pharmacyId;
     checkoutTown = deliveryTown;

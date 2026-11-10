@@ -4,6 +4,7 @@ import 'package:project_aegis_mobile/features/coverage/data/mock_coverage_reposi
 import 'package:project_aegis_mobile/features/coverage/domain/coverage.dart';
 import 'package:project_aegis_mobile/features/coverage/presentation/pages/town_picker_page.dart';
 import 'package:project_aegis_mobile/features/coverage/presentation/town_store.dart';
+import 'package:project_aegis_mobile/features/location/data/mock_location_repository.dart';
 import 'package:project_aegis_mobile/features/shop/data/mock_prescriptions_repository.dart';
 import 'package:project_aegis_mobile/features/shop/data/mock_shop_repositories.dart';
 import 'package:project_aegis_mobile/features/shop/domain/entities/shop_entities.dart';
@@ -13,8 +14,8 @@ import 'package:project_aegis_mobile/features/shop/presentation/pages/catalog_pa
 import 'package:project_aegis_mobile/features/shop/presentation/shop_dependencies.dart';
 import 'package:project_aegis_mobile/features/auth/data/repositories/mock_document_upload_repository.dart';
 
-const _otukpo = Town(town: 'otukpo', displayName: 'Otukpo');
-const _gboko = Town(town: 'gboko', displayName: 'Gboko');
+const _otukpo = Town(town: 'otukpo', displayName: 'Otukpo', id: 131);
+const _gboko = Town(town: 'gboko', displayName: 'Gboko', id: 111);
 
 class _Failing implements CoverageRepository {
   _Failing(this.error);
@@ -28,7 +29,7 @@ class _Failing implements CoverageRepository {
   }
 
   @override
-  Future<bool> covered(String town) async => false;
+  Future<bool> covered(Town town) async => false;
 }
 
 class _Recording extends MockCatalogRepository {
@@ -42,6 +43,7 @@ class _Recording extends MockCatalogRepository {
     int offset = 0,
     int limit = 20,
     String? town,
+    int? townId,
   }) {
     towns.add(town);
     return super.search(
@@ -50,6 +52,7 @@ class _Recording extends MockCatalogRepository {
       offset: offset,
       limit: limit,
       town: town,
+      townId: townId,
     );
   }
 }
@@ -61,10 +64,36 @@ ShopDependencies _deps(TownStore store, {CatalogRepository? catalog, CoverageRep
       prescriptions: MockPrescriptionsRepository(),
       uploads: const MockDocumentUploadRepository(delay: Duration.zero),
       coverage: coverage ?? MockCoverageRepository(delay: Duration.zero),
+      location: MockLocationRepository(delay: Duration.zero),
+      townIds: true,
       towns: store,
     );
 
 Widget _app(Widget home) => MaterialApp(home: home);
+
+/// Walks State → LGA → Town in the shared picker.
+Future<void> _pick(WidgetTester tester, String state, String lga, String town) async {
+  await tester.tap(find.widgetWithText(ListTile, state));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ListTile, lga));
+  await tester.pumpAndSettle();
+  await tester.tap(find.widgetWithText(ListTile, town));
+  await tester.pumpAndSettle();
+}
+
+TownPickerPage _page({
+  CoverageRepository? coverage,
+  TownStore? store,
+  VoidCallback? onChosen,
+  bool useIds = true,
+}) =>
+    TownPickerPage(
+      repository: coverage ?? MockCoverageRepository(delay: Duration.zero),
+      location: MockLocationRepository(delay: Duration.zero),
+      store: store ?? TownStore(),
+      useIds: useIds,
+      onChosen: onChosen,
+    );
 
 void main() {
   group('TownStore', () {
@@ -88,100 +117,74 @@ void main() {
   });
 
   group('TownPickerPage', () {
-    testWidgets('lists the towns and remembers the one tapped', (tester) async {
+    testWidgets('walks state, LGA, town and remembers a served town with its id', (tester) async {
       final store = TownStore();
       var chosen = 0;
-      await tester.pumpWidget(
-        _app(
-          TownPickerPage(
-            repository: MockCoverageRepository(delay: Duration.zero),
-            store: store,
-            onChosen: () => chosen++,
-          ),
-        ),
-      );
+      await tester.pumpWidget(_app(_page(store: store, onChosen: () => chosen++)));
       await tester.pumpAndSettle();
 
-      expect(find.text('Otukpo'), findsOneWidget);
-      expect(find.text('Makurdi'), findsOneWidget);
-
-      await tester.tap(find.text('Makurdi'));
-      await tester.pumpAndSettle();
+      await _pick(tester, 'Benue', 'Makurdi', 'Makurdi');
 
       expect(store.town?.displayName, 'Makurdi');
+      expect(store.town?.id, 121);
+      expect(store.town?.state, 'Benue');
       expect(chosen, 1);
     });
 
-    testWidgets('no towns at all shows the fixed message', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          TownPickerPage(
-            repository: MockCoverageRepository(towns: const [], delay: Duration.zero),
-            store: TownStore(),
-          ),
-        ),
-      );
+    testWidgets('names only while ids are off', (tester) async {
+      final store = TownStore();
+      await tester.pumpWidget(_app(_page(store: store, useIds: false, onChosen: () {})));
       await tester.pumpAndSettle();
 
-      expect(find.text(notHereYetText), findsOneWidget);
+      await _pick(tester, 'Benue', 'Makurdi', 'Makurdi');
+      expect(store.town?.id, isNull);
     });
 
-    testWidgets('"My town isn\'t here" shows the fixed message and no form', (tester) async {
-      await tester.pumpWidget(
-        _app(
-          TownPickerPage(
-            repository: MockCoverageRepository(delay: Duration.zero),
-            store: TownStore(),
-          ),
-        ),
-      );
+    testWidgets('a listed town nobody serves gets the fixed message and is not saved', (tester) async {
+      final store = TownStore();
+      await tester.pumpWidget(_app(_page(store: store)));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('My town isn’t here'));
+      await _pick(tester, 'Lagos', 'Ikeja', 'Ikeja');
+
+      expect(find.text(notHereYetText), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(store.town, isNull);
+
+      await tester.tap(find.text('Choose another town'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, 'Benue'), findsOneWidget);
+    });
+
+    testWidgets('"My town isn\'t listed" shows the fixed message and no form for a patient', (tester) async {
+      await tester.pumpWidget(_app(_page()));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(ListTile, 'Benue'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Makurdi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('My town isn’t listed'));
       await tester.pumpAndSettle();
 
       expect(find.text(notHereYetText), findsOneWidget);
       expect(find.byType(TextField), findsNothing);
-      expect(find.byType(TextFormField), findsNothing);
-
-      await tester.tap(find.text('Choose another town'));
-      await tester.pumpAndSettle();
-      expect(find.text('Otukpo'), findsOneWidget);
     });
 
-    testWidgets('a failed load offers a retry; throttling is polite', (tester) async {
-      final repo = _Failing(const CoverageRateLimited());
+    testWidgets('shows the OpenStreetMap credit', (tester) async {
+      await tester.pumpWidget(_app(_page()));
+      await tester.pumpAndSettle();
+      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+    });
+
+    testWidgets('a failed coverage check offers another try, throttling politely', (tester) async {
       await tester.pumpWidget(
-        _app(TownPickerPage(repository: repo, store: TownStore())),
+        _app(_page(coverage: _Failing(const CoverageRateLimited()))),
       );
       await tester.pumpAndSettle();
 
+      await _pick(tester, 'Benue', 'Makurdi', 'Makurdi');
       expect(find.text('Please try again in a moment.'), findsOneWidget);
-
-      await tester.tap(find.text('Try again'));
-      await tester.pumpAndSettle();
-      expect(repo.calls, 2);
-    });
-
-    testWidgets('search appears only for long lists', (tester) async {
-      final many = [
-        for (var i = 0; i < 9; i++) Town(town: 't$i', displayName: 'Town $i'),
-      ];
-      await tester.pumpWidget(
-        _app(
-          TownPickerPage(
-            repository: MockCoverageRepository(towns: many, delay: Duration.zero),
-            store: TownStore(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(TextField), findsOneWidget);
-      await tester.enterText(find.byType(TextField), 'town 7');
-      await tester.pump();
-      expect(find.text('Town 7'), findsOneWidget);
-      expect(find.text('Town 3'), findsNothing);
     });
   });
 
@@ -195,8 +198,7 @@ void main() {
       expect(find.text('Where are you?'), findsOneWidget);
       expect(catalog.towns, isEmpty);
 
-      await tester.tap(find.text('Otukpo'));
-      await tester.pumpAndSettle();
+      await _pick(tester, 'Benue', 'Otukpo', 'Otukpo');
 
       expect(find.text('Find medicine'), findsOneWidget);
       expect(find.text('Delivering to Otukpo'), findsOneWidget);
@@ -233,8 +235,7 @@ void main() {
 
       await tester.tap(find.text('Change'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Gboko'));
-      await tester.pumpAndSettle();
+      await _pick(tester, 'Benue', 'Gboko', 'Gboko');
 
       expect(cart.itemCount, 0);
       expect(find.textContaining('Your cart was emptied'), findsOneWidget);

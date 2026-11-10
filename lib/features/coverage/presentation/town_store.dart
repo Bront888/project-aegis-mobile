@@ -31,6 +31,9 @@ class SecureTownStorage implements TownStorage {
 
   static const _townKey = 'shop.town';
   static const _nameKey = 'shop.town_name';
+  static const _idKey = 'shop.town_id';
+  static const _lgaKey = 'shop.town_lga';
+  static const _stateKey = 'shop.town_state';
 
   final FlutterSecureStorage _storage;
 
@@ -39,20 +42,36 @@ class SecureTownStorage implements TownStorage {
     final town = await _storage.read(key: _townKey);
     final name = await _storage.read(key: _nameKey);
     if (town == null || town.isEmpty) return null;
-    return Town(town: town, displayName: name ?? town);
+    return Town(
+      town: town,
+      displayName: name ?? town,
+      id: int.tryParse(await _storage.read(key: _idKey) ?? ''),
+      lga: await _storage.read(key: _lgaKey),
+      state: await _storage.read(key: _stateKey),
+    );
   }
 
   @override
   Future<void> write(Town town) async {
     await _storage.write(key: _townKey, value: town.town);
     await _storage.write(key: _nameKey, value: town.displayName);
+    await _write(_idKey, town.id?.toString());
+    await _write(_lgaKey, town.lga);
+    await _write(_stateKey, town.state);
   }
 
   @override
   Future<void> clear() async {
     await _storage.delete(key: _townKey);
     await _storage.delete(key: _nameKey);
+    await _storage.delete(key: _idKey);
+    await _storage.delete(key: _lgaKey);
+    await _storage.delete(key: _stateKey);
   }
+
+  Future<void> _write(String key, String? value) => value == null
+      ? _storage.delete(key: key)
+      : _storage.write(key: key, value: value);
 }
 
 /// The town the patient is ordering in. Catalog calls and checkout use it.

@@ -1,6 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/config/app_flags.dart';
+import '../../../location/domain/location.dart';
+import '../../../location/presentation/pages/location_picker_page.dart';
+import '../../../location/presentation/widgets/location_field.dart';
+
 import '../../../../core/network/api_client.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../data/repositories/auth_repository_impl.dart';
@@ -15,10 +20,22 @@ import '../widgets/signup_step.dart';
 import '../widgets/signup_trust_note.dart';
 
 class CourierSignupPage extends StatefulWidget {
-  const CourierSignupPage({this.uploads, super.key});
+  const CourierSignupPage({
+    this.uploads,
+    this.location,
+    this.townRequests,
+    this.placeIds = AppFlags.townIds,
+    super.key,
+  });
 
   /// Defaults to real uploads. Tests and demos pass a mock here.
   final DocumentUploadRepository? uploads;
+
+  /// State → LGA → Town lists and the admin request path (contract update
+  /// #10). Shown only when [placeIds] is true (`OSBRONT_TOWN_IDS`).
+  final LocationRepository? location;
+  final TownRequestRepository? townRequests;
+  final bool placeIds;
 
   @override
   State<CourierSignupPage> createState() => _CourierSignupPageState();
@@ -36,6 +53,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
   final _controllers = <String, TextEditingController>{};
   final _stepKeys = List.generate(4, (_) => GlobalKey<FormState>());
   static const _draftRole = 'courier';
+  static const _placeIdKeys = {'state_id', 'lga_id', 'town_id'};
   static const _neverSaved = {'password', 'confirm_password'};
 
   late final AuthRepository _authRepository;
@@ -132,7 +150,10 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
     final data = <String, dynamic>{};
     for (final entry in _controllers.entries) {
       final value = entry.value.text.trim();
-      if (entry.key != 'confirm_password') {
+      if (_placeIdKeys.contains(entry.key)) {
+        data[entry.key] = int.tryParse(value);
+      } else if (entry.key != 'confirm_password' &&
+          entry.key != 'location_label') {
         data[entry.key] = value.isEmpty ? null : value;
       }
     }
@@ -319,6 +340,24 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
         _ => Icons.description_outlined,
       };
 
+  /// State → LGA → Town (contract update #10). The ids go in the payload; the
+  /// label is only for showing. "Town not listed" sends a request to admins.
+  Widget _locationField() => Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: LocationField(
+          stateId: _controller('state_id'),
+          lgaId: _controller('lga_id'),
+          townId: _controller('town_id'),
+          label: _controller('location_label'),
+          repository: widget.location ?? defaultLocationRepository(),
+          mode: NotListedMode.partner,
+          requests: widget.townRequests ?? defaultTownRequestRepository(),
+          title: 'Where do you ride?',
+          enabled: !_isLoading,
+        ),
+      );
+
+
   Widget _personalStep() => Form(
         key: _stepKeys[0],
         child: SignupStep(
@@ -331,6 +370,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _field('phone_number', keyboardType: TextInputType.phone),
               _field('date_of_birth', hint: 'YYYY-MM-DD'),
               _field('residential_address', maxLines: 3),
+              if (widget.placeIds) _locationField(),
               DocumentUploadField(
                 controller: _controller('profile_picture'),
                 label: 'Profile photo',
@@ -441,6 +481,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
               _reviewRow('Phone', 'phone_number'),
               _reviewRow('Date of birth', 'date_of_birth'),
               _reviewRow('Residential address', 'residential_address'),
+              if (widget.placeIds) _reviewRow('Town', 'location_label'),
             ]),
             _reviewSection('National Identity / KYC', [
               _reviewRow('Government ID type', 'government_id_type'),

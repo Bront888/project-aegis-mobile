@@ -9,7 +9,10 @@ abstract class CatalogRepository {
 
     /// The patient's town (roadmap #8): only pharmacies serving it count.
     String? town,
+
+    /// The town's id (contract update #10). Sent instead of [town] when set.
+    int? townId,
   });
 
-  Future<MedicineDetail> detail(int medicineId, {String? town});
+  Future<MedicineDetail> detail(int medicineId, {String? town, int? townId});
 }

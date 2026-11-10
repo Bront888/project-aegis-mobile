@@ -33,6 +33,7 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
   Future<MedicineDetail> _fetch() => widget.dependencies.catalog.detail(
     widget.medicine.id,
     town: widget.dependencies.towns.town?.displayName,
+    townId: widget.dependencies.towns.town?.id,
   );
 
   void _retry() => setState(() {

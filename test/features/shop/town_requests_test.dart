@@ -95,6 +95,30 @@ void main() {
       expect(order.deliveryTown, 'Otukpo');
     });
 
+    test('a town id replaces the name (contract update #10)', () {
+      expect(
+        ApiCheckoutRepository.checkoutBody(
+          pharmacyId: 4,
+          deliveryAddress: _address,
+          items: _items,
+          deliveryTown: 'Otukpo',
+          deliveryTownId: 131,
+        ),
+        {
+          'pharmacy_id': 4,
+          'delivery_address': _address,
+          'delivery_town_id': 131,
+          'items': [
+            {'medicine_id': 1, 'quantity': 2},
+          ],
+        },
+      );
+    });
+
+    test('catalog sends town_id and no town name', () {
+      expect(ApiCatalogRepository.townQuery('Otukpo', townId: 131), {'town_id': 131});
+    });
+
     test('no town chosen sends no delivery_town', () {
       expect(
         ApiCheckoutRepository.checkoutBody(

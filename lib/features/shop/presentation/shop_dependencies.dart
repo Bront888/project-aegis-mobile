@@ -7,6 +7,9 @@ import '../../coverage/data/coverage_repository_impl.dart';
 import '../../coverage/data/mock_coverage_repository.dart';
 import '../../coverage/domain/coverage.dart';
 import '../../coverage/presentation/town_store.dart';
+import '../../location/data/location_repository_impl.dart';
+import '../../location/data/mock_location_repository.dart';
+import '../../location/domain/location.dart';
 import '../../patient/data/repositories/patient_prescriptions_repository_impl.dart';
 import '../../patient/domain/repositories/patient_prescriptions_repository.dart';
 import '../data/api_catalog_repository.dart';
@@ -36,6 +39,8 @@ class ShopDependencies {
     PatientPrescriptionsRepository? prescriptions,
     CoverageRepository? coverage,
     TownStore? towns,
+    LocationRepository? location,
+    bool? townIds,
     this.payment = const UrlPaymentLauncher(),
     bool demo = AppFlags.mocks,
   }) : catalog =
@@ -61,6 +66,12 @@ class ShopDependencies {
            (demo
                ? MockCoverageRepository()
                : CoverageRepositoryImpl(ApiClient())),
+       townIds = townIds ?? (demo || AppFlags.townIds),
+       location =
+           location ??
+           (AppFlags.townIds && !demo
+               ? LocationRepositoryImpl(ApiClient())
+               : MockLocationRepository()),
        towns = towns ?? TownStore(storage: SecureTownStorage());
 
   final CatalogRepository catalog;
@@ -72,4 +83,9 @@ class ShopDependencies {
   /// Which towns we serve, and the one the patient chose (roadmap #8).
   final CoverageRepository coverage;
   final TownStore towns;
+
+  /// The State → LGA → Town lists (contract update #10), and whether ids are
+  /// sent instead of names.
+  final LocationRepository location;
+  final bool townIds;
 }

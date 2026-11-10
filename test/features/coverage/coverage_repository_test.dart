@@ -71,14 +71,14 @@ void main() {
       throwsA(isA<CoverageRateLimited>()),
     );
     expect(
-      _repo(_Recorder(429, '{}')).covered('Otukpo'),
+      _repo(_Recorder(429, '{}')).covered(const Town(town: 'otukpo', displayName: 'Otukpo')),
       throwsA(isA<CoverageRateLimited>()),
     );
   });
 
   test('covered asks with the town in the query and reads the flag', () async {
     final adapter = _Recorder(200, '{"covered":true}');
-    final result = await _repo(adapter).covered(' Otukpo ');
+    final result = await _repo(adapter).covered(const Town(town: 'otukpo', displayName: ' Otukpo '));
 
     expect(result, isTrue);
     expect(adapter.requests.single.path, '/coverage/check');
@@ -87,19 +87,39 @@ void main() {
 
   test('an empty town is not covered and makes no call', () async {
     final adapter = _Recorder(200, '{"covered":true}');
-    expect(await _repo(adapter).covered('   '), isFalse);
+    expect(await _repo(adapter).covered(const Town(town: 'x', displayName: '   ')), isFalse);
     expect(adapter.requests, isEmpty);
   });
 
   test('a very long town is cut to 80 characters', () async {
     final adapter = _Recorder(200, '{"covered":false}');
-    await _repo(adapter).covered('a' * 200);
+    await _repo(adapter).covered(Town(town: 'a', displayName: 'a' * 200));
 
     expect((adapter.requests.single.queryParameters['town'] as String).length, 80);
   });
 
   test('anything but true is not covered', () async {
-    expect(await _repo(_Recorder(200, '{"covered":"yes"}')).covered('x'), isFalse);
-    expect(await _repo(_Recorder(200, '[]')).covered('x'), isFalse);
+    expect(await _repo(_Recorder(200, '{"covered":"yes"}')).covered(const Town(town: 'x', displayName: 'x')), isFalse);
+    expect(await _repo(_Recorder(200, '[]')).covered(const Town(town: 'x', displayName: 'x')), isFalse);
+  });
+
+  test('a town with an id is checked by town_id and nothing else', () async {
+    final adapter = _Recorder(200, '{"covered":true}');
+    final result = await _repo(adapter)
+        .covered(const Town(town: 'otukpo', displayName: 'Otukpo', id: 131));
+
+    expect(result, isTrue);
+    expect(adapter.requests.single.queryParameters, {'town_id': 131});
+  });
+
+  test('towns read id, lga and state when the server sends them', () {
+    final t = Town.fromJson({
+      'id': 131,
+      'town': 'otukpo',
+      'display_name': 'Otukpo',
+      'lga': {'id': 13, 'name': 'Otukpo'},
+      'state': 'Benue',
+    });
+    expect((t.id, t.lga, t.state), (131, 'Otukpo', 'Benue'));
   });
 }

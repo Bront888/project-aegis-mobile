@@ -27,14 +27,18 @@ class CoverageRepositoryImpl implements CoverageRepository {
   }
 
   @override
-  Future<bool> covered(String town) async {
-    final text = town.trim();
-    if (text.isEmpty) return false;
+  Future<bool> covered(Town town) async {
+    final Map<String, Object> query;
+    if (town.id != null) {
+      query = {'town_id': town.id!};
+    } else {
+      final text = town.displayName.trim();
+      if (text.isEmpty) return false;
+      query = {'town': text.length > 80 ? text.substring(0, 80) : text};
+    }
     try {
-      final response = await _apiClient.dio.get<Object?>(
-        '/coverage/check',
-        queryParameters: {'town': text.length > 80 ? text.substring(0, 80) : text},
-      );
+      final response = await _apiClient.dio
+          .get<Object?>('/coverage/check', queryParameters: query);
       final data = response.data;
       return data is Map && data['covered'] == true;
     } on DioException catch (error) {

@@ -33,9 +33,9 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<void> logout() async => _secureStorage.clearSession();
 
   @override
-  Future<void> registerPatient({required String fullName, required String email, required String phoneNumber, required String password}) async {
+  Future<void> registerPatient({required String fullName, required String email, required String phoneNumber, required String password, Map<String, int>? placeIds}) async {
     final request = SignupRequestModel(fullName: fullName, email: email, phoneNumber: phoneNumber, password: password);
-    await _apiClient.dio.post('/users/register', data: request.toJson());
+    await _apiClient.dio.post('/users/register', data: {...request.toJson(), ...?placeIds});
   }
 
   @override

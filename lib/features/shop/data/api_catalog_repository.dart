@@ -23,11 +23,12 @@ class ApiCatalogRepository implements CatalogRepository {
     int offset = 0,
     int limit = 20,
     String? town,
+    int? townId,
   }) {
     final search = query.trim();
     final cat = category?.trim() ?? '';
     return {
-      ...townQuery(town),
+      ...townQuery(town, townId: townId),
       if (search.isNotEmpty)
         'search': search.length > maxSearchLength
             ? search.substring(0, maxSearchLength)
@@ -45,7 +46,9 @@ class ApiCatalogRepository implements CatalogRepository {
 
   /// `{town}` for the patient's town (roadmap #8), cut to 80 characters, or
   /// nothing when no town is chosen.
-  static Map<String, Object> townQuery(String? town) {
+  static Map<String, Object> townQuery(String? town, {int? townId}) {
+    // Contract update #10: an id replaces the typed name.
+    if (townId != null) return {'town_id': townId};
     final text = town?.trim() ?? '';
     if (text.isEmpty) return const {};
     return {
@@ -63,6 +66,7 @@ class ApiCatalogRepository implements CatalogRepository {
     int offset = 0,
     int limit = 20,
     String? town,
+    int? townId,
   }) async {
     final response = await _apiClient.dio.get<Object?>(
       '/catalog/medicines',
@@ -72,6 +76,7 @@ class ApiCatalogRepository implements CatalogRepository {
         offset: offset,
         limit: limit,
         town: town,
+        townId: townId,
       ),
     );
     final data = response.data;
@@ -89,10 +94,10 @@ class ApiCatalogRepository implements CatalogRepository {
 
   /// Only offers from pharmacies serving [town] (roadmap #8).
   @override
-  Future<MedicineDetail> detail(int medicineId, {String? town}) async {
+  Future<MedicineDetail> detail(int medicineId, {String? town, int? townId}) async {
     final response = await _apiClient.dio.get<Object?>(
       '/catalog/medicines/$medicineId',
-      queryParameters: townQuery(town),
+      queryParameters: townQuery(town, townId: townId),
     );
     final data = response.data;
     if (data is! Map) throw const FormatException('Unexpected medicine reply');

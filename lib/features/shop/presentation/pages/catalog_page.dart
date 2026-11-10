@@ -76,6 +76,7 @@ class _CatalogPageState extends State<CatalogPage> {
         offset: more ? _items.length : 0,
         limit: _pageSize,
         town: widget.dependencies.towns.town?.displayName,
+        townId: widget.dependencies.towns.town?.id,
       );
       // A newer search started meanwhile: drop this answer.
       if (!mounted || request != _request) return;
@@ -144,6 +145,8 @@ class _CatalogPageState extends State<CatalogPage> {
       MaterialPageRoute<void>(
         builder: (_) => TownPickerPage(
           repository: widget.dependencies.coverage,
+          location: widget.dependencies.location,
+          useIds: widget.dependencies.townIds,
           store: widget.dependencies.towns,
         ),
       ),
@@ -185,6 +188,8 @@ class _CatalogPageState extends State<CatalogPage> {
         if (towns.town == null) {
           return TownPickerPage(
             repository: widget.dependencies.coverage,
+            location: widget.dependencies.location,
+            useIds: widget.dependencies.townIds,
             store: towns,
             onChosen: _load,
           );

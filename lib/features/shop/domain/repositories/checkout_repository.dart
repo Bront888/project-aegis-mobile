@@ -21,6 +21,9 @@ abstract class CheckoutRepository {
     /// The town the patient chose (roadmap #8). The server refuses a town the
     /// pharmacy does not serve with a fixed message. Production requires it.
     String? deliveryTown,
+
+    /// The town's id (contract update #10). Sent instead of [deliveryTown].
+    int? deliveryTownId,
   });
 
   Future<CheckoutOrder> getOrder(int orderId);

@@ -30,12 +30,16 @@ class ApiCheckoutRepository implements CheckoutRepository {
     required String deliveryAddress,
     required List<CheckoutItem> items,
     String? deliveryTown,
+    int? deliveryTownId,
   }) {
     final town = deliveryTown?.trim() ?? '';
     return {
       'pharmacy_id': pharmacyId,
       'delivery_address': deliveryAddress.trim(),
-      if (town.isNotEmpty)
+      // Contract update #10: an id replaces the typed name.
+      if (deliveryTownId != null)
+        'delivery_town_id': deliveryTownId
+      else if (town.isNotEmpty)
         'delivery_town': town.length > maxTownLength
             ? town.substring(0, maxTownLength)
             : town,
@@ -63,6 +67,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
     required String deliveryAddress,
     required List<CheckoutItem> items,
     String? deliveryTown,
+    int? deliveryTownId,
   }) async {
     final address = deliveryAddress.trim();
     if (items.isEmpty) {
@@ -82,6 +87,7 @@ class ApiCheckoutRepository implements CheckoutRepository {
           deliveryAddress: address,
           items: items,
           deliveryTown: deliveryTown,
+          deliveryTownId: deliveryTownId,
         ),
       );
       return _order(response.data);

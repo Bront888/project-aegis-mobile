@@ -48,6 +48,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
       MaterialPageRoute<void>(
         builder: (_) => TownPickerPage(
           repository: widget.dependencies.coverage,
+          location: widget.dependencies.location,
+          useIds: widget.dependencies.townIds,
           store: widget.dependencies.towns,
         ),
       ),
@@ -76,6 +78,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
         deliveryAddress: _address.text.trim(),
         items: widget.cart.toCheckoutItems(),
         deliveryTown: widget.dependencies.towns.town?.displayName,
+        deliveryTownId: widget.dependencies.towns.town?.id,
       );
 
       final reference = _prescription.text.trim();
