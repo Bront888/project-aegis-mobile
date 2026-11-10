@@ -4,6 +4,7 @@ import '../../../core/live/live_poller.dart';
 import '../../../features/admin/presentation/pages/admin_verification_page.dart';
 import '../../../core/network/api_client.dart';
 import '../../../features/auth/domain/entities/authenticated_user.dart';
+import '../../../features/courier/data/repositories/courier_balance_repository_impl.dart';
 import '../../../features/courier/data/repositories/courier_stats_repository_impl.dart';
 import '../../../features/courier/data/repositories/mock_courier_jobs_repository.dart';
 import '../../../features/courier/data/repositories/unconnected_courier_jobs_repository.dart';
@@ -208,7 +209,10 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               onOpenTab: _openTab,
             ),
             CourierJobsPage(repository: _courierJobs),
-            CourierEarningsPage(repository: _courierStats),
+            CourierEarningsPage(
+              repository: _courierStats,
+              balanceRepository: CourierBalanceRepositoryImpl(ApiClient()),
+            ),
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
         UserRole.admin => [

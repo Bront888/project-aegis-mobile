@@ -9,7 +9,13 @@ class PatientOrderModel extends PatientOrder {
     super.prescriptionRequired,
     super.isEmergency,
     super.deliveryTown,
+    super.deliveryCode,
+    super.deliveryFailedReason,
   });
+
+  /// Only a plain 4-digit string counts as a code.
+  static String? _code(Object? value) =>
+      value is String && RegExp(r'^\d{4}$').hasMatch(value) ? value : null;
 
   factory PatientOrderModel.fromJson(Map<String, dynamic> json) {
     return PatientOrderModel(
@@ -20,6 +26,8 @@ class PatientOrderModel extends PatientOrder {
       prescriptionRequired: json['prescription_required'] as bool? ?? false,
       isEmergency: json['is_emergency'] == true,
       deliveryTown: json['delivery_town'] as String?,
+      deliveryCode: _code(json['delivery_code']),
+      deliveryFailedReason: json['delivery_failed_reason'] as String?,
     );
   }
 }

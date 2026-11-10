@@ -13,6 +13,7 @@ import '../../../../app/presentation/widgets/skeleton.dart';
 import '../../../../app/presentation/widgets/state_views.dart';
 import '../../../../core/config/app_flags.dart';
 import '../../../../core/live/live_poller.dart';
+import '../../../shop/presentation/widgets/shop_widgets.dart' show DeliveryCodeCard;
 import '../../../tracking/data/tracking_repositories.dart';
 import '../../../tracking/domain/tracking_ports.dart';
 import '../../../tracking/presentation/widgets/rider_tracking_card.dart';
@@ -252,6 +253,26 @@ class _PatientOrderDetailPageState extends State<PatientOrderDetailPage> {
                   ),
                 ),
               ),
+              if (order.deliveryCode != null &&
+                  const {'processing', 'ready_for_delivery', 'out_for_delivery'}
+                      .contains(order.status)) ...[
+                const SizedBox(height: 12),
+                DeliveryCodeCard(code: order.deliveryCode!),
+                const SizedBox(height: 6),
+                Text(
+                  'Give this code to the rider only when your medicine is in your hands.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              if (order.status == 'delivery_failed') ...[
+                const SizedBox(height: 12),
+                Text(
+                  deliveryFailedText(order.deliveryFailedReason),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ],
               if (order.prescriptionRequired) ...[
                 const SizedBox(height: 12),
                 _PrescriptionCard(
@@ -484,4 +505,16 @@ class _OrderDetailMessage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Plain-words reason shown to the patient after a failed delivery.
+String deliveryFailedText(String? reason) {
+  final why = switch (reason) {
+    'no_answer' => 'the rider could not reach you by phone',
+    'not_home' => 'nobody was at the address',
+    'refused' => 'the delivery was refused',
+    'wrong_address' => 'the address could not be found',
+    _ => 'the rider could not complete it',
+  };
+  return 'We could not deliver this order: $why. OSBRONT will contact you about delivering again.';
 }

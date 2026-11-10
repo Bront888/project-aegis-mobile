@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:project_aegis_mobile/features/courier/data/models/courier_stats_model.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_job.dart';
 import 'package:project_aegis_mobile/features/courier/data/repositories/mock_courier_jobs_repository.dart';
 import 'package:project_aegis_mobile/features/courier/data/repositories/unconnected_courier_jobs_repository.dart';
 import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_jobs_repository.dart';
@@ -74,7 +75,7 @@ void main() {
       await r.startDelivery(102);
       expect((await r.getJobs()).active.single.isStarted, isTrue);
 
-      await r.completeDelivery(102);
+      await r.completeDelivery(102, deliveryCode: '1234');
       expect((await r.getJobs()).active, isEmpty);
     });
 
@@ -82,7 +83,44 @@ void main() {
       final r = repo();
       expect(() => r.acceptJob(999), throwsA(isA<CourierJobGone>()));
       expect(() => r.startDelivery(101), throwsA(isA<CourierJobGone>()));
-      expect(() => r.completeDelivery(101), throwsA(isA<CourierJobGone>()));
+      expect(() => r.completeDelivery(101, deliveryCode: '1234'), throwsA(isA<CourierJobGone>()));
+    });
+  });
+
+  group('delivery code and failed delivery (mock)', () {
+    MockCourierJobsRepository started() => MockCourierJobsRepository(
+          delay: Duration.zero,
+          active: const [CourierJob(id: 7, summary: 's', status: 'out_for_delivery')],
+          available: const [],
+        );
+
+    test('a wrong code is refused and the delivery stays open', () async {
+      final r = started();
+      expect(() => r.completeDelivery(7, deliveryCode: '0000'), throwsA(isA<WrongDeliveryCode>()));
+      expect((await r.getJobs()).active, hasLength(1));
+    });
+
+    test('five wrong tries lock the order, even for the right code', () async {
+      final r = started();
+      for (var i = 0; i < 5; i++) {
+        await r.completeDelivery(7, deliveryCode: '0000').then((_) {}, onError: (_) {});
+      }
+      expect(() => r.completeDelivery(7, deliveryCode: '1234'), throwsA(isA<DeliveryCodeLocked>()));
+    });
+
+    test('a failed delivery needs the rider to have called the patient', () async {
+      final r = started();
+      expect(
+        () => r.reportFailed(7, reason: FailureReason.noAnswer, calledPatient: false),
+        throwsA(isA<WrongDeliveryCode>()),
+      );
+      await r.reportFailed(7, reason: FailureReason.noAnswer, calledPatient: true);
+      expect((await r.getJobs()).active, isEmpty);
+    });
+
+    test('reasons use the server wire values', () {
+      expect(FailureReason.values.map((r) => r.wire),
+          ['no_answer', 'not_home', 'refused', 'wrong_address']);
     });
   });
 
@@ -92,6 +130,6 @@ void main() {
     expect(r.getJobs, throwsA(isA<CourierJobsUnavailable>()));
     expect(() => r.acceptJob(1), throwsA(isA<CourierJobsUnavailable>()));
     expect(() => r.startDelivery(1), throwsA(isA<CourierJobsUnavailable>()));
-    expect(() => r.completeDelivery(1), throwsA(isA<CourierJobsUnavailable>()));
+    expect(() => r.completeDelivery(1, deliveryCode: '1234'), throwsA(isA<CourierJobsUnavailable>()));
   });
 }

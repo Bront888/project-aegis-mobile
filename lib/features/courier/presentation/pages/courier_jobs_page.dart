@@ -108,30 +108,31 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
       );
 
   Future<void> _complete(CourierJob job) async {
-    final confirmed = await showDialog<bool>(
+    final code = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Mark as delivered?'),
-        content: const Text(
-          'Only confirm once the medicine has been handed to the patient.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Not yet'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delivered'),
-          ),
-        ],
-      ),
+      builder: (_) => const _DeliveryCodeDialog(),
     );
-    if (confirmed != true || !mounted) return;
+    if (code == null || !mounted) return;
     await _perform(
-      () => _controller.complete(job.id),
+      () => _controller.complete(job.id, code),
       'Delivered. Great work!',
+    );
+  }
+
+  Future<void> _failed(CourierJob job) async {
+    final result = await showDialog<_FailedReport>(
+      context: context,
+      builder: (_) => const _FailedDeliveryDialog(),
+    );
+    if (result == null || !mounted) return;
+    await _perform(
+      () => _controller.reportFailed(
+        job.id,
+        reason: result.reason,
+        calledPatient: true,
+        note: result.note,
+      ),
+      'Reported. OSBRONT will follow up.',
     );
   }
 
@@ -206,6 +207,7 @@ class _CourierJobsPageState extends State<CourierJobsPage> {
                     ? Icons.check_circle_outline_rounded
                     : Icons.navigation_outlined,
                 onAction: () => job.isStarted ? _complete(job) : _start(job),
+                onFailed: job.isStarted ? () => _failed(job) : null,
               ),
           ],
           if (snapshot.available.isNotEmpty) ...[
@@ -275,6 +277,7 @@ class _JobCard extends StatelessWidget {
     required this.actionLabel,
     required this.actionIcon,
     required this.onAction,
+    this.onFailed,
   });
 
   final CourierJob job;
@@ -282,6 +285,9 @@ class _JobCard extends StatelessWidget {
   final String actionLabel;
   final IconData actionIcon;
   final VoidCallback onAction;
+
+  /// Shown on a started delivery: "I couldn't deliver".
+  final VoidCallback? onFailed;
 
   @override
   Widget build(BuildContext context) {
@@ -350,6 +356,11 @@ class _JobCard extends StatelessWidget {
                   : Icon(actionIcon),
               label: Text(actionLabel),
             ),
+            if (onFailed != null)
+              TextButton(
+                onPressed: busy ? null : onFailed,
+                child: const Text('I couldn’t deliver'),
+              ),
           ],
         ),
       ),
@@ -388,6 +399,149 @@ class _DetailRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Asks for the patient's 4-digit code. Held only in this dialog; never
+/// stored, logged or shown again.
+class _DeliveryCodeDialog extends StatefulWidget {
+  const _DeliveryCodeDialog();
+
+  @override
+  State<_DeliveryCodeDialog> createState() => _DeliveryCodeDialogState();
+}
+
+class _DeliveryCodeDialogState extends State<_DeliveryCodeDialog> {
+  final _code = TextEditingController();
+
+  @override
+  void dispose() {
+    _code.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = RegExp(r'^\d{4}$').hasMatch(_code.text);
+    return AlertDialog(
+      title: const Text('Enter the delivery code'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Ask the patient for their 4-digit code once the medicine is in their hands.',
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _code,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            enableSuggestions: false,
+            autocorrect: false,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            onChanged: (_) => setState(() {}),
+            decoration: const InputDecoration(
+              labelText: 'Delivery code',
+              counterText: '',
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: ready ? () => Navigator.of(context).pop(_code.text) : null,
+          child: const Text('Delivered'),
+        ),
+      ],
+    );
+  }
+}
+
+class _FailedReport {
+  const _FailedReport(this.reason, this.note);
+  final FailureReason reason;
+  final String? note;
+}
+
+/// The rider must confirm they called the patient before reporting a failure.
+class _FailedDeliveryDialog extends StatefulWidget {
+  const _FailedDeliveryDialog();
+
+  @override
+  State<_FailedDeliveryDialog> createState() => _FailedDeliveryDialogState();
+}
+
+class _FailedDeliveryDialogState extends State<_FailedDeliveryDialog> {
+  final _note = TextEditingController();
+  FailureReason? _reason;
+  bool _called = false;
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Delivery failed'),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final reason in FailureReason.values)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  _reason == reason
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                ),
+                title: Text(reason.label),
+                onTap: () => setState(() => _reason = reason),
+              ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: _called,
+              onChanged: (v) => setState(() => _called = v ?? false),
+              title: const Text('I called the patient'),
+            ),
+            TextField(
+              controller: _note,
+              maxLength: 300,
+              maxLines: 2,
+              decoration: const InputDecoration(labelText: 'Note (optional)'),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('Back'),
+        ),
+        FilledButton(
+          onPressed: _reason != null && _called
+              ? () {
+                  final note = _note.text.trim();
+                  Navigator.of(context).pop(
+                    _FailedReport(_reason!, note.isEmpty ? null : note),
+                  );
+                }
+              : null,
+          child: const Text('Report'),
+        ),
+      ],
     );
   }
 }

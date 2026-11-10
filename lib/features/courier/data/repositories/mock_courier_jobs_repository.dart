@@ -70,10 +70,37 @@ class MockCourierJobsRepository implements CourierJobsRepository {
   }
 
   @override
-  Future<void> completeDelivery(int orderId) async {
+  Future<void> completeDelivery(
+    int orderId, {
+    required String deliveryCode,
+  }) async {
     await _wait();
+    final index = _active.indexWhere((job) => job.id == orderId);
+    if (index < 0) throw const CourierJobGone();
+    if (_locked) throw const DeliveryCodeLocked();
+    if (deliveryCode != demoDeliveryCode) {
+      if (++_wrongTries >= 5) _locked = true;
+      throw const WrongDeliveryCode();
+    }
+    _active.removeAt(index);
+  }
+
+  @override
+  Future<void> reportFailed(
+    int orderId, {
+    required FailureReason reason,
+    required bool calledPatient,
+    String? note,
+  }) async {
+    await _wait();
+    if (!calledPatient) throw const WrongDeliveryCode();
     final index = _active.indexWhere((job) => job.id == orderId);
     if (index < 0) throw const CourierJobGone();
     _active.removeAt(index);
   }
+
+  /// Demo code for the sample jobs.
+  static const demoDeliveryCode = '1234';
+  int _wrongTries = 0;
+  bool _locked = false;
 }

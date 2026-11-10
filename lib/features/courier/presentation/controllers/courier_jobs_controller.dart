@@ -47,8 +47,25 @@ class CourierJobsController extends ChangeNotifier {
   Future<String?> startDelivery(int orderId) =>
       _run(orderId, () => _repository.startDelivery(orderId));
 
-  Future<String?> complete(int orderId) => _run(orderId, () async {
-        await _repository.completeDelivery(orderId);
+  Future<String?> complete(int orderId, String deliveryCode) =>
+      _run(orderId, () async {
+        await _repository.completeDelivery(orderId, deliveryCode: deliveryCode);
+        onDeliveryFinished?.call();
+      });
+
+  Future<String?> reportFailed(
+    int orderId, {
+    required FailureReason reason,
+    required bool calledPatient,
+    String? note,
+  }) =>
+      _run(orderId, () async {
+        await _repository.reportFailed(
+          orderId,
+          reason: reason,
+          calledPatient: calledPatient,
+          note: note,
+        );
         onDeliveryFinished?.call();
       });
 
@@ -62,6 +79,10 @@ class CourierJobsController extends ChangeNotifier {
       await action();
     } on CourierJobsUnavailable {
       failure = 'Deliveries are not connected yet.';
+    } on WrongDeliveryCode {
+      failure = 'That code is not right. Ask the patient to check it.';
+    } on DeliveryCodeLocked {
+      failure = 'Too many wrong tries. Contact OSBRONT.';
     } on CourierJobGone {
       failure = 'That job is no longer available.';
     } catch (error) {

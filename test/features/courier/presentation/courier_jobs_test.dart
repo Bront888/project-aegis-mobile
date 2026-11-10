@@ -57,7 +57,7 @@ void main() {
       expect(await settle(tester, controller.startDelivery(101)), isNull);
       expect(controller.snapshot.active.single.isStarted, isTrue);
 
-      expect(await settle(tester, controller.complete(101)), isNull);
+      expect(await settle(tester, controller.complete(101, '1234')), isNull);
       expect(controller.snapshot.active, isEmpty);
 
       controller.dispose();
@@ -77,11 +77,11 @@ void main() {
       await settle(tester, controller.startDelivery(101));
       expect(finished, 0);
 
-      await settle(tester, controller.complete(101));
+      await settle(tester, controller.complete(101, '1234'));
       expect(finished, 1);
 
       // A job that is gone cannot be completed: nothing is announced.
-      await settle(tester, controller.complete(999));
+      await settle(tester, controller.complete(999, '1234'));
       expect(finished, 1);
 
       controller.dispose();
@@ -156,8 +156,12 @@ void main() {
 
       await tester.tap(find.text('Mark delivered'));
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Mark as delivered?'), findsOneWidget);
+      expect(find.text('Enter the delivery code'), findsOneWidget);
 
+      // Delivered stays off until all four digits are in.
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Delivered')).onPressed, isNull);
+      await tester.enterText(find.byType(TextField), '1234');
+      await tester.pump();
       await tester.tap(find.text('Delivered'));
       await pumpLoaded(tester);
       expect(find.text('Active now'), findsNothing);
@@ -185,7 +189,7 @@ void main() {
 
       await tester.tap(find.text('Mark delivered'));
       await tester.pump(const Duration(milliseconds: 400));
-      await tester.tap(find.text('Not yet'));
+      await tester.tap(find.text('Cancel'));
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.text('Mark delivered'), findsOneWidget);

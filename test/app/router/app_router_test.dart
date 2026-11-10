@@ -120,7 +120,15 @@ class _FakeCourierJobsRepository implements CourierJobsRepository {
   Future<void> startDelivery(int orderId) async {}
 
   @override
-  Future<void> completeDelivery(int orderId) async {}
+  Future<void> completeDelivery(int orderId, {required String deliveryCode}) async {}
+
+  @override
+  Future<void> reportFailed(
+    int orderId, {
+    required FailureReason reason,
+    required bool calledPatient,
+    String? note,
+  }) async {}
 }
 
 void main() {

@@ -20,6 +20,18 @@ class UnconnectedCourierJobsRepository implements CourierJobsRepository {
       throw const CourierJobsUnavailable();
 
   @override
-  Future<void> completeDelivery(int orderId) async =>
+  Future<void> completeDelivery(
+    int orderId, {
+    required String deliveryCode,
+  }) async =>
+      throw const CourierJobsUnavailable();
+
+  @override
+  Future<void> reportFailed(
+    int orderId, {
+    required FailureReason reason,
+    required bool calledPatient,
+    String? note,
+  }) async =>
       throw const CourierJobsUnavailable();
 }

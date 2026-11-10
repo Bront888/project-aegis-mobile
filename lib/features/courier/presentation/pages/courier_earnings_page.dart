@@ -11,6 +11,7 @@ import '../../../../core/format/dates.dart';
 import '../../../../core/format/money.dart';
 import '../../../../core/live/live_poller.dart';
 import '../../../../core/network/api_error_message.dart';
+import '../../domain/entities/courier_balance.dart';
 import '../../domain/entities/courier_stats.dart';
 import '../../domain/repositories/courier_stats_repository.dart';
 
@@ -18,11 +19,15 @@ import '../../domain/repositories/courier_stats_repository.dart';
 class CourierEarningsPage extends StatefulWidget {
   const CourierEarningsPage({
     required this.repository,
+    this.balanceRepository,
     this.pollInterval = const Duration(seconds: 15),
     super.key,
   });
 
   final CourierStatsRepository repository;
+
+  /// `GET /courier/balance`. When null the balance card is left out.
+  final CourierBalanceRepository? balanceRepository;
   final Duration pollInterval;
 
   @override
@@ -128,6 +133,8 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
         children: [
           if (_poller.isStale) const StaleBanner(),
+          if (widget.balanceRepository != null)
+            _BalanceCard(repository: widget.balanceRepository!),
           OsbrontEntrance(
             child: Container(
               padding: const EdgeInsets.all(AppSpacing.xl),
@@ -229,6 +236,70 @@ class _CourierEarningsPageState extends State<CourierEarningsPage> {
               ),
         ],
       ),
+    );
+  }
+}
+
+/// What OSBRONT owes the rider and the next payout date. A failure just hides
+/// the card; the stats below still work.
+class _BalanceCard extends StatefulWidget {
+  const _BalanceCard({required this.repository});
+
+  final CourierBalanceRepository repository;
+
+  @override
+  State<_BalanceCard> createState() => _BalanceCardState();
+}
+
+class _BalanceCardState extends State<_BalanceCard> {
+  late final Future<CourierBalance?> _future =
+      widget.repository.getBalance().then<CourierBalance?>((b) => b).catchError((_) => null);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return FutureBuilder<CourierBalance?>(
+      future: _future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: SkeletonBox(height: 88),
+          );
+        }
+        final balance = snapshot.data;
+        if (balance == null) return const SizedBox.shrink();
+        final date = balance.nextPayoutDate;
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            border: Border.all(
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Balance to be paid', style: theme.textTheme.labelLarge),
+              const SizedBox(height: 4),
+              Text(
+                formatNaira(balance.balanceKobo),
+                style: theme.textTheme.headlineSmall
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Earned this month: ${formatNaira(balance.earnedThisMonthKobo)}'
+                '${date == null ? '' : ' · Next payout ${date.day}/${date.month}/${date.year}'}',
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
