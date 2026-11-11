@@ -7,7 +7,7 @@ import '../../../features/auth/domain/entities/authenticated_user.dart';
 import '../../../features/courier/data/repositories/courier_balance_repository_impl.dart';
 import '../../../features/courier/data/repositories/courier_stats_repository_impl.dart';
 import '../../../features/courier/data/repositories/mock_courier_jobs_repository.dart';
-import '../../../features/courier/data/repositories/unconnected_courier_jobs_repository.dart';
+import '../../../features/courier/data/repositories/courier_jobs_repository_impl.dart';
 import '../../../features/courier/domain/entities/courier_balance.dart';
 import '../../../features/courier/domain/repositories/courier_jobs_repository.dart';
 import '../../../features/courier/domain/repositories/courier_stats_repository.dart';
@@ -132,13 +132,12 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
   late final CourierStatsRepository _courierStats =
       widget.courierStatsRepository ?? CourierStatsRepositoryImpl(ApiClient());
 
-  /// Real builds show an honest "not connected yet" board until the job
-  /// endpoints are in the API contract. Demo builds can opt in to sample jobs
-  /// with `--dart-define=OSBRONT_MOCK_JOBS=true`.
+  /// Real builds use the live job board. Demo builds can opt in to sample
+  /// jobs with `--dart-define=OSBRONT_MOCK_JOBS=true`.
   late final CourierJobsRepository _courierJobs = widget.courierJobsRepository ??
       (const bool.fromEnvironment('OSBRONT_MOCK_JOBS')
           ? MockCourierJobsRepository()
-          : const UnconnectedCourierJobsRepository());
+          : CourierJobsRepositoryImpl(ApiClient()));
 
   void _openTab(int index) => setState(() => _currentIndex = index);
 

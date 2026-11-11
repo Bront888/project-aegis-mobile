@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/location_repository_impl.dart';
+import '../../data/town_request_repository_impl.dart';
 import '../../data/mock_location_repository.dart';
 import '../../domain/location.dart';
 import '../widgets/location_picker.dart';
@@ -44,17 +45,8 @@ LocationRepository defaultLocationRepository() => AppFlags.townIds
     ? LocationRepositoryImpl(ApiClient())
     : MockLocationRepository();
 
-/// The "town not listed" request has no endpoint yet. While the flag is on
-/// this refuses honestly, so nobody is told a request was sent when it was
-/// not. With the flag off it is the demo recorder.
+/// "My town isn't listed": the real endpoint when `OSBRONT_TOWN_IDS` is on,
+/// the demo recorder otherwise.
 TownRequestRepository defaultTownRequestRepository() => AppFlags.townIds
-    ? const UnavailableTownRequestRepository()
+    ? TownRequestRepositoryImpl(ApiClient())
     : MockTownRequestRepository();
-
-class UnavailableTownRequestRepository implements TownRequestRepository {
-  const UnavailableTownRequestRepository();
-
-  @override
-  Future<void> request({required int lgaId, required String name}) =>
-      Future.error(StateError('No endpoint for town requests yet'));
-}

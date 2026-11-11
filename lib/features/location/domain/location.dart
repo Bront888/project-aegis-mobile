@@ -96,4 +96,5 @@ enum NotListedMode {
 }
 
 /// Credit required by the OpenStreetMap licence (ODbL).
-const String osmCredit = '© OpenStreetMap contributors';
+const String osmCredit =
+    '© OpenStreetMap contributors · Boundaries: GRID3, CC BY 4.0';
