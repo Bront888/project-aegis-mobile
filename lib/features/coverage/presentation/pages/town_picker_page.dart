@@ -68,6 +68,8 @@ class _TownPickerPageState extends State<TownPickerPage> {
     }
     await widget.store.select(town);
     if (!mounted) return;
+    // Leave the checking skeleton, in case the caller keeps this page open.
+    setState(() => _phase = _Phase.picking);
     final done = widget.onChosen;
     if (done != null) {
       done();

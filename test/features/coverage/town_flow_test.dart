@@ -28,8 +28,12 @@ class _Failing implements CoverageRepository {
     throw error;
   }
 
+  // The picker checks coverage with covered(), so that is where it must fail.
   @override
-  Future<bool> covered(Town town) async => false;
+  Future<bool> covered(Town town) async {
+    calls++;
+    throw error;
+  }
 }
 
 class _Recording extends MockCatalogRepository {
