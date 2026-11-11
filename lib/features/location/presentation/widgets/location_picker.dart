@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/widgets/skeleton.dart';
@@ -37,6 +39,10 @@ enum _View { list, notListedPatient, notListedPartner, requestSent }
 class _LocationPickerState extends State<LocationPicker> {
   static const _searchFrom = 8;
 
+  /// The server returns at most 500 towns for an LGA. A list that long may be
+  /// cut off, so searching then asks the server (which also ignores accents).
+  static const _serverListCap = 500;
+
   final _search = TextEditingController();
   final _requested = TextEditingController();
   PlaceOption? _state;
@@ -45,9 +51,12 @@ class _LocationPickerState extends State<LocationPicker> {
   _View _view = _View.list;
   bool _sending = false;
   String? _requestError;
+  bool _townsCapped = false;
+  Timer? _debounce;
 
   @override
   void dispose() {
+    _debounce?.cancel();
     _search.dispose();
     _requested.dispose();
     super.dispose();
@@ -56,9 +65,34 @@ class _LocationPickerState extends State<LocationPicker> {
   // Block bodies: an arrow would hand the Future back to setState. The error
   // can land before the FutureBuilder listens, so mark it handled here.
   void _load(Future<List<PlaceOption>> future) {
+    _debounce?.cancel();
     setState(() {
       _search.clear();
+      _townsCapped = false;
       _future = future..ignore();
+    });
+  }
+
+  /// Loads the towns of the chosen LGA and notes whether the list was capped.
+  void _loadTowns(int lgaId) {
+    final future = widget.repository.towns(lgaId).then((list) {
+      if (mounted) _townsCapped = list.length >= _serverListCap;
+      return list;
+    });
+    _load(future);
+  }
+
+  void _onSearchChanged(int step) {
+    setState(() {});
+    if (step != 2 || !_townsCapped) return;
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () {
+      if (!mounted || _lga == null) return;
+      setState(() {
+        _future = widget.repository
+            .towns(_lga!.id, search: _search.text.trim())
+          ..ignore();
+      });
     });
   }
 
@@ -68,7 +102,7 @@ class _LocationPickerState extends State<LocationPicker> {
     } else if (_lga == null) {
       _load(widget.repository.lgas(_state!.id));
     } else {
-      _load(widget.repository.towns(_lga!.id));
+      _loadTowns(_lga!.id);
     }
   }
 
@@ -80,7 +114,7 @@ class _LocationPickerState extends State<LocationPicker> {
 
   void _chooseLga(PlaceOption lga) {
     _lga = lga;
-    _load(widget.repository.towns(lga.id));
+    _loadTowns(lga.id);
   }
 
   void _backToStates() {
@@ -229,7 +263,7 @@ class _LocationPickerState extends State<LocationPicker> {
         final query = _search.text.trim().toLowerCase();
         final shown = [
           for (final o in items)
-            if (query.isEmpty || o.name.toLowerCase().contains(query)) o,
+            if (query.isEmpty || _townsCapped || o.name.toLowerCase().contains(query)) o,
         ];
 
         Widget body;
@@ -245,11 +279,11 @@ class _LocationPickerState extends State<LocationPicker> {
         } else {
           body = Column(
             children: [
-              if (items.length > _searchFrom) ...[
+              if (items.length > _searchFrom || _townsCapped) ...[
                 TextField(
                   controller: _search,
                   maxLength: 40,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => _onSearchChanged(step),
                   decoration: InputDecoration(
                     labelText: 'Search ${heading.toLowerCase()}',
                     prefixIcon: const Icon(Icons.search),
