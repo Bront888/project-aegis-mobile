@@ -24,6 +24,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
   flutter_lints: ^6.0.0
 
 flutter:
@@ -41,3 +42,13 @@ flutter_launcher_icons:
   adaptive_icon_foreground_inset: 24
   remove_alpha_ios: true
   background_color_ios: "#FFFFFF"
+
+# Static splash the OS shows for a split second before Flutter starts.
+# Generate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#071A3D"
+  image: assets/branding/osbront_main_logo.png
+  android_12:
+    color: "#071A3D"
+    image: assets/branding/osbront_main_logo.png
+    icon_background_color: "#FFFFFF"

@@ -15,7 +15,7 @@ import '../features/guest/presentation/pages/guest_entry_page.dart';
 import '../features/patient/domain/repositories/patient_care_repository.dart';
 import '../features/patient/domain/repositories/patient_orders_repository.dart';
 import 'router/app.router.dart';
-import 'presentation/widgets/skeleton.dart';
+import 'presentation/widgets/launch_splash.dart';
 
 class AuthGate extends StatefulWidget {
   AuthGate({
@@ -26,6 +26,7 @@ class AuthGate extends StatefulWidget {
     this.patientCareRepository,
     this.verificationRepository,
     this.contractRepository,
+    this.splashMinimum = Duration.zero,
   })  : secureStorage = secureStorage ?? SecureStorage(),
         sessionEvents = sessionEvents ?? SessionEvents.instance;
 
@@ -37,6 +38,10 @@ class AuthGate extends StatefulWidget {
   /// Reads `verification_status` for pharmacists and couriers.
   final VerificationRepository? verificationRepository;
   final ContractRepository? contractRepository;
+
+  /// Shortest time the branded splash stays up, so a fast session read does
+  /// not make it flash. The app passes a real value; tests leave it at zero.
+  final Duration splashMinimum;
 
   @override
   State<AuthGate> createState() => _AuthGateState();
@@ -63,7 +68,10 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Future<void> _restoreSession() async {
+    final started = DateTime.now();
     final user = await widget.secureStorage.readSession();
+    final wait = widget.splashMinimum - DateTime.now().difference(started);
+    if (wait > Duration.zero) await Future<void>.delayed(wait);
     if (!mounted) return;
     setState(() {
       _user = user;
@@ -154,7 +162,5 @@ class _SessionLoadingPage extends StatelessWidget {
   const _SessionLoadingPage();
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-        body: SafeArea(child: SkeletonHome()),
-      );
+  Widget build(BuildContext context) => const LaunchSplash();
 }

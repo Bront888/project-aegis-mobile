@@ -19,7 +19,7 @@ class AegisApp extends StatelessWidget {
       themeMode: ThemeMode.light,
       builder: (context, child) =>
           DemoDataLabel(child: child ?? const SizedBox.shrink()),
-      home: AuthGate(),
+      home: AuthGate(splashMinimum: const Duration(milliseconds: 1400)),
     );
   }
 }
