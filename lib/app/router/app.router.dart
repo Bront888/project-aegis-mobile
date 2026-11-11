@@ -10,6 +10,7 @@ import '../../features/pharmacist/domain/repositories/pharmacist_stats_repositor
 import '../../features/shop/presentation/shop_dependencies.dart';
 import '../presentation/pages/authenticated_shell.dart';
 import 'role_route_guard.dart';
+import '../../features/courier/domain/entities/courier_balance.dart';
 import '../../features/courier/domain/repositories/courier_jobs_repository.dart';
 import '../../features/courier/domain/repositories/courier_stats_repository.dart';
 
@@ -27,6 +28,7 @@ class AppRouter {
     PayoutAccountRepository? payoutAccountRepository,
     CourierStatsRepository? courierStatsRepository,
     CourierJobsRepository? courierJobsRepository,
+    CourierBalanceRepository? courierBalanceRepository,
     ShopDependencies? shopDependencies,
     Widget? adminVerificationPage,
   }) {
@@ -41,6 +43,7 @@ class AppRouter {
       payoutAccountRepository: payoutAccountRepository,
       courierStatsRepository: courierStatsRepository,
       courierJobsRepository: courierJobsRepository,
+      courierBalanceRepository: courierBalanceRepository,
       shopDependencies: shopDependencies,
       adminVerificationPage: adminVerificationPage,
     );

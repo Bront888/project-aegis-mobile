@@ -15,6 +15,7 @@ import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pha
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_orders_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/domain/repositories/pharmacist_stats_repository.dart';
 import 'package:project_aegis_mobile/features/pharmacist/presentation/pages/pharmacist_home_page.dart';
+import 'package:project_aegis_mobile/features/courier/domain/entities/courier_balance.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_job.dart';
 import 'package:project_aegis_mobile/features/courier/domain/entities/courier_stats.dart';
 import 'package:project_aegis_mobile/features/courier/domain/repositories/courier_jobs_repository.dart';
@@ -109,6 +110,12 @@ class _FakeCourierStatsRepository implements CourierStatsRepository {
       );
 }
 
+class _FakeCourierBalanceRepository implements CourierBalanceRepository {
+  @override
+  Future<CourierBalance> getBalance() async =>
+      const CourierBalance(balanceKobo: 0, earnedThisMonthKobo: 0);
+}
+
 class _FakeCourierJobsRepository implements CourierJobsRepository {
   @override
   Future<CourierJobsSnapshot> getJobs() async => const CourierJobsSnapshot();
@@ -177,6 +184,8 @@ void main() {
               role == UserRole.courier ? _FakeCourierStatsRepository() : null,
           courierJobsRepository:
               role == UserRole.courier ? _FakeCourierJobsRepository() : null,
+          courierBalanceRepository:
+              role == UserRole.courier ? _FakeCourierBalanceRepository() : null,
           adminVerificationPage: role == UserRole.admin
               ? const AuthenticatedSectionPage(
                   title: 'Professional Verification',

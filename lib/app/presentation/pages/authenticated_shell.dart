@@ -8,6 +8,7 @@ import '../../../features/courier/data/repositories/courier_balance_repository_i
 import '../../../features/courier/data/repositories/courier_stats_repository_impl.dart';
 import '../../../features/courier/data/repositories/mock_courier_jobs_repository.dart';
 import '../../../features/courier/data/repositories/unconnected_courier_jobs_repository.dart';
+import '../../../features/courier/domain/entities/courier_balance.dart';
 import '../../../features/courier/domain/repositories/courier_jobs_repository.dart';
 import '../../../features/courier/domain/repositories/courier_stats_repository.dart';
 import '../../../features/courier/presentation/pages/courier_earnings_page.dart';
@@ -51,6 +52,7 @@ class AuthenticatedShell extends StatefulWidget {
     this.payoutAccountRepository,
     this.courierStatsRepository,
     this.courierJobsRepository,
+    this.courierBalanceRepository,
     this.shopDependencies,
     this.adminVerificationPage,
     super.key,
@@ -66,6 +68,7 @@ class AuthenticatedShell extends StatefulWidget {
   final PayoutAccountRepository? payoutAccountRepository;
   final CourierStatsRepository? courierStatsRepository;
   final CourierJobsRepository? courierJobsRepository;
+  final CourierBalanceRepository? courierBalanceRepository;
   final ShopDependencies? shopDependencies;
   final Widget? adminVerificationPage;
 
@@ -122,6 +125,10 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
           : ApiPharmacistInventoryRepository(ApiClient()));
 
   // Created on first use, so only couriers build them.
+  late final CourierBalanceRepository _courierBalance =
+      widget.courierBalanceRepository ??
+      CourierBalanceRepositoryImpl(ApiClient());
+
   late final CourierStatsRepository _courierStats =
       widget.courierStatsRepository ?? CourierStatsRepositoryImpl(ApiClient());
 
@@ -211,7 +218,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
             CourierJobsPage(repository: _courierJobs),
             CourierEarningsPage(
               repository: _courierStats,
-              balanceRepository: CourierBalanceRepositoryImpl(ApiClient()),
+              balanceRepository: _courierBalance,
             ),
             RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
           ],
