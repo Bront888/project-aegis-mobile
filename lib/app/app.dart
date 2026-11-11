@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/update/app_update.dart';
 import 'app_navigator.dart';
 import 'auth_gate.dart';
 import 'presentation/widgets/demo_data_label.dart';
@@ -19,7 +20,9 @@ class AegisApp extends StatelessWidget {
       themeMode: ThemeMode.light,
       builder: (context, child) =>
           DemoDataLabel(child: child ?? const SizedBox.shrink()),
-      home: AuthGate(splashMinimum: const Duration(milliseconds: 1400)),
+      home: UpdateGate(
+        child: AuthGate(splashMinimum: const Duration(milliseconds: 1400)),
+      ),
     );
   }
 }
