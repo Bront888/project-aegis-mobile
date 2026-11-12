@@ -32,8 +32,14 @@ jobs:
       - name: Get Flutter dependencies
         run: flutter pub get
 
+      # Field-test builds talk to STAGING and use the real State/LGA/Town lists.
+      # Without these flags the app points at production and shows demo places.
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release \
+            --dart-define=OSBRONT_API_BASE_URL=https://osbront-staging-backend.onrender.com \
+            --dart-define=OSBRONT_STAGING=true \
+            --dart-define=OSBRONT_TOWN_IDS=true
 
       - name: Write Firebase service account
         env:
