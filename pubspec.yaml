@@ -41,7 +41,7 @@ flutter_launcher_icons:
   min_sdk_android: 21
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: "assets/branding/osbront_main_logo.png"
-  adaptive_icon_foreground_inset: 24
+  adaptive_icon_foreground_inset: 28
   remove_alpha_ios: true
   background_color_ios: "#FFFFFF"
 
@@ -52,5 +52,6 @@ flutter_native_splash:
   image: assets/branding/osbront_main_logo.png
   android_12:
     color: "#071A3D"
-    image: assets/branding/osbront_main_logo.png
+    # Padded: Android 12+ crops the splash icon to a circle.
+    image: assets/branding/osbront_splash_icon.png
     icon_background_color: "#FFFFFF"

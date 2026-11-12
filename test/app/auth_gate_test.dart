@@ -61,7 +61,8 @@ void main() {
     await tester.tap(find.text('View profile'));
     await tester.pump();
 
-    expect(find.text('Profile'), findsOneWidget);
+    // "View profile" switches to the Profile tab (same page as the nav bar).
+    expect(find.widgetWithText(AppBar, 'Profile'), findsOneWidget);
 
     await tester.scrollUntilVisible(
       find.text('Log out'),

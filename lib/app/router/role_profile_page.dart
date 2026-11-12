@@ -21,8 +21,12 @@ class RoleProfilePage extends StatefulWidget {
     required this.onLogout,
     this.profileRepository,
     this.payoutAccountRepository,
+    this.onBack,
     super.key,
   });
+
+  /// Set when the page is a bottom-nav tab: a back arrow returns to Home.
+  final VoidCallback? onBack;
 
   final AuthenticatedUser user;
   final VoidCallback onLogout;
@@ -113,6 +117,8 @@ class _RoleProfilePageState extends State<RoleProfilePage> {
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
+        leading:
+            widget.onBack != null ? BackButton(onPressed: widget.onBack) : null,
         title: const Text('Profile'),
         actions: [
           TextButton(

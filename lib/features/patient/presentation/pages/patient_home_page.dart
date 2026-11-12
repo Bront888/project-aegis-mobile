@@ -28,8 +28,14 @@ class PatientHomePage extends StatefulWidget {
     this.shopDependencies,
     this.cart,
     this.ordersRepository,
+    this.onOpenTab,
     super.key,
   });
+
+  /// Inside the authenticated shell: switches the bottom-nav tab, so "View
+  /// profile" opens the same Profile tab as the nav bar.
+  final ValueChanged<int>? onOpenTab;
+  static const int profileTab = 3;
 
   final AuthenticatedUser user;
   final VoidCallback onLogout;
@@ -69,6 +75,10 @@ class _PatientHomePageState extends State<PatientHomePage> {
   }
 
   void _openProfile() {
+    if (widget.onOpenTab != null) {
+      widget.onOpenTab!(PatientHomePage.profileTab);
+      return;
+    }
     _push(
       PatientProfilePage(
         user: widget.user,

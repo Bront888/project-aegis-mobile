@@ -93,4 +93,26 @@ void main() {
     expect(loggedOut, isFalse);
     expect(find.text('Log out?'), findsNothing);
   });
+
+  testWidgets('as a tab, the back arrow calls onBack (never a dead arrow)',
+      (tester) async {
+    var back = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: PatientProfilePage(user: user, onBack: () => back++),
+      ),
+    );
+
+    await tester.tap(find.byType(BackButton));
+    expect(back, 1);
+  });
+
+  testWidgets('as a root page with nothing to pop, no back arrow shows',
+      (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: PatientProfilePage(user: user)),
+    );
+
+    expect(find.byType(BackButton), findsNothing);
+  });
 }

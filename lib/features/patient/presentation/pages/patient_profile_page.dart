@@ -16,12 +16,17 @@ class PatientProfilePage extends StatefulWidget {
     required this.user,
     this.onLogout,
     this.profileRepository,
+    this.onBack,
     super.key,
   });
 
   final AuthenticatedUser user;
   final VoidCallback? onLogout;
   final PatientProfileRepository? profileRepository;
+
+  /// Set when the page is a bottom-nav tab (nothing to pop): the back arrow
+  /// returns to the Home tab instead.
+  final VoidCallback? onBack;
 
   @override
   State<PatientProfilePage> createState() => _PatientProfilePageState();
@@ -106,7 +111,10 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
     return Scaffold(
       backgroundColor: colors.surface,
       appBar: AppBar(
-        leading: const BackButton(),
+        leading: widget.onBack != null
+            ? BackButton(onPressed: widget.onBack)
+            : (Navigator.of(context).canPop() ? const BackButton() : null),
+        automaticallyImplyLeading: false,
         title: const Text('Profile'),
         actions: [
           TextButton(

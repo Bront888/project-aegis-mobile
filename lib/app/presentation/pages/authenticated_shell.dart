@@ -182,10 +182,15 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               shopDependencies: _shop,
               cart: _cart,
               ordersRepository: widget.patientOrdersRepository,
+              onOpenTab: _openTab,
             ),
             PatientOrdersPage(repository: widget.patientOrdersRepository),
             PatientCarePage(repository: widget.patientCareRepository),
-            PatientProfilePage(user: widget.user, onLogout: widget.onLogout),
+            PatientProfilePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              onBack: () => _openTab(0),
+            ),
           ],
         UserRole.pharmacist => [
             PharmacistHomePage(
@@ -206,6 +211,7 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               user: widget.user,
               onLogout: widget.onLogout,
               payoutAccountRepository: widget.payoutAccountRepository,
+              onBack: () => _openTab(0),
             ),
           ],
         UserRole.courier => [
@@ -219,7 +225,11 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               repository: _courierStats,
               balanceRepository: _courierBalance,
             ),
-            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+            RoleProfilePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              onBack: () => _openTab(0),
+            ),
           ],
         UserRole.admin => [
             RoleHomePage(
@@ -235,7 +245,11 @@ class _AuthenticatedShellState extends State<AuthenticatedShell> {
               subtitle: 'Pharmacy administration will appear here.',
               icon: Icons.local_pharmacy_outlined,
             ),
-            RoleProfilePage(user: widget.user, onLogout: widget.onLogout),
+            RoleProfilePage(
+              user: widget.user,
+              onLogout: widget.onLogout,
+              onBack: () => _openTab(0),
+            ),
           ],
       };
 
