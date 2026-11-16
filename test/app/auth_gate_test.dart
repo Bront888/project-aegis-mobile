@@ -113,7 +113,7 @@ void main() {
       findsOneWidget,
     );
     // Sign-in opens straight away.
-    expect(find.text('Sign in as'), findsOneWidget);
+    expect(find.text('Continue as'), findsOneWidget);
   });
 }
 

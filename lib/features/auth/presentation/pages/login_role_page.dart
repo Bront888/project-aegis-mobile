@@ -1,21 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/presentation/widgets/osbront_hero_header.dart';
 import '../../../../app/theme/app_theme.dart';
 import '../../domain/entities/authenticated_user.dart';
-import 'login_page.dart';
+import 'role_intro_page.dart';
 
+/// "Continue as": the person picks Patient, Pharmacist or Courier, then sees
+/// that role's intro screen with Log in and Create account. Figma "05 Role
+/// selection" (approved 16 Nov, heading changed to "Continue as").
 class LoginRolePage extends StatelessWidget {
   const LoginRolePage({super.key, this.onAuthenticated});
 
   final VoidCallback? onAuthenticated;
 
-  void _openLogin(BuildContext context, UserRole role) {
+  void _open(BuildContext context, UserRole role) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => LoginPage(
-          role: role,
-          onAuthenticated: onAuthenticated,
-        ),
+        builder: (_) =>
+            RoleIntroPage(role: role, onAuthenticated: onAuthenticated),
       ),
     );
   }
@@ -23,121 +25,174 @@ class LoginRolePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colors = theme.colorScheme;
 
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(28, 40, 28, 40),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
+      backgroundColor: Colors.white,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            OsbrontHeroHeader(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+              bottomRadius: 32,
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Navigator.of(context).canPop()
+                          ? const BackButton(color: Colors.white)
+                          : const SizedBox(height: 48),
+                    ),
+                    Container(
+                      width: 104,
+                      height: 104,
+                      padding: const EdgeInsets.all(13),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Image.asset(
+                        'assets/branding/osbront_mark.png',
+                        fit: BoxFit.contain,
+                        semanticLabel: 'OSBRONT logo',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'OSBRONT',
+                      style: theme.textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 3,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 32),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'OSBRONT',
-                    style: theme.textTheme.headlineMedium?.copyWith(
-                      color: AppTheme.osbrontBlue,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 2.4,
-                    ),
+                    'Continue as',
                     textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Every Life Within Reach.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.2,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 64),
-                  Text(
-                    'Sign in as',
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: colorScheme.onSurface,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.2,
+                      color: AppTheme.deepNavy,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
                     ),
-                    textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Choose the account type you use with OSBRONT.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                      height: 1.45,
-                    ),
+                    'Choose how you will use OSBRONT.',
                     textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                      fontSize: 13,
+                    ),
                   ),
-                  const SizedBox(height: 28),
-                  _RoleButton(
+                  const SizedBox(height: 22),
+                  _RoleCard(
                     label: 'Patient',
-                    icon: Icons.person_outline,
-                    onPressed: () => _openLogin(context, UserRole.patient),
+                    detail: 'Order medicines and track deliveries',
+                    icon: Icons.person_outline_rounded,
+                    onTap: () => _open(context, UserRole.patient),
                   ),
                   const SizedBox(height: 12),
-                  _RoleButton(
+                  _RoleCard(
                     label: 'Pharmacist',
+                    detail: 'Manage orders, stock and payouts',
                     icon: Icons.local_pharmacy_outlined,
-                    onPressed: () => _openLogin(context, UserRole.pharmacist),
+                    onTap: () => _open(context, UserRole.pharmacist),
                   ),
                   const SizedBox(height: 12),
-                  _RoleButton(
+                  _RoleCard(
                     label: 'Courier',
-                    icon: Icons.delivery_dining_outlined,
-                    onPressed: () => _openLogin(context, UserRole.courier),
+                    detail: 'Deliver orders and earn',
+                    icon: Icons.two_wheeler_outlined,
+                    onTap: () => _open(context, UserRole.courier),
                   ),
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _RoleButton extends StatelessWidget {
-  const _RoleButton({
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({
     required this.label,
+    required this.detail,
     required this.icon,
-    required this.onPressed,
+    required this.onTap,
   });
 
   final String label;
+  final String detail;
   final IconData icon;
-  final VoidCallback onPressed;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
 
-    return SizedBox(
-      height: 58,
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          side: BorderSide(color: colorScheme.outline),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: AppTheme.osbrontBlue),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w700,
+    return Material(
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF2FF),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: AppTheme.osbrontBlue),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: AppTheme.deepNavy,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      detail,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            const Icon(Icons.arrow_forward, color: AppTheme.osbrontBlue),
-          ],
+              Icon(Icons.chevron_right_rounded, color: colors.onSurfaceVariant),
+            ],
+          ),
         ),
       ),
     );

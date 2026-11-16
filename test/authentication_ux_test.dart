@@ -5,6 +5,7 @@ import 'package:project_aegis_mobile/app/theme/app_theme.dart';
 import 'package:project_aegis_mobile/features/auth/domain/entities/authenticated_user.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/pages/login_page.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/pages/login_role_page.dart';
+import 'package:project_aegis_mobile/features/auth/presentation/pages/role_intro_page.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/pages/signup_page.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/widgets/signup_navigation.dart';
 import 'package:project_aegis_mobile/features/auth/presentation/widgets/signup_progress_indicator.dart';
@@ -56,15 +57,23 @@ void main() {
     testWidgets('offers patient, pharmacist, and courier sign-in roles', (tester) async {
       await tester.pumpWidget(_testApp(const LoginRolePage()));
 
-      expect(find.text('Sign in as'), findsOneWidget);
+      expect(find.text('Continue as'), findsOneWidget);
       expect(find.text('Patient'), findsOneWidget);
       expect(find.text('Pharmacist'), findsOneWidget);
       expect(find.text('Courier'), findsOneWidget);
     });
 
-    testWidgets('selecting patient opens patient login', (tester) async {
+    testWidgets('selecting patient opens the patient intro, then login',
+        (tester) async {
       await tester.pumpWidget(_testApp(const LoginRolePage()));
       await tester.tap(find.text('Patient'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RoleIntroPage), findsOneWidget);
+      expect(find.text('Medicine, delivered to your door'), findsOneWidget);
+      expect(find.text('Create account'), findsOneWidget);
+
+      await tester.tap(find.text('Log in'));
       await tester.pumpAndSettle();
 
       expect(find.byType(LoginPage), findsOneWidget);
