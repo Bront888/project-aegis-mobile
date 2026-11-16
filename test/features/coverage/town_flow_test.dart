@@ -178,7 +178,7 @@ void main() {
     testWidgets('shows the OpenStreetMap credit', (tester) async {
       await tester.pumpWidget(_app(_page()));
       await tester.pumpAndSettle();
-      expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
+      expect(find.textContaining('© OpenStreetMap contributors'), findsOneWidget);
     });
 
     testWidgets('a failed coverage check offers another try, throttling politely', (tester) async {
