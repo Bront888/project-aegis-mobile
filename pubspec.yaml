@@ -33,6 +33,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/branding/osbront_main_logo.png
+    - assets/branding/osbront_mark.png
+    - assets/images/onboarding/
 
 flutter_launcher_icons:
   android: true
@@ -48,10 +50,10 @@ flutter_launcher_icons:
 # Static splash the OS shows for a split second before Flutter starts.
 # Generate with: dart run flutter_native_splash:create
 flutter_native_splash:
-  color: "#071A3D"
+  color: "#FFFFFF"
   image: assets/branding/osbront_main_logo.png
   android_12:
-    color: "#071A3D"
+    color: "#FFFFFF"
     # Padded: Android 12+ crops the splash icon to a circle.
     image: assets/branding/osbront_splash_icon.png
     icon_background_color: "#FFFFFF"

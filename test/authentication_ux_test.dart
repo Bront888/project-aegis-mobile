@@ -23,18 +23,27 @@ Widget _testApp(Widget child) {
 
 void main() {
   group('Guest entry UX', () {
-    testWidgets('shows guest, sign-in, and account creation actions', (tester) async {
+    testWidgets('shows Get started and Continue as guest only', (tester) async {
       await tester.pumpWidget(_testApp(const GuestEntryPage()));
 
-      expect(find.text('Your healthcare, within reach.'), findsOneWidget);
-      expect(find.text('Continue as Guest'), findsOneWidget);
-      expect(find.text('Sign in'), findsOneWidget);
-      expect(find.text('Create an account'), findsOneWidget);
+      expect(find.text('Your healthcare, within reach'), findsOneWidget);
+      expect(find.text('Get started'), findsOneWidget);
+      expect(find.text('Continue as guest'), findsOneWidget);
+      expect(find.text('Sign in'), findsNothing);
+      expect(find.text('Create an account'), findsNothing);
+    });
+
+    testWidgets('Get started opens the role choice', (tester) async {
+      await tester.pumpWidget(_testApp(const GuestEntryPage()));
+      await tester.tap(find.text('Get started'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LoginRolePage), findsOneWidget);
     });
 
     testWidgets('continue as guest opens guest home', (tester) async {
       await tester.pumpWidget(_testApp(const GuestEntryPage()));
-      await tester.tap(find.text('Continue as Guest'));
+      await tester.tap(find.text('Continue as guest'));
       await tester.pumpAndSettle();
 
       expect(find.byType(GuestHomePage), findsOneWidget);

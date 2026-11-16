@@ -9,7 +9,7 @@ void main() {
     await tester.pump();
 
     expect(find.byType(LaunchSplash), findsOneWidget);
-    expect(find.text('OSBRONT'), findsOneWidget);
+    expect(find.text('Getting things ready'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     // Tear down and let the minimum-splash delay run out.

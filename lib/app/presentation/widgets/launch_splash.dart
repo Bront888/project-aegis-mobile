@@ -5,12 +5,14 @@ import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
 
 /// Branded loading screen shown when the app opens fresh (first install or
-/// cleared from recents) while the saved session is read.
+/// cleared from recents) while the saved session is read. Figma frame
+/// "01 Launch splash" (approved 16 Nov).
 ///
-/// The logo fades and scales in on the hero gradient, two rings pulse behind
-/// it and a thin progress bar slides along under the name. If loading drags on
-/// past [slowAfter] a short reassuring message appears. Motion is skipped when
-/// the device asks for reduced animation.
+/// White background, the transparent OSBRONT mark inside two soft rings that
+/// pulse outward, and "Getting things ready" with three dots that light up in
+/// turn. If loading drags on past [slowAfter] the line changes to a short
+/// reassuring message. Motion is skipped when the device asks for reduced
+/// animation. The native splash before it is white too, so there is no flash.
 class LaunchSplash extends StatefulWidget {
   const LaunchSplash({
     this.slowAfter = const Duration(seconds: 5),
@@ -59,74 +61,38 @@ class _LaunchSplashState extends State<LaunchSplash>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppTheme.deepNavy,
-              Color(0xFF0A3A9E),
-              AppTheme.osbrontBlue,
-            ],
-            stops: [0, 0.55, 1],
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _LogoPulse(controller: _loop),
-                const SizedBox(height: 20),
-                const Text(
-                  'OSBRONT',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 3,
-                  ),
-                ),
-                const SizedBox(height: 20),
-                _ProgressSlide(controller: _loop),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 250),
-                  alignment: Alignment.topCenter,
-                  child: _slow
-                      ? const Padding(
-                          padding: EdgeInsets.only(top: 24),
-                          child: Column(
-                            children: [
-                              Text(
-                                'Waking things up…',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              SizedBox(height: 8),
-                              Text(
-                                'The first start can take up to 30 seconds. '
-                                'Thanks for waiting.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  color: Color(0xCCFFFFFF),
-                                  fontSize: 13,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : const SizedBox(width: double.infinity),
-                ),
-              ],
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: Center(child: _LogoPulse(controller: _loop)),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 0, 32, 56),
+              child: Column(
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: Text(
+                      _slow
+                          ? 'Waking things up… this can take up to 30 seconds.'
+                          : 'Getting things ready',
+                      key: ValueKey(_slow),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppTheme.deepNavy,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _Dots(controller: _loop),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -138,39 +104,33 @@ class _LogoPulse extends StatelessWidget {
 
   final AnimationController controller;
 
+  static const double _size = 240;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'OSBRONT',
       child: SizedBox(
-        width: 200,
-        height: 200,
+        width: _size,
+        height: _size,
         child: Stack(
           alignment: Alignment.center,
           children: [
-            _Ring(controller: controller, size: 200, offset: 0),
-            _Ring(controller: controller, size: 150, offset: 0.5),
+            _Ring(controller: controller, size: _size, offset: 0),
+            _Ring(controller: controller, size: 180, offset: 0.5),
             TweenAnimationBuilder<double>(
               tween: Tween(begin: 0, end: 1),
               duration: const Duration(milliseconds: 700),
               curve: Curves.easeOutCubic,
               builder: (context, t, child) => Opacity(
                 opacity: t,
-                child: Transform.scale(scale: 0.8 + 0.2 * t, child: child),
+                child: Transform.scale(scale: 0.85 + 0.15 * t, child: child),
               ),
-              child: Container(
-                width: 104,
-                height: 104,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Image.asset(
-                  'assets/branding/osbront_main_logo.png',
-                  fit: BoxFit.contain,
-                  excludeFromSemantics: true,
-                ),
+              child: Image.asset(
+                'assets/branding/osbront_mark.png',
+                width: 140,
+                fit: BoxFit.contain,
+                excludeFromSemantics: true,
               ),
             ),
           ],
@@ -197,15 +157,20 @@ class _Ring extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final t = (controller.value + offset) % 1;
-        // Grows from 70% to 100% and fades out as it goes.
+        // Grows from 75% to 100% and fades as it goes.
+        final scale = 0.75 + 0.25 * t;
         return Opacity(
-          opacity: (1 - t) * 0.5,
+          opacity: 1 - t,
           child: Container(
-            width: size * (0.7 + 0.3 * t),
-            height: size * (0.7 + 0.3 * t),
+            width: size * scale,
+            height: size * scale,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
+              color: AppTheme.osbrontBlue.withValues(alpha: 0.05),
+              border: Border.all(
+                color: AppTheme.osbrontBlue.withValues(alpha: 0.18),
+                width: 2,
+              ),
             ),
           ),
         );
@@ -214,38 +179,35 @@ class _Ring extends StatelessWidget {
   }
 }
 
-class _ProgressSlide extends StatelessWidget {
-  const _ProgressSlide({required this.controller});
+/// Three dots that light up one after another.
+class _Dots extends StatelessWidget {
+  const _Dots({required this.controller});
 
   final AnimationController controller;
 
-  static const double _track = 160;
-  static const double _bar = 56;
-
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: _track,
-      height: 4,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: const Color(0x38FFFFFF),
-        borderRadius: BorderRadius.circular(2),
-      ),
-      child: AnimatedBuilder(
-        animation: controller,
-        builder: (context, _) => Align(
-          alignment: Alignment(-1 + 2 * Curves.easeInOut.transform(controller.value), 0),
-          child: Container(
-            width: _bar,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-        ),
-      ),
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final active = (controller.value * 3).floor() % 3;
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Container(
+                width: 8,
+                height: 8,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppTheme.osbrontBlue
+                      .withValues(alpha: i == active ? 1 : 0.25),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

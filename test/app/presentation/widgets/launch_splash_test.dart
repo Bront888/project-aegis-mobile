@@ -8,8 +8,8 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: LaunchSplash()));
     await tester.pump();
 
-    expect(find.text('OSBRONT'), findsOneWidget);
-    expect(find.text('Waking things up…'), findsNothing);
+    expect(find.text('Getting things ready'), findsOneWidget);
+    expect(find.textContaining('Waking things up'), findsNothing);
     expect(find.byType(CircularProgressIndicator), findsNothing);
 
     await tester.pumpWidget(const SizedBox());
@@ -24,7 +24,7 @@ void main() {
     );
     await tester.pump(const Duration(seconds: 3));
 
-    expect(find.text('Waking things up…'), findsOneWidget);
+    expect(find.textContaining('Waking things up'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
   });
