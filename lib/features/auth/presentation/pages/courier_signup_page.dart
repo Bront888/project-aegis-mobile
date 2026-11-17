@@ -251,7 +251,7 @@ class _CourierSignupPageState extends State<CourierSignupPage> {
       child: TextFormField(
         controller: controller,
         obscureText: obscure,
-        keyboardType: keyboardType,
+        keyboardType: maxLines > 1 ? TextInputType.multiline : keyboardType,
         textInputAction: maxLines > 1 ? TextInputAction.newline : TextInputAction.next,
         maxLines: maxLines,
         decoration: InputDecoration(
