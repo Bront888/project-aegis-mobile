@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 import '../../../core/config/app_flags.dart';
 import '../../../core/network/api_client.dart';
 import '../../auth/data/repositories/mock_document_upload_repository.dart';
@@ -42,6 +44,7 @@ class ShopDependencies {
     LocationRepository? location,
     bool? townIds,
     this.payment = const UrlPaymentLauncher(),
+    this.onGuestCheckout,
     bool demo = AppFlags.mocks,
   }) : catalog =
            catalog ??
@@ -79,6 +82,12 @@ class ShopDependencies {
   final DocumentUploadRepository uploads;
   final PatientPrescriptionsRepository prescriptions;
   final PaymentLauncher payment;
+
+  /// Set only for a guest (no account). The cart's Checkout button calls it
+  /// instead of opening checkout, so a guest is asked to sign in first. The
+  /// server still refuses checkout without a token; this is the friendly
+  /// front door, not the lock.
+  final void Function(BuildContext context)? onGuestCheckout;
 
   /// Which towns we serve, and the one the patient chose (roadmap #8).
   final CoverageRepository coverage;

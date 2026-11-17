@@ -160,12 +160,19 @@ class _CartFooter extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
-                onPressed: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        CheckoutPage(cart: cart, dependencies: dependencies),
-                  ),
-                ),
+                onPressed: () {
+                  final gate = dependencies.onGuestCheckout;
+                  if (gate != null) {
+                    gate(context);
+                    return;
+                  }
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          CheckoutPage(cart: cart, dependencies: dependencies),
+                    ),
+                  );
+                },
                 icon: const Icon(Icons.arrow_forward_rounded),
                 label: const Text('Checkout'),
               ),

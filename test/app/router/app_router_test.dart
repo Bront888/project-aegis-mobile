@@ -204,7 +204,15 @@ void main() {
 
     expect(find.byType(PatientHomePage), findsOneWidget);
     expect(find.text('OSBRONT'), findsOneWidget);
-    expect(find.text('Welcome Test'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (w) =>
+            w is Text &&
+            RegExp(r'^Good (morning|afternoon|evening), Test$')
+                .hasMatch(w.data ?? ''),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('routes pharmacist to pharmacist dashboard', (tester) async {

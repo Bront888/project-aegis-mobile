@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/presentation/greeting.dart';
 import '../../../../app/presentation/widgets/osbront_action_card.dart';
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
 import '../../../../app/presentation/widgets/osbront_brand_header.dart';
@@ -16,6 +17,7 @@ import '../../../../core/network/api_client.dart';
 import '../../data/repositories/patient_orders_repository_impl.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
 import '../widgets/active_order_card.dart';
+import '../widgets/upload_prescription_sheet.dart';
 import 'patient_order_detail_page.dart';
 import 'patient_orders_page.dart';
 import 'patient_care_page.dart';
@@ -29,12 +31,16 @@ class PatientHomePage extends StatefulWidget {
     this.cart,
     this.ordersRepository,
     this.onOpenTab,
+    this.clock = DateTime.now,
     super.key,
   });
 
   /// Inside the authenticated shell: switches the bottom-nav tab, so "View
   /// profile" opens the same Profile tab as the nav bar.
   final ValueChanged<int>? onOpenTab;
+
+  /// Reads the time for the greeting. Tests pass a fixed one.
+  final DateTime Function() clock;
   static const int profileTab = 3;
 
   final AuthenticatedUser user;
@@ -96,6 +102,11 @@ class _PatientHomePageState extends State<PatientHomePage> {
   void _openOrder(int orderId) => _push(PatientOrderDetailPage(orderId: orderId));
 
   void _openCare() => _push(const PatientCarePage());
+
+  void _openUploadPrescription() => showUploadPrescriptionSheet(
+        context,
+        onFindMedicine: _openSearch,
+      );
 
   void _showAppointments() {
     showComingSoonSheet(
@@ -213,7 +224,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
                           const SizedBox(width: AppSpacing.md),
                           Expanded(
                             child: Text(
-                              'Welcome $firstName',
+                              '${timeOfDayGreeting(widget.clock())}, $firstName',
                               style: theme.textTheme.headlineSmall?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w800,
@@ -315,9 +326,9 @@ class _PatientHomePageState extends State<PatientHomePage> {
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
                         child: OsbrontActionCard(
-                          icon: Icons.calendar_month_outlined,
-                          title: 'Appointments',
-                          onTap: _showAppointments,
+                          icon: Icons.upload_file_outlined,
+                          title: 'Upload prescription',
+                          onTap: _openUploadPrescription,
                         ),
                       ),
                     ],

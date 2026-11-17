@@ -48,8 +48,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(GuestHomePage), findsOneWidget);
-      expect(find.text('Explore OSBRONT'), findsOneWidget);
-      expect(find.text('Order medicines'), findsOneWidget);
+      expect(find.textContaining(', Guest'), findsOneWidget);
+      expect(find.text('Sign up to view pharmacies near you'), findsOneWidget);
+      expect(find.text('Find medicine'), findsOneWidget);
+      expect(find.text('Upload prescription'), findsOneWidget);
     });
   });
 
