@@ -34,7 +34,9 @@ class _SkeletonShimmerState extends State<SkeletonShimmer>
       _controller.stop();
       _started = false;
     } else if (!_started) {
-      _controller.repeat();
+      // A bounded number of sweeps (about 40 s): a load that never answers
+      // leaves a still placeholder instead of animating forever.
+      _controller.repeat(count: 30);
       _started = true;
     }
   }

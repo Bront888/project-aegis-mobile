@@ -65,6 +65,8 @@ void main() {
     await tester.pumpWidget(_app(now: DateTime(2026, 11, 17, 20)));
     await tester.pump();
     expect(find.text('Good evening, Guest'), findsOneWidget);
+    // Let the cards finish loading so no timer outlives the test.
+    await tester.pumpAndSettle();
   });
 
   testWidgets('shows the locked pharmacies card, not pharmacy data',

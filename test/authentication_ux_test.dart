@@ -43,6 +43,10 @@ void main() {
     });
 
     testWidgets('continue as guest opens guest home', (tester) async {
+      // Tall enough to lay out every home card (the list builds lazily).
+      tester.view.physicalSize = const Size(900, 2000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       await tester.pumpWidget(_testApp(const GuestEntryPage()));
       await tester.tap(find.text('Continue as guest'));
       await tester.pumpAndSettle();
