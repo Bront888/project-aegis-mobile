@@ -94,10 +94,17 @@ class RoleIntroPage extends StatelessWidget {
                 color: Colors.white,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              // Space below the buttons is added to the navigation bar's
+              // height, so Create account never touches the bar.
+              padding: EdgeInsets.fromLTRB(
+                24,
+                24,
+                24,
+                MediaQuery.viewPaddingOf(context).bottom + 28,
+              ),
               child: SafeArea(
                 top: false,
-                minimum: const EdgeInsets.only(bottom: 28),
+                bottom: false,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
