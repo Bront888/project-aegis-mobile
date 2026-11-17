@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:project_aegis_mobile/app/presentation/widgets/skeleton.dart';
 import 'package:project_aegis_mobile/features/coverage/data/mock_coverage_repository.dart';
 import 'package:project_aegis_mobile/features/coverage/domain/coverage.dart';
 import 'package:project_aegis_mobile/features/coverage/presentation/pages/town_picker_page.dart';
@@ -16,6 +17,16 @@ import 'package:project_aegis_mobile/features/auth/data/repositories/mock_docume
 
 const _otukpo = Town(town: 'otukpo', displayName: 'Otukpo', id: 131);
 const _gboko = Town(town: 'gboko', displayName: 'Gboko', id: 111);
+
+/// Saving takes real time on a phone (secure storage). The picker is replaced
+/// by the catalog while it waits, which once left the catalog never loading.
+class _SlowStorage extends InMemoryTownStorage {
+  @override
+  Future<void> write(Town town) async {
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    await super.write(town);
+  }
+}
 
 class _Failing implements CoverageRepository {
   _Failing(this.error);
@@ -207,6 +218,19 @@ void main() {
       expect(find.text('Find medicine'), findsOneWidget);
       expect(find.text('Delivering to Otukpo'), findsOneWidget);
       expect(catalog.towns, ['Otukpo']);
+    });
+
+    testWidgets('the list loads after the first pick even when saving the town is slow', (tester) async {
+      final store = TownStore(storage: _SlowStorage());
+      final catalog = _Recording();
+      await tester.pumpWidget(_app(CatalogPage(dependencies: _deps(store, catalog: catalog))));
+      await tester.pumpAndSettle();
+
+      await _pick(tester, 'Benue', 'Otukpo', 'Otukpo');
+      await tester.pumpAndSettle();
+
+      expect(catalog.towns, ['Otukpo']);
+      expect(find.byType(SkeletonList), findsNothing);
     });
 
     testWidgets('a saved town goes straight to the catalog and rides on every search', (tester) async {

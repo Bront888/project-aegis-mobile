@@ -144,7 +144,7 @@ class _SkeletonWithWakeHintState extends State<SkeletonWithWakeHint> {
         Positioned(
           left: AppSpacing.xl,
           right: AppSpacing.xl,
-          bottom: AppSpacing.xxl,
+          bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
           child: IgnorePointer(
             child: AnimatedOpacity(
               opacity: _slow ? 1 : 0,

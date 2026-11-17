@@ -131,7 +131,12 @@ class _GuestEntryPageState extends State<GuestEntryPage> {
                   ),
                   Expanded(
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 32, 24, 28),
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        32,
+                        24,
+                        28 + MediaQuery.paddingOf(context).bottom,
+                      ),
                       child: OsbrontEntrance(
                         delay: const Duration(milliseconds: 220),
                         child: Column(

@@ -78,6 +78,10 @@ class _MedicineDetailPageState extends State<MedicineDetailPage> {
     messenger.showSnackBar(
       SnackBar(
         content: Text('${widget.medicine.title} added'),
+        // A snackbar with an action stays up until tapped unless told not to,
+        // and it would sit over the Checkout button.
+        persist: false,
+        duration: const Duration(seconds: 3),
         action: SnackBarAction(
           label: 'View cart',
           onPressed: () => Navigator.of(context).push(

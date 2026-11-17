@@ -46,14 +46,34 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   void initState() {
     super.initState();
-    // Read the saved town first: the catalog depends on it.
-    widget.dependencies.towns.load().then((_) {
-      if (mounted && widget.dependencies.towns.town != null) _load();
+    // Read the saved town first: the catalog depends on it. After that, any
+    // change of town (including the first pick, which swaps the picker for
+    // this list while the picker is still finishing) loads the list. Relying
+    // on the picker to call back left the skeleton up for good.
+    final towns = widget.dependencies.towns;
+    towns.addListener(_onTownChanged);
+    towns.load().then((_) {
+      if (mounted) _onTownChanged();
     });
+  }
+
+  String? _loadedTownKey;
+
+  void _onTownChanged() {
+    final town = widget.dependencies.towns.town;
+    if (town == null) {
+      _loadedTownKey = null;
+      return;
+    }
+    final key = '${town.id}:${town.displayName}';
+    if (key == _loadedTownKey) return;
+    _loadedTownKey = key;
+    _load();
   }
 
   @override
   void dispose() {
+    widget.dependencies.towns.removeListener(_onTownChanged);
     _debounce?.cancel();
     _search.dispose();
     super.dispose();
@@ -166,7 +186,7 @@ class _CatalogPageState extends State<CatalogPage> {
           ),
         );
     }
-    _load();
+    // The town listener has already started the reload.
   }
 
   @override
@@ -191,7 +211,7 @@ class _CatalogPageState extends State<CatalogPage> {
             location: widget.dependencies.location,
             useIds: widget.dependencies.townIds,
             store: towns,
-            onChosen: _load,
+            onChosen: _onTownChanged,
           );
         }
         return _catalog(context);
