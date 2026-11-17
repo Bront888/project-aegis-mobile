@@ -60,9 +60,15 @@ jobs:
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
           FIREBASE_TESTER_EMAIL: ${{ secrets.FIREBASE_TESTER_EMAIL }}
+          # Firebase App ID of the com.osbront.app Android app.
+          FIREBASE_ANDROID_APP_ID: ${{ secrets.FIREBASE_ANDROID_APP_ID }}
         run: |
+          if [ -z "$FIREBASE_ANDROID_APP_ID" ]; then
+            echo "FIREBASE_ANDROID_APP_ID secret is not set." >&2
+            exit 1
+          fi
           firebase appdistribution:distribute build/app/outputs/flutter-apk/app-release.apk \
-            --app '1:987650786596:android:68f8455f981f1d14ef5fb1' \
+            --app "$FIREBASE_ANDROID_APP_ID" \
             --testers "$FIREBASE_TESTER_EMAIL" \
             --release-notes "Aegis cloud field-test build from commit $GITHUB_SHA"
 

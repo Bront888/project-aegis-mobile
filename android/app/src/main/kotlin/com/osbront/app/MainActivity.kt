@@ -1,4 +1,4 @@
-package com.example.project_aegis_mobile
+package com.osbront.app
 
 import io.flutter.embedding.android.FlutterActivity
 
