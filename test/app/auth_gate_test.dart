@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:project_aegis_mobile/app/presentation/widgets/osbront_bottom_nav.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:project_aegis_mobile/app/auth_gate.dart';
 import 'package:project_aegis_mobile/app/theme/app_theme.dart';
@@ -58,10 +59,15 @@ void main() {
 
     expect(find.byType(PatientHomePage), findsOneWidget);
 
-    await tester.tap(find.text('View profile'));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(OsbrontBottomNav),
+        matching: find.text('Profile'),
+      ),
+    );
     await tester.pump();
 
-    // "View profile" switches to the Profile tab (same page as the nav bar).
+    // The Profile tab opens the Profile page.
     expect(find.widgetWithText(AppBar, 'Profile'), findsOneWidget);
 
     await tester.scrollUntilVisible(

@@ -71,13 +71,24 @@ void main() {
       (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
 
     expect(find.text('Active pharmacies in your area'), findsOneWidget);
     expect(find.text('Sign up to view pharmacies near you'), findsOneWidget);
+    expect(find.text('Browse freely. Sign up to order.'), findsOneWidget);
 
-    await tester.tap(find.text('Sign up to view pharmacies near you'));
+    await tester.tap(find.text('Create an account'));
     await tester.pumpAndSettle();
     expect(find.byType(LoginRolePage), findsOneWidget);
+  });
+
+  testWidgets('lists medicines from the public catalog', (tester) async {
+    useTallScreen(tester);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Need a medicine?'), findsOneWidget);
+    expect(find.text('See\nmore'), findsOneWidget);
   });
 
   testWidgets('Upload prescription asks a guest to create an account',
@@ -109,13 +120,25 @@ void main() {
     expect(find.byType(CheckoutPage), findsNothing);
   });
 
-  testWidgets('shows no order, profile or notification entry points',
+  testWidgets('orders, care and notifications are locked behind an account',
       (tester) async {
     useTallScreen(tester);
     await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
 
     expect(find.text('View orders'), findsNothing);
     expect(find.text('View profile'), findsNothing);
-    expect(find.byTooltip('Care updates'), findsNothing);
+
+    for (final label in ['My orders', 'Care & follow-up']) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.text('Create an account to continue'), findsOneWidget);
+      await tester.tap(find.text('Continue browsing'));
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byTooltip('Care updates'));
+    await tester.pumpAndSettle();
+    expect(find.text('Create an account to continue'), findsOneWidget);
   });
 }

@@ -2,15 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/auth_gate.dart';
 import '../../../../app/presentation/greeting.dart';
-import '../../../../app/presentation/widgets/osbront_action_card.dart';
-import '../../../../app/presentation/widgets/osbront_brand_header.dart';
+import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
 import '../../../../app/presentation/widgets/osbront_entrance.dart';
-import '../../../../app/presentation/widgets/osbront_hero_header.dart';
 import '../../../../app/theme/app_tokens.dart';
 import '../../../auth/presentation/pages/login_role_page.dart';
 import '../../../shop/presentation/controllers/cart_controller.dart';
 import '../../../shop/presentation/pages/cart_page.dart';
+import '../../../shop/domain/entities/shop_entities.dart';
 import '../../../shop/presentation/pages/catalog_page.dart';
+import '../../../shop/presentation/pages/medicine_detail_page.dart';
+import '../../../patient/presentation/widgets/home_cards.dart';
+import '../../../patient/presentation/widgets/home_header.dart';
 import '../../../shop/presentation/shop_dependencies.dart';
 import '../widgets/authentication_required_dialog.dart';
 
@@ -76,161 +78,93 @@ class _GuestHomePageState extends State<GuestHomePage> {
 
   void _openCart() => _push(CartPage(cart: _cart, dependencies: _shop));
 
+  void _openMedicine(CatalogMedicine medicine) => _push(
+        MedicineDetailPage(
+          medicine: medicine,
+          cart: _cart,
+          dependencies: _shop,
+        ),
+      );
+
   void _openAccount() => _push(
         LoginRolePage(onAuthenticated: () => _restartSignedIn(context)),
       );
 
-  void _uploadPrescription() => _askToSignIn(context);
+  void _needsAccount() => _askToSignIn(context);
+
+  void _selectNavigation(int index) {
+    switch (index) {
+      case 1 || 2:
+        _needsAccount();
+      case 3:
+        _openAccount();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
 
+    // Figma "03b Guest home" (approved 16 Nov): the patient home with the
+    // account-only parts locked.
     return Scaffold(
       backgroundColor: colors.surface,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: OsbrontHeroHeader(
-              child: SafeArea(
-                bottom: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const OsbrontBrandHeader(onDark: true),
-                        const Spacer(),
-                        ListenableBuilder(
-                          listenable: _cart,
-                          builder: (context, _) => IconButton(
-                            onPressed: _openCart,
-                            tooltip: 'Cart, ${_cart.itemCount} items',
-                            color: Colors.white,
-                            icon: Badge(
-                              isLabelVisible: _cart.itemCount > 0,
-                              label: Text('${_cart.itemCount}'),
-                              child: const Icon(Icons.shopping_bag_outlined),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Material(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(24),
-                      child: InkWell(
-                        onTap: _openSearch,
-                        borderRadius: BorderRadius.circular(24),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          height: 48,
-                          child: Row(
-                            children: [
-                              Icon(Icons.search, color: colors.primary),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Search for medicines and pharmacies',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    OsbrontEntrance(
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 25,
-                            backgroundColor: Colors.white,
-                            child: Icon(Icons.person, color: colors.primary),
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(
-                              '${timeOfDayGreeting(widget.clock())}, Guest',
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _openAccount,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.white,
-                          foregroundColor: colors.primary,
-                        ),
-                        child: const Text('Create account or sign in'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: HomeHeader(
+              cart: _cart,
+              onCart: _openCart,
+              onNotifications: _needsAccount,
+              onSearch: _openSearch,
+              greeting: '${timeOfDayGreeting(widget.clock())}, Guest',
+              subline: 'Browse freely. Sign up to order.',
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
                 OsbrontEntrance(
                   delay: const Duration(milliseconds: 60),
-                  child: _LockedPharmaciesCard(onTap: _openAccount),
-                ),
-                const SizedBox(height: 24),
-                Text(
-                  'What do you need?',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
+                  child: NeedMedicineCard(
+                    catalog: _shop.catalog,
+                    towns: _shop.towns,
+                    onOpenMedicine: _openMedicine,
+                    onSeeMore: _openSearch,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.md),
                 OsbrontEntrance(
                   delay: const Duration(milliseconds: 120),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OsbrontActionCard(
-                          icon: Icons.medication_outlined,
-                          title: 'Find medicine',
-                          onTap: _openSearch,
-                        ),
+                  child: LockedPharmaciesCard(onCreateAccount: _openAccount),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                OsbrontEntrance(
+                  delay: const Duration(milliseconds: 180),
+                  child: QuickActionsCard(
+                    actions: [
+                      QuickAction(
+                        icon: Icons.medication_outlined,
+                        label: 'Find medicine',
+                        onTap: _openSearch,
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: OsbrontActionCard(
-                          icon: Icons.upload_file_outlined,
-                          title: 'Upload prescription',
-                          onTap: _uploadPrescription,
-                        ),
+                      QuickAction(
+                        icon: Icons.receipt_long_outlined,
+                        label: 'My orders',
+                        onTap: _needsAccount,
+                      ),
+                      QuickAction(
+                        icon: Icons.local_hospital_outlined,
+                        label: 'Care & follow-up',
+                        onTap: _needsAccount,
+                      ),
+                      QuickAction(
+                        icon: Icons.upload_file_outlined,
+                        label: 'Upload prescription',
+                        onTap: _needsAccount,
                       ),
                     ],
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  'You can add medicines to your cart as a guest. We ask you to create an account when you check out, so your order and delivery stay connected to you.',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.5,
                   ),
                 ),
               ]),
@@ -238,59 +172,15 @@ class _GuestHomePageState extends State<GuestHomePage> {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Stands where "Active pharmacies in your area" is for a patient. A guest
-/// has no town on file, so nothing about pharmacies is loaded or shown.
-class _LockedPharmaciesCard extends StatelessWidget {
-  const _LockedPharmaciesCard({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
-
-    return Material(
-      color: colors.surfaceContainerHighest,
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          child: Row(
-            children: [
-              Icon(Icons.lock_outline_rounded, color: colors.primary),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Active pharmacies in your area',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Sign up to view pharmacies near you',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward_rounded, size: 20),
-            ],
-          ),
-        ),
+      bottomNavigationBar: OsbrontBottomNav(
+        currentIndex: 0,
+        onSelected: _selectNavigation,
+        items: const [
+          OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
+          OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+          OsbrontNavItem(icon: Icons.favorite_border_rounded, label: 'Care'),
+          OsbrontNavItem(icon: Icons.person_outline, label: 'Sign in'),
+        ],
       ),
     );
   }

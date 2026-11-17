@@ -1,27 +1,30 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/presentation/greeting.dart';
-import '../../../../app/presentation/widgets/osbront_action_card.dart';
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
-import '../../../../app/presentation/widgets/osbront_brand_header.dart';
-import '../../../../app/presentation/widgets/osbront_dialogs.dart';
 import '../../../../app/presentation/widgets/osbront_entrance.dart';
-import '../../../../app/presentation/widgets/osbront_hero_header.dart';
-import '../../../../app/theme/app_tokens.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../auth/domain/entities/authenticated_user.dart';
+import '../../../shop/domain/entities/shop_entities.dart';
 import '../../../shop/presentation/controllers/cart_controller.dart';
 import '../../../shop/presentation/pages/cart_page.dart';
 import '../../../shop/presentation/pages/catalog_page.dart';
+import '../../../shop/presentation/pages/medicine_detail_page.dart';
 import '../../../shop/presentation/shop_dependencies.dart';
-import '../../../../core/network/api_client.dart';
+import '../../../../app/theme/app_tokens.dart';
 import '../../data/repositories/patient_orders_repository_impl.dart';
+import '../../data/repositories/patient_pharmacy_repository_impl.dart';
 import '../../domain/repositories/patient_orders_repository.dart';
+import '../../domain/repositories/patient_pharmacy_repository.dart';
 import '../widgets/active_order_card.dart';
+import '../widgets/home_cards.dart';
+import '../widgets/home_header.dart';
 import '../widgets/upload_prescription_sheet.dart';
+import 'patient_care_page.dart';
 import 'patient_order_detail_page.dart';
 import 'patient_orders_page.dart';
-import 'patient_care_page.dart';
 import 'patient_profile_page.dart';
+import 'pharmacies_page.dart';
 
 class PatientHomePage extends StatefulWidget {
   const PatientHomePage({
@@ -30,6 +33,7 @@ class PatientHomePage extends StatefulWidget {
     this.shopDependencies,
     this.cart,
     this.ordersRepository,
+    this.pharmacyRepository,
     this.onOpenTab,
     this.clock = DateTime.now,
     super.key,
@@ -56,18 +60,21 @@ class PatientHomePage extends StatefulWidget {
   /// Reads the patient's orders for the in-progress card. Real by default.
   final PatientOrdersRepository? ordersRepository;
 
+  /// Reads the pharmacies for the "Active pharmacies" card. Real by default.
+  final PatientPharmacyRepository? pharmacyRepository;
+
   @override
   State<PatientHomePage> createState() => _PatientHomePageState();
 }
 
 class _PatientHomePageState extends State<PatientHomePage> {
-  int _currentIndex = 0;
-
   late final ShopDependencies _shop =
       widget.shopDependencies ?? ShopDependencies();
   late final CartController _cart = widget.cart ?? CartController();
   late final PatientOrdersRepository _orders =
       widget.ordersRepository ?? PatientOrdersRepositoryImpl(ApiClient());
+  late final PatientPharmacyRepository _pharmacies =
+      widget.pharmacyRepository ?? PatientPharmacyRepositoryImpl(ApiClient());
 
   @override
   void dispose() {
@@ -97,6 +104,17 @@ class _PatientHomePageState extends State<PatientHomePage> {
 
   void _openCart() => _push(CartPage(cart: _cart, dependencies: _shop));
 
+  void _openMedicine(CatalogMedicine medicine) => _push(
+        MedicineDetailPage(
+          medicine: medicine,
+          cart: _cart,
+          dependencies: _shop,
+        ),
+      );
+
+  void _openPharmacies() =>
+      _push(PharmaciesPage(repository: _pharmacies));
+
   void _openOrders() => _push(const PatientOrdersPage());
 
   void _openOrder(int orderId) => _push(PatientOrderDetailPage(orderId: orderId));
@@ -108,228 +126,88 @@ class _PatientHomePageState extends State<PatientHomePage> {
         onFindMedicine: _openSearch,
       );
 
-  void _showAppointments() {
-    showComingSoonSheet(
-      context,
-      feature: 'Appointments',
-      icon: Icons.calendar_month_outlined,
-    );
-  }
-
   void _selectNavigation(int index) {
     switch (index) {
-      case 0:
-        setState(() => _currentIndex = 0);
       case 1:
-        _openSearch();
+        _openOrders();
       case 2:
-        _showAppointments();
+        _openCare();
       case 3:
-        showComingSoonSheet(
-          context,
-          feature: 'Lab reports',
-          icon: Icons.assignment_outlined,
-        );
-      case 4:
         _openProfile();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
+    final colors = Theme.of(context).colorScheme;
     final firstName = widget.user.fullName.trim().split(' ').first;
     final picture = widget.user.profilePicture;
     final pictureUrl = (picture != null && picture.isNotEmpty) ? picture : null;
 
+    // Figma "03 Patient home" (approved 16 Nov): blue header, then four cards.
     return Scaffold(
       backgroundColor: colors.surface,
       body: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
-            child: OsbrontHeroHeader(
-              child: SafeArea(
-                bottom: false,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const OsbrontBrandHeader(onDark: true),
-                        const Spacer(),
-                        ListenableBuilder(
-                          listenable: _cart,
-                          builder: (context, _) => IconButton(
-                            onPressed: _openCart,
-                            tooltip: 'Cart, ${_cart.itemCount} items',
-                            color: Colors.white,
-                            icon: Badge(
-                              isLabelVisible: _cart.itemCount > 0,
-                              label: Text('${_cart.itemCount}'),
-                              child: const Icon(Icons.shopping_bag_outlined),
-                            ),
-                          ),
-                        ),
-                        IconButton(
-                          onPressed: _openCare,
-                          tooltip: 'Care updates',
-                          color: Colors.white,
-                          icon: const Icon(Icons.notifications_none_rounded),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    Material(
-                      color: colors.surface,
-                      borderRadius: BorderRadius.circular(24),
-                      child: InkWell(
-                        onTap: _openSearch,
-                        borderRadius: BorderRadius.circular(24),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          height: 48,
-                          child: Row(
-                            children: [
-                              Icon(Icons.search, color: colors.primary),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Search for medicines and pharmacies',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    OsbrontEntrance(
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 25,
-                            backgroundColor: Colors.white,
-                            backgroundImage: pictureUrl == null
-                                ? null
-                                : NetworkImage(pictureUrl),
-                            child: pictureUrl == null
-                                ? Icon(Icons.person, color: colors.primary)
-                                : null,
-                          ),
-                          const SizedBox(width: AppSpacing.md),
-                          Expanded(
-                            child: Text(
-                              '${timeOfDayGreeting(widget.clock())}, $firstName',
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xl),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: _openOrders,
-                            style: FilledButton.styleFrom(
-                              backgroundColor: Colors.white,
-                              foregroundColor: colors.primary,
-                            ),
-                            child: const Text('View orders'),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: _openProfile,
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              foregroundColor: Colors.white,
-                              side: const BorderSide(
-                                color: Colors.white70,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Text('View profile'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+            child: HomeHeader(
+              cart: _cart,
+              onCart: _openCart,
+              onNotifications: _openCare,
+              onSearch: _openSearch,
+              greeting: '${timeOfDayGreeting(widget.clock())}, $firstName',
+              subline: 'What do you need today?',
+              pictureUrl: pictureUrl,
             ),
           ),
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(20, 22, 20, 28),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             sliver: SliverList(
               delegate: SliverChildListDelegate([
+                // Only shows while an order is in progress.
                 ActiveOrderCard(repository: _orders, onOpen: _openOrder),
                 OsbrontEntrance(
                   delay: const Duration(milliseconds: 60),
-                  child: _HomeNotice(
-                    text: 'Your healthcare, within reach.',
-                    onTap: _openSearch,
+                  child: NeedMedicineCard(
+                    catalog: _shop.catalog,
+                    towns: _shop.towns,
+                    onOpenMedicine: _openMedicine,
+                    onSeeMore: _openSearch,
                   ),
                 ),
-                const SizedBox(height: 24),
-                Text(
-                  'What do you need?',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                const SizedBox(height: 14),
+                const SizedBox(height: AppSpacing.md),
                 OsbrontEntrance(
                   delay: const Duration(milliseconds: 120),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OsbrontActionCard(
-                          icon: Icons.medication_outlined,
-                          title: 'Find medicine',
-                          onTap: _openSearch,
-                        ),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: OsbrontActionCard(
-                          icon: Icons.receipt_long_outlined,
-                          title: 'My orders',
-                          onTap: _openOrders,
-                        ),
-                      ),
-                    ],
+                  child: ActivePharmaciesCard(
+                    repository: _pharmacies,
+                    towns: _shop.towns,
+                    onSeeAll: _openPharmacies,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),
                 OsbrontEntrance(
                   delay: const Duration(milliseconds: 180),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OsbrontActionCard(
-                          icon: Icons.local_hospital_outlined,
-                          title: 'Care & follow-up',
-                          onTap: _openCare,
-                        ),
+                  child: QuickActionsCard(
+                    actions: [
+                      QuickAction(
+                        icon: Icons.medication_outlined,
+                        label: 'Find medicine',
+                        onTap: _openSearch,
                       ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: OsbrontActionCard(
-                          icon: Icons.upload_file_outlined,
-                          title: 'Upload prescription',
-                          onTap: _openUploadPrescription,
-                        ),
+                      QuickAction(
+                        icon: Icons.receipt_long_outlined,
+                        label: 'My orders',
+                        onTap: _openOrders,
+                      ),
+                      QuickAction(
+                        icon: Icons.local_hospital_outlined,
+                        label: 'Care & follow-up',
+                        onTap: _openCare,
+                      ),
+                      QuickAction(
+                        icon: Icons.upload_file_outlined,
+                        label: 'Upload prescription',
+                        onTap: _openUploadPrescription,
                       ),
                     ],
                   ),
@@ -339,46 +217,17 @@ class _PatientHomePageState extends State<PatientHomePage> {
           ),
         ],
       ),
+      // Outside the shell (tests, previews) the page draws its own bar; inside
+      // the shell this is hidden and the shell's bar is used.
       bottomNavigationBar: OsbrontBottomNav(
-        currentIndex: _currentIndex,
+        currentIndex: 0,
         onSelected: _selectNavigation,
         items: const [
           OsbrontNavItem(icon: Icons.home_outlined, label: 'Home'),
-          OsbrontNavItem(icon: Icons.local_pharmacy_outlined, label: 'Pharmacy'),
-          OsbrontNavItem(icon: Icons.calendar_month_outlined, label: 'Appointments'),
-          OsbrontNavItem(icon: Icons.assignment_outlined, label: 'Lab Reports'),
+          OsbrontNavItem(icon: Icons.receipt_long_outlined, label: 'Orders'),
+          OsbrontNavItem(icon: Icons.favorite_border_rounded, label: 'Care'),
           OsbrontNavItem(icon: Icons.person_outline, label: 'Profile'),
         ],
-      ),
-    );
-  }
-}
-
-class _HomeNotice extends StatelessWidget {
-  const _HomeNotice({required this.text, required this.onTap});
-
-  final String text;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final radius = BorderRadius.circular(AppRadius.lg);
-    return Material(
-      color: colors.surfaceContainerHighest,
-      borderRadius: radius,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: radius,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          child: Row(
-            children: [
-              Expanded(child: Text(text)),
-              const Icon(Icons.arrow_forward_rounded, size: 20),
-            ],
-          ),
-        ),
       ),
     );
   }
