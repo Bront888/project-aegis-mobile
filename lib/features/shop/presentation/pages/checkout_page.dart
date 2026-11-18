@@ -8,6 +8,7 @@ import '../../../coverage/presentation/pages/town_picker_page.dart';
 import '../../domain/repositories/checkout_repository.dart';
 import '../controllers/cart_controller.dart';
 import '../shop_dependencies.dart';
+import '../widgets/delivering_in_banner.dart';
 import 'order_payment_page.dart';
 
 /// Address, prescription if needed, then place the order. The server prices
@@ -55,6 +56,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
       ),
     );
     if (!mounted) return;
+    if (before == null) {
+      // First choice of town: the cart is untouched. The server checks that
+      // this pharmacy serves the town when the order is placed.
+      setState(() => _failure = null);
+      return;
+    }
     if (widget.dependencies.towns.town != before) {
       widget.cart.clear();
       Navigator.of(context).maybePop();
@@ -67,6 +74,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     final pharmacyId = widget.cart.pharmacyId;
     if (pharmacyId == null) return;
+
+    // The server needs the delivery town. Find medicine no longer asks for
+    // one, so this is where a person who skipped it chooses it.
+    if (widget.dependencies.towns.town == null) {
+      setState(() => _failure = 'Choose your delivery town first.');
+      return;
+    }
 
     setState(() {
       _placing = true;
@@ -125,6 +139,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
         child: ListView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           children: [
+            const DeliveringInBanner(),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               'Delivery address',
               style: theme.textTheme.titleMedium?.copyWith(
@@ -132,6 +148,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
+            if (widget.dependencies.towns.town == null) ...[
+              OutlinedButton.icon(
+                onPressed: _changeTown,
+                icon: const Icon(Icons.location_on_outlined),
+                label: const Text('Choose delivery town'),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+            ],
             if (widget.dependencies.towns.town != null) ...[
               Row(
                 children: [

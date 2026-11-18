@@ -5,6 +5,7 @@ import '../../../../app/theme/app_tokens.dart';
 import '../../../../core/format/money.dart';
 import '../controllers/cart_controller.dart';
 import '../shop_dependencies.dart';
+import '../widgets/delivering_in_banner.dart';
 import '../widgets/shop_widgets.dart';
 import 'checkout_page.dart';
 
@@ -35,6 +36,15 @@ class CartPage extends StatelessWidget {
 
           return Column(
             children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  AppSpacing.lg,
+                  0,
+                ),
+                child: DeliveringInBanner(),
+              ),
               if (cart.pharmacyName != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(

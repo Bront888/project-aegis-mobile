@@ -14,5 +14,13 @@ abstract class CatalogRepository {
     int? townId,
   });
 
+  /// The flat list for "Find medicine": every medicine with the pharmacy that
+  /// sells it and its price. Needs no town and no sign-in.
+  Future<OffersResult> offers({
+    OfferFilters filters = const OfferFilters(),
+    int offset = 0,
+    int limit = 20,
+  });
+
   Future<MedicineDetail> detail(int medicineId, {String? town, int? townId});
 }

@@ -8,7 +8,7 @@ import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../data/repositories/patient_profile_repository_impl.dart';
 import '../../domain/entities/patient_profile.dart';
 import '../../domain/repositories/patient_profile_repository.dart';
-import '../../../shop/presentation/pages/catalog_page.dart';
+import '../../../shop/presentation/pages/find_medicine_page.dart';
 import 'patient_orders_page.dart';
 
 class PatientProfilePage extends StatefulWidget {
@@ -79,7 +79,7 @@ class _PatientProfilePageState extends State<PatientProfilePage> {
         Navigator.of(context).popUntil((route) => route.isFirst);
       case 1:
         Navigator.of(context).push(
-          MaterialPageRoute<void>(builder: (_) => CatalogPage()),
+          MaterialPageRoute<void>(builder: (_) => FindMedicinePage()),
         );
       case 2:
         showComingSoonSheet(

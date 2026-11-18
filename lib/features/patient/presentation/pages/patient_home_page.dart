@@ -7,7 +7,7 @@ import '../../../auth/domain/entities/authenticated_user.dart';
 import '../../../shop/domain/entities/shop_entities.dart';
 import '../../../shop/presentation/controllers/cart_controller.dart';
 import '../../../shop/presentation/pages/cart_page.dart';
-import '../../../shop/presentation/pages/catalog_page.dart';
+import '../../../shop/presentation/pages/find_medicine_page.dart';
 import '../../../shop/presentation/pages/medicine_detail_page.dart';
 import '../../../shop/presentation/shop_dependencies.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -99,7 +99,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
     );
   }
 
-  void _openSearch() => _push(CatalogPage(dependencies: _shop, cart: _cart));
+  void _openSearch() => _push(FindMedicinePage(dependencies: _shop, cart: _cart));
 
   void _openCart() => _push(CartPage(cart: _cart, dependencies: _shop));
 

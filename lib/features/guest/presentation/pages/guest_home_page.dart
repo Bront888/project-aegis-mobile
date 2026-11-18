@@ -8,7 +8,7 @@ import '../../../auth/presentation/pages/login_role_page.dart';
 import '../../../shop/presentation/controllers/cart_controller.dart';
 import '../../../shop/presentation/pages/cart_page.dart';
 import '../../../shop/domain/entities/shop_entities.dart';
-import '../../../shop/presentation/pages/catalog_page.dart';
+import '../../../shop/presentation/pages/find_medicine_page.dart';
 import '../../../shop/presentation/pages/medicine_detail_page.dart';
 import '../../../patient/presentation/widgets/home_cards.dart';
 import '../../../patient/presentation/widgets/home_header.dart';
@@ -73,7 +73,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
   void _push(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
-  void _openSearch() => _push(CatalogPage(dependencies: _shop, cart: _cart));
+  void _openSearch() => _push(FindMedicinePage(dependencies: _shop, cart: _cart));
 
   void _openCart() => _push(CartPage(cart: _cart, dependencies: _shop));
 

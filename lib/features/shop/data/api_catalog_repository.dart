@@ -92,6 +92,63 @@ class ApiCatalogRepository implements CatalogRepository {
     );
   }
 
+  static const maxPriceKobo = 100000000;
+
+  /// The query for `GET /catalog/offers`, inside the server's limits. Filters
+  /// that are off are left out rather than sent as false.
+  static Map<String, Object> offersQuery(
+    OfferFilters filters, {
+    int offset = 0,
+    int limit = 20,
+  }) {
+    final search = filters.query.trim();
+    final cat = filters.category?.trim() ?? '';
+    return {
+      if (search.isNotEmpty)
+        'search': search.length > maxSearchLength
+            ? search.substring(0, maxSearchLength)
+            : search,
+      if (cat.isNotEmpty)
+        'category': cat.length > maxCategoryLength
+            ? cat.substring(0, maxCategoryLength)
+            : cat,
+      if (filters.townId != null) 'town_id': filters.townId!,
+      if (filters.openNow) 'open_now': true,
+      if (filters.noPrescription) 'requires_prescription': false,
+      if (filters.inStock) 'in_stock': true,
+      if (filters.minPriceKobo != null)
+        'min_price_kobo': filters.minPriceKobo!.clamp(0, maxPriceKobo),
+      if (filters.maxPriceKobo != null)
+        'max_price_kobo': filters.maxPriceKobo!.clamp(0, maxPriceKobo),
+      'sort': filters.sort.apiValue,
+      'limit': limit.clamp(1, maxLimit),
+      'offset': offset.clamp(0, maxOffset),
+    };
+  }
+
+  @override
+  Future<OffersResult> offers({
+    OfferFilters filters = const OfferFilters(),
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    final response = await _apiClient.dio.get<Object?>(
+      '/catalog/offers',
+      queryParameters: offersQuery(filters, offset: offset, limit: limit),
+    );
+    final data = response.data;
+    if (data is! Map) throw const FormatException('Unexpected offers reply');
+    final items = data['items'];
+    return OffersResult(
+      items: [
+        if (items is List)
+          for (final item in items)
+            CatalogOffer.fromJson(Map<String, dynamic>.from(item as Map)),
+      ],
+      total: (data['total'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   /// Only offers from pharmacies serving [town] (roadmap #8).
   @override
   Future<MedicineDetail> detail(int medicineId, {String? town, int? townId}) async {

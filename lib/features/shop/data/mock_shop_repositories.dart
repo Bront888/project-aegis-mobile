@@ -168,6 +168,67 @@ class MockCatalogRepository implements CatalogRepository {
     );
   }
 
+  /// Sample offers for demo builds and tests, filtered like the server does.
+  @override
+  Future<OffersResult> offers({
+    OfferFilters filters = const OfferFilters(),
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    await Future<void>.delayed(delay);
+    final q = filters.query.trim().toLowerCase();
+    final rows = <CatalogOffer>[
+      for (final i in _catalog)
+        for (final s in i.stock)
+          CatalogOffer(
+            medicineId: i.medicine.id,
+            name: i.medicine.name,
+            genericName: i.medicine.genericName,
+            strength: i.medicine.strength,
+            dosageForm: i.medicine.dosageForm,
+            category: i.medicine.category,
+            requiresPrescription: i.medicine.requiresPrescription,
+            pharmacyId: s.pharmacyId,
+            pharmacyName: s.name,
+            town: s.city,
+            priceKobo: s.priceKobo,
+            lowStock: s.qty <= 5,
+          ),
+    ].where((o) {
+      if (q.isNotEmpty &&
+          !o.name.toLowerCase().contains(q) &&
+          !(o.genericName ?? '').toLowerCase().contains(q) &&
+          !o.pharmacyName.toLowerCase().contains(q)) {
+        return false;
+      }
+      if (filters.category != null && o.category != filters.category) {
+        return false;
+      }
+      if (filters.noPrescription && o.requiresPrescription) return false;
+      if (filters.openNow && !o.isOpen) return false;
+      if (filters.minPriceKobo != null && o.priceKobo < filters.minPriceKobo!) {
+        return false;
+      }
+      if (filters.maxPriceKobo != null && o.priceKobo > filters.maxPriceKobo!) {
+        return false;
+      }
+      return true;
+    }).toList()
+      ..sort(
+        (a, b) => filters.sort == OfferSort.name
+            ? a.title.compareTo(b.title) != 0
+                ? a.title.compareTo(b.title)
+                : a.priceKobo.compareTo(b.priceKobo)
+            : a.priceKobo != b.priceKobo
+                ? a.priceKobo.compareTo(b.priceKobo)
+                : a.title.compareTo(b.title),
+      );
+    return OffersResult(
+      items: rows.skip(offset).take(limit).toList(),
+      total: rows.length,
+    );
+  }
+
   @override
   Future<MedicineDetail> detail(int medicineId, {String? town, int? townId}) async {
     await Future<void>.delayed(delay);

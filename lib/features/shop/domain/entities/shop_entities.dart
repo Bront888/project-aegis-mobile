@@ -83,6 +83,181 @@ class MedicineOffer {
   final int stockQuantity;
 }
 
+/// One row of the flat "Find medicine" list (`GET /catalog/offers`): a
+/// medicine as one pharmacy sells it today, with that pharmacy's price.
+class CatalogOffer {
+  const CatalogOffer({
+    required this.medicineId,
+    required this.name,
+    required this.pharmacyId,
+    required this.pharmacyName,
+    required this.priceKobo,
+    required this.requiresPrescription,
+    this.genericName,
+    this.strength,
+    this.dosageForm,
+    this.pack,
+    this.category,
+    this.town,
+    this.townId,
+    this.lowStock = false,
+    this.isOpen = true,
+  });
+
+  factory CatalogOffer.fromJson(Map<String, dynamic> json) => CatalogOffer(
+    medicineId: json['medicine_id'] as int,
+    name: json['name'] as String,
+    genericName: json['generic_name'] as String?,
+    strength: json['strength'] as String?,
+    dosageForm: json['dosage_form'] as String?,
+    pack: json['pack'] as String?,
+    category: json['category'] as String?,
+    // Unknown means prescription-only, the safe default.
+    requiresPrescription: json['requires_prescription'] as bool? ?? true,
+    pharmacyId: json['pharmacy_id'] as int,
+    pharmacyName: json['pharmacy_name'] as String,
+    town: json['town'] as String?,
+    townId: (json['town_id'] as num?)?.toInt(),
+    priceKobo: (json['price_kobo'] as num).toInt(),
+    lowStock: json['stock_level'] == 'low',
+    // A pharmacy that does not say is treated as open, as the server does.
+    isOpen: json['is_open'] as bool? ?? true,
+  );
+
+  final int medicineId;
+  final String name;
+  final String? genericName;
+  final String? strength;
+  final String? dosageForm;
+  final String? pack;
+  final String? category;
+  final bool requiresPrescription;
+  final int pharmacyId;
+  final String pharmacyName;
+  final String? town;
+  final int? townId;
+  final int priceKobo;
+
+  /// Five or fewer left. The list never carries the exact count.
+  final bool lowStock;
+  final bool isOpen;
+
+  /// "Paracetamol 500 mg"
+  String get title =>
+      strength == null || strength!.isEmpty ? name : '$name $strength';
+
+  /// "Tablet · pack of 12"
+  String get subtitle => [
+    if (dosageForm != null && dosageForm!.isNotEmpty) dosageForm!,
+    if (pack != null && pack!.isNotEmpty) pack!,
+  ].join(' · ');
+
+  /// The medicine as the cart and detail page know it.
+  CatalogMedicine toMedicine() => CatalogMedicine(
+    id: medicineId,
+    name: name,
+    genericName: genericName,
+    category: category,
+    strength: strength,
+    dosageForm: dosageForm,
+    requiresPrescription: requiresPrescription,
+    fromPriceKobo: priceKobo,
+    pharmaciesAvailable: 1,
+  );
+
+  /// The offer as the cart knows it. The list has no exact stock, so the cart
+  /// is capped by what is known (5 when low) or its own per-line limit; the
+  /// server still refuses more than is in stock at checkout.
+  MedicineOffer toCartOffer() => MedicineOffer(
+    pharmacyId: pharmacyId,
+    pharmacyName: pharmacyName,
+    city: town,
+    priceKobo: priceKobo,
+    stockQuantity: lowStock ? 5 : 20,
+  );
+}
+
+class OffersResult {
+  const OffersResult({required this.items, required this.total});
+
+  final List<CatalogOffer> items;
+  final int total;
+}
+
+enum OfferSort {
+  price('price', 'Price: low to high'),
+  name('name', 'Name: A to Z');
+
+  const OfferSort(this.apiValue, this.label);
+
+  final String apiValue;
+  final String label;
+}
+
+/// What the person has chosen to narrow the list by. Nothing here is
+/// personal: no location, only a town the person picked from the list.
+class OfferFilters {
+  const OfferFilters({
+    this.query = '',
+    this.category,
+    this.townId,
+    this.openNow = false,
+    this.noPrescription = false,
+    this.inStock = false,
+    this.minPriceKobo,
+    this.maxPriceKobo,
+    this.sort = OfferSort.price,
+  });
+
+  final String query;
+  final String? category;
+  final int? townId;
+  final bool openNow;
+  final bool noPrescription;
+  final bool inStock;
+  final int? minPriceKobo;
+  final int? maxPriceKobo;
+  final OfferSort sort;
+
+  OfferFilters copyWith({
+    String? query,
+    Object? category = _keep,
+    Object? townId = _keep,
+    bool? openNow,
+    bool? noPrescription,
+    bool? inStock,
+    Object? minPriceKobo = _keep,
+    Object? maxPriceKobo = _keep,
+    OfferSort? sort,
+  }) => OfferFilters(
+    query: query ?? this.query,
+    category: identical(category, _keep) ? this.category : category as String?,
+    townId: identical(townId, _keep) ? this.townId : townId as int?,
+    openNow: openNow ?? this.openNow,
+    noPrescription: noPrescription ?? this.noPrescription,
+    inStock: inStock ?? this.inStock,
+    minPriceKobo: identical(minPriceKobo, _keep)
+        ? this.minPriceKobo
+        : minPriceKobo as int?,
+    maxPriceKobo: identical(maxPriceKobo, _keep)
+        ? this.maxPriceKobo
+        : maxPriceKobo as int?,
+    sort: sort ?? this.sort,
+  );
+
+  static const Object _keep = Object();
+
+  bool get hasPrice => minPriceKobo != null || maxPriceKobo != null;
+
+  /// How many filters are on, not counting the search text or the category.
+  int get activeCount =>
+      (townId != null ? 1 : 0) +
+      (openNow ? 1 : 0) +
+      (noPrescription ? 1 : 0) +
+      (inStock ? 1 : 0) +
+      (hasPrice ? 1 : 0);
+}
+
 class MedicineDetail {
   const MedicineDetail({required this.medicine, required this.offers});
 
