@@ -91,6 +91,35 @@ class _FakeCatalog implements CatalogRepository {
   }
 
   @override
+  Future<OffersResult> offers({
+    OfferFilters filters = const OfferFilters(),
+    int offset = 0,
+    int limit = 20,
+  }) async {
+    lastQuery = filters.query;
+    if (gate != null) await gate!.future;
+    if (failure != null) throw failure!;
+    final q = filters.query.toLowerCase();
+    final rows = [
+      for (final m in items)
+        if (q.isEmpty || m.name.toLowerCase().contains(q))
+          CatalogOffer(
+            medicineId: m.id,
+            name: m.name,
+            strength: m.strength,
+            dosageForm: m.dosageForm,
+            category: m.category,
+            requiresPrescription: m.requiresPrescription,
+            pharmacyId: _offer.pharmacyId,
+            pharmacyName: _offer.pharmacyName,
+            town: _offer.city,
+            priceKobo: _offer.priceKobo,
+          ),
+    ];
+    return OffersResult(items: rows, total: rows.length);
+  }
+
+  @override
   Future<MedicineDetail> detail(int medicineId, {String? town, int? townId}) async {
     lastDetailTown = town;
     if (failure != null) throw failure!;
