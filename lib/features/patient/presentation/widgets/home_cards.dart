@@ -107,11 +107,13 @@ class _NeedMedicineCardState extends State<NeedMedicineCard> {
             return const SkeletonShimmer(
               child: Row(
                 children: [
-                  SkeletonBox(width: 70, height: 91),
+                  Expanded(child: SkeletonBox(height: 91)),
                   SizedBox(width: 10),
-                  SkeletonBox(width: 70, height: 91),
+                  Expanded(child: SkeletonBox(height: 91)),
                   SizedBox(width: 10),
-                  SkeletonBox(width: 70, height: 91),
+                  Expanded(child: SkeletonBox(height: 91)),
+                  SizedBox(width: 10),
+                  Expanded(child: SkeletonBox(height: 91)),
                 ],
               ),
             );
@@ -125,17 +127,22 @@ class _NeedMedicineCardState extends State<NeedMedicineCard> {
             );
           }
           final items = snapshot.data ?? const <CatalogMedicine>[];
+          // Four equal columns that always fit the card, whatever the screen.
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final medicine in items) ...[
-                _MedicineTile(
-                  medicine: medicine,
-                  onTap: () => widget.onOpenMedicine(medicine),
+              for (var i = 0; i < 3; i++) ...[
+                Expanded(
+                  child: i < items.length
+                      ? _MedicineTile(
+                          medicine: items[i],
+                          onTap: () => widget.onOpenMedicine(items[i]),
+                        )
+                      : const SizedBox.shrink(),
                 ),
                 const SizedBox(width: 10),
               ],
-              _SeeMoreTile(onTap: widget.onSeeMore),
+              Expanded(child: _SeeMoreTile(onTap: widget.onSeeMore)),
             ],
           );
         },
@@ -153,16 +160,14 @@ class _MedicineTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      width: 70,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Column(
-          children: [
-            Container(
-              width: 70,
-              height: 70,
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: Column(
+        children: [
+          AspectRatio(
+            aspectRatio: 1,
+            child: Container(
               decoration: BoxDecoration(
                 color: AppTheme.softCloud,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -173,19 +178,19 @@ class _MedicineTile extends StatelessWidget {
                 size: 30,
               ),
             ),
-            const SizedBox(height: 6),
-            Text(
-              medicine.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.labelSmall?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppTheme.deepNavy,
-              ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            medicine.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelSmall?.copyWith(
+              fontWeight: FontWeight.w600,
+              color: AppTheme.deepNavy,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -199,13 +204,12 @@ class _SeeMoreTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return SizedBox(
-      width: 70,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: AspectRatio(
+        aspectRatio: 1,
         child: Container(
-          height: 70,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: AppTheme.osbrontBlue.withValues(alpha: 0.08),
@@ -255,8 +259,10 @@ class ActivePharmaciesCard extends StatefulWidget {
             return city.isNotEmpty &&
                 (city.contains(wanted) || wanted.contains(city));
           }).toList();
-    final sorted = [...inArea]..sort((a, b) {
-        int rank(Pharmacy p) => p.isOpen == true ? 0 : (p.isOpen == null ? 1 : 2);
+    final sorted = [...inArea]
+      ..sort((a, b) {
+        int rank(Pharmacy p) =>
+            p.isOpen == true ? 0 : (p.isOpen == null ? 1 : 2);
         final byRank = rank(a).compareTo(rank(b));
         return byRank != 0 ? byRank : a.name.compareTo(b.name);
       });
@@ -302,11 +308,11 @@ class _ActivePharmaciesCardState extends State<ActivePharmaciesCard> {
             return const SkeletonShimmer(
               child: Row(
                 children: [
-                  SkeletonBox(width: 96, height: 103),
+                  Expanded(child: SkeletonBox(height: 103)),
                   SizedBox(width: 14),
-                  SkeletonBox(width: 96, height: 103),
+                  Expanded(child: SkeletonBox(height: 103)),
                   SizedBox(width: 14),
-                  SkeletonBox(width: 96, height: 103),
+                  Expanded(child: SkeletonBox(height: 103)),
                 ],
               ),
             );
@@ -328,11 +334,20 @@ class _ActivePharmaciesCardState extends State<ActivePharmaciesCard> {
               ),
             );
           }
+          // Always three equal slots, so a name has room to wrap and two
+          // pharmacies do not stretch into each other.
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final pharmacy in pharmacies)
-                Expanded(child: _PharmacyTile(pharmacy: pharmacy)),
+              for (var i = 0; i < 3; i++)
+                Expanded(
+                  child: i < pharmacies.length
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: _PharmacyTile(pharmacy: pharmacies[i]),
+                        )
+                      : const SizedBox.shrink(),
+                ),
             ],
           );
         },
@@ -347,8 +362,11 @@ class _PharmacyTile extends StatelessWidget {
   final Pharmacy pharmacy;
 
   static String initials(String name) {
-    final words =
-        name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    final words = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
     if (words.isEmpty) return '?';
     if (words.length == 1) return words.first[0].toUpperCase();
     return (words[0][0] + words[1][0]).toUpperCase();
@@ -428,39 +446,42 @@ class LockedPharmaciesCard extends StatelessWidget {
     final theme = Theme.of(context);
     return HomeCard(
       title: 'Active pharmacies in your area',
-      child: Column(
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              color: AppTheme.osbrontBlue.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                color: AppTheme.osbrontBlue.withValues(alpha: 0.10),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.lock_outline_rounded,
+                size: 18,
+                color: AppTheme.osbrontBlue,
+              ),
             ),
-            child: const Icon(
-              Icons.lock_outline_rounded,
-              size: 18,
-              color: AppTheme.osbrontBlue,
+            const SizedBox(height: 8),
+            Text(
+              'Sign up to view pharmacies near you',
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Sign up to view pharmacies near you',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w600,
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: onCreateAccount,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size(152, 34),
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+              ),
+              child: const Text('Create an account'),
             ),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: onCreateAccount,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size(152, 34),
-              padding: const EdgeInsets.symmetric(horizontal: 18),
-            ),
-            child: const Text('Create an account'),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

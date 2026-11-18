@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/presentation/greeting.dart';
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
 import '../../../../app/presentation/widgets/osbront_entrance.dart';
 import '../../../../core/network/api_client.dart';
@@ -147,7 +146,8 @@ class _PatientHomePageState extends State<PatientHomePage> {
     // Figma "03 Patient home" (approved 16 Nov): blue header, then four cards.
     return Scaffold(
       backgroundColor: colors.surface,
-      body: CustomScrollView(
+      body: HomeStatusBarScope(
+        child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: HomeHeader(
@@ -155,7 +155,8 @@ class _PatientHomePageState extends State<PatientHomePage> {
               onCart: _openCart,
               onNotifications: _openCare,
               onSearch: _openSearch,
-              greeting: '${timeOfDayGreeting(widget.clock())}, $firstName',
+              name: firstName,
+              clock: widget.clock,
               subline: 'What do you need today?',
               pictureUrl: pictureUrl,
             ),
@@ -216,6 +217,7 @@ class _PatientHomePageState extends State<PatientHomePage> {
             ),
           ),
         ],
+      ),
       ),
       // Outside the shell (tests, previews) the page draws its own bar; inside
       // the shell this is hidden and the shell's bar is used.

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../../app/auth_gate.dart';
-import '../../../../app/presentation/greeting.dart';
 import '../../../../app/presentation/widgets/osbront_bottom_nav.dart';
 import '../../../../app/presentation/widgets/osbront_entrance.dart';
 import '../../../../app/theme/app_tokens.dart';
@@ -109,7 +108,8 @@ class _GuestHomePageState extends State<GuestHomePage> {
     // account-only parts locked.
     return Scaffold(
       backgroundColor: colors.surface,
-      body: CustomScrollView(
+      body: HomeStatusBarScope(
+        child: CustomScrollView(
         slivers: [
           SliverToBoxAdapter(
             child: HomeHeader(
@@ -117,7 +117,8 @@ class _GuestHomePageState extends State<GuestHomePage> {
               onCart: _openCart,
               onNotifications: _needsAccount,
               onSearch: _openSearch,
-              greeting: '${timeOfDayGreeting(widget.clock())}, Guest',
+              name: 'Guest',
+              clock: widget.clock,
               subline: 'Browse freely. Sign up to order.',
             ),
           ),
@@ -171,6 +172,7 @@ class _GuestHomePageState extends State<GuestHomePage> {
             ),
           ),
         ],
+      ),
       ),
       bottomNavigationBar: OsbrontBottomNav(
         currentIndex: 0,
