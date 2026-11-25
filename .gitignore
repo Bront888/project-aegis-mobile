@@ -50,3 +50,15 @@ andriod/local.properties
 
 
 .txt
+# Secrets and local config: never commit
+.env
+.env.*
+*.env
+**/google-services.json
+**/GoogleService-Info.plist
+**/*service-account*.json
+**/*serviceAccount*.json
+*.pem
+*.p12
+*.p8
+*.mobileprovision
